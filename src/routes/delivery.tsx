@@ -206,7 +206,7 @@ function DeliveryPage() {
     : "0.0";
 
   const hasData = (shipments as any[]).length > 0;
-  const zrConnected = zrConnection?.status === "connected";
+  const zrConnected = zrConnection?.status === "active";
 
   return (
     <DashboardShell>

@@ -112,7 +112,7 @@ describe("ZR Express connect form", () => {
 
   it("sends only the API key and tenant UUID, then shows the connection as live", async () => {
     invokeMock.mockImplementationOnce(async () => {
-      connectionRow = { status: "connected" };
+      connectionRow = { status: "active" };
       return { data: { ok: true }, error: null };
     });
     renderPage();
