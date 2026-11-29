@@ -225,6 +225,7 @@ export interface Flags {
   blacklisted: boolean;
   duplicate: boolean;
   previous_returns: number;
+  wilaya_unverified: boolean;
 }
 
 export async function computeFlags(client: any, storeId: string, phone: string): Promise<Flags> {
@@ -254,7 +255,7 @@ export async function computeFlags(client: any, storeId: string, phone: string):
     .eq("status", "returned");
   const previous_returns = typeof retRes?.count === "number" ? retRes.count : (Array.isArray(retRes?.data) ? retRes.data.length : 0);
 
-  return { blacklisted, duplicate, previous_returns };
+  return { blacklisted, duplicate, previous_returns, wilaya_unverified: false };
 }
 
 export interface NormalizedOrder {
@@ -284,8 +285,10 @@ export async function createOrder(
   source: string,
   externalId: string | null | undefined,
   rawPayload: unknown,
+  extraFlags?: Partial<Flags>,
 ): Promise<CreateOrderResult> {
-  const flags = await computeFlags(client, storeId, order.phone);
+  const computedFlags = await computeFlags(client, storeId, order.phone);
+  const flags: Flags = { ...computedFlags, ...(extraFlags ?? {}) };
 
   // idempotency: check existing
   if (externalId) {
@@ -492,14 +495,19 @@ export async function logAuthFailureThrottled(
   }
 }
 
-export function validateOrderBody(body: any): { ok: true; order: NormalizedOrder; externalId: string | null } | { ok: false; message: string } {
+export function validateOrderBody(
+  body: any,
+  options: { allowUnverifiedWilaya?: boolean } = {},
+): { ok: true; order: NormalizedOrder; externalId: string | null } | { ok: false; message: string } {
   if (!body || typeof body !== "object") return { ok: false, message: "Invalid JSON body" };
   const customer_name = String(body.customer_name ?? "").trim();
   if (!customer_name) return { ok: false, message: "customer_name is required" };
   const phone = normalizePhone(String(body.phone ?? ""));
   if (!phone) return { ok: false, message: "Invalid phone number" };
   const wilaya = matchWilaya(body.wilaya);
-  if (!wilaya) return { ok: false, message: "Invalid wilaya" };
+  if (!wilaya && !options.allowUnverifiedWilaya) return { ok: false, message: "Invalid wilaya" };
+  const rawWilaya = firstNonEmpty(body.wilaya);
+  const wilayaValue = wilaya ?? (rawWilaya !== undefined ? String(rawWilaya) : "غير محدد");
   const delivery_type = body.delivery_type === "desk" ? "desk" : "home";
   const delivery_price = Number(body.delivery_price ?? 0);
   if (!Number.isFinite(delivery_price) || delivery_price < 0) return { ok: false, message: "Invalid delivery_price" };
@@ -522,7 +530,7 @@ export function validateOrderBody(body: any): { ok: true; order: NormalizedOrder
   const order: NormalizedOrder = {
     customer_name,
     phone,
-    wilaya,
+    wilaya: wilayaValue,
     delivery_type,
     delivery_price,
     total,

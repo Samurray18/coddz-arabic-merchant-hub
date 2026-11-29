@@ -119,10 +119,9 @@ export async function handleWooCommerceWebhook(req: Request, admin: any): Promis
   }
   const state = firstNonEmpty(shipping.state, billing.state);
   const wilaya = matchWilaya(state);
-  if (!wilaya) {
-    await logIntake(admin, verifiedStoreId, "woocommerce", "rejected", "Invalid wilaya", payload, null);
-    return jsonError("Invalid wilaya", 400, cors);
-  }
+  const wilayaUnverified = !wilaya;
+  // Webhooks never drop an order just because the wilaya label is unknown.
+  const wilayaValue = wilaya ?? state ?? "غير محدد";
   const commune = firstNonEmpty(shipping.city, billing.city);
   const address = [firstNonEmpty(shipping.address_1, billing.address_1), firstNonEmpty(shipping.address_2, billing.address_2)]
     .filter(Boolean)
@@ -139,7 +138,7 @@ export async function handleWooCommerceWebhook(req: Request, admin: any): Promis
   const body = {
     customer_name: name,
     phone,
-    wilaya,
+    wilaya: wilayaValue,
     commune,
     address,
     delivery_type: "home",
@@ -150,16 +149,25 @@ export async function handleWooCommerceWebhook(req: Request, admin: any): Promis
     external_id: String(payload.id),
   };
 
-  const validation = validateOrderBody(body);
+  const validation = validateOrderBody(body, { allowUnverifiedWilaya: wilayaUnverified });
   if (!validation.ok) {
     await logIntake(admin, verifiedStoreId, "woocommerce", "rejected", validation.message, payload, null);
     return jsonError(validation.message, 400, cors);
   }
 
   try {
-    const result = await createOrder(admin, verifiedStoreId, validation.order, "woocommerce", validation.externalId, payload);
+    const result = await createOrder(
+      admin,
+      verifiedStoreId,
+      validation.order,
+      "woocommerce",
+      validation.externalId,
+      payload,
+      { wilaya_unverified: wilayaUnverified },
+    );
     const status = result.duplicate ? "duplicate" : "accepted";
-    await logIntake(admin, verifiedStoreId, "woocommerce", status, null, payload, result.order_id);
+    const note = wilayaUnverified ? `Wilaya unverified: ${JSON.stringify(state ?? "")}` : null;
+    await logIntake(admin, verifiedStoreId, "woocommerce", status, note, payload, result.order_id);
     return jsonOk({ ok: true, order_id: result.order_id, order_number: result.order_number }, 200, cors);
   } catch (e: any) {
     const msg = e?.message ?? "Internal error";

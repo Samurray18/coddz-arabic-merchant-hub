@@ -105,10 +105,9 @@ export async function handleShopifyWebhook(req: Request, admin: any): Promise<Re
   }
   const province = firstNonEmpty(shipping.province, billing.province, shipping.province_code, billing.province_code);
   const wilaya = matchWilaya(province);
-  if (!wilaya) {
-    await logIntake(admin, verifiedStoreId, "shopify", "rejected", "Invalid wilaya", payload, null);
-    return jsonError("Invalid wilaya", 400, cors);
-  }
+  const wilayaUnverified = !wilaya;
+  // Webhooks never drop an order just because the wilaya label is unknown.
+  const wilayaValue = wilaya ?? province ?? "غير محدد";
   const commune = firstNonEmpty(shipping.city, billing.city);
   const address = [firstNonEmpty(shipping.address1, billing.address1), firstNonEmpty(shipping.address2, billing.address2)]
     .filter(Boolean)
@@ -128,7 +127,7 @@ export async function handleShopifyWebhook(req: Request, admin: any): Promise<Re
   const body = {
     customer_name: name,
     phone,
-    wilaya,
+    wilaya: wilayaValue,
     commune,
     address,
     delivery_type: "home",
@@ -139,16 +138,25 @@ export async function handleShopifyWebhook(req: Request, admin: any): Promise<Re
     external_id: String(payload.id),
   };
 
-  const validation = validateOrderBody(body);
+  const validation = validateOrderBody(body, { allowUnverifiedWilaya: wilayaUnverified });
   if (!validation.ok) {
     await logIntake(admin, verifiedStoreId, "shopify", "rejected", validation.message, payload, null);
     return jsonError(validation.message, 400, cors);
   }
 
   try {
-    const result = await createOrder(admin, verifiedStoreId, validation.order, "shopify", validation.externalId, payload);
+    const result = await createOrder(
+      admin,
+      verifiedStoreId,
+      validation.order,
+      "shopify",
+      validation.externalId,
+      payload,
+      { wilaya_unverified: wilayaUnverified },
+    );
     const status = result.duplicate ? "duplicate" : "accepted";
-    await logIntake(admin, verifiedStoreId, "shopify", status, null, payload, result.order_id);
+    const note = wilayaUnverified ? `Wilaya unverified: ${JSON.stringify(province ?? "")}` : null;
+    await logIntake(admin, verifiedStoreId, "shopify", status, note, payload, result.order_id);
     return jsonOk({ ok: true, order_id: result.order_id, order_number: result.order_number }, 200, cors);
   } catch (e: any) {
     const msg = e?.message ?? "Internal error";
