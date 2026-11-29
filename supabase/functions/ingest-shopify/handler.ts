@@ -1,6 +1,7 @@
 import {
   corsHeaders,
   firstNonEmpty,
+  formatReceivedValue,
   jsonError,
   jsonOk,
   logAuthFailureThrottled,
@@ -100,8 +101,9 @@ export async function handleShopifyWebhook(req: Request, admin: any): Promise<Re
   const phoneRaw = firstNonEmpty(shipping.phone, billing.phone, customer.phone, customer.default_address?.phone);
   const phone = normalizePhone(String(phoneRaw ?? ""));
   if (!phone) {
-    await logIntake(admin, verifiedStoreId, "shopify", "rejected", "Invalid phone", payload, null);
-    return jsonError("Invalid phone", 400, cors);
+    const message = `Invalid phone: ${formatReceivedValue(phoneRaw ?? "")}`;
+    await logIntake(admin, verifiedStoreId, "shopify", "rejected", message, payload, null);
+    return jsonError(message, 400, cors);
   }
   const province = firstNonEmpty(shipping.province, billing.province, shipping.province_code, billing.province_code);
   const wilaya = matchWilaya(province);

@@ -1,6 +1,7 @@
 import {
   corsHeaders,
   firstNonEmpty,
+  formatReceivedValue,
   jsonError,
   jsonOk,
   logAuthFailureThrottled,
@@ -114,8 +115,9 @@ export async function handleWooCommerceWebhook(req: Request, admin: any): Promis
   const phoneRaw = firstNonEmpty(shipping.phone, billing.phone);
   const phone = normalizePhone(String(phoneRaw ?? ""));
   if (!phone) {
-    await logIntake(admin, verifiedStoreId, "woocommerce", "rejected", "Invalid phone", payload, null);
-    return jsonError("Invalid phone", 400, cors);
+    const message = `Invalid phone: ${formatReceivedValue(phoneRaw ?? "")}`;
+    await logIntake(admin, verifiedStoreId, "woocommerce", "rejected", message, payload, null);
+    return jsonError(message, 400, cors);
   }
   const state = firstNonEmpty(shipping.state, billing.state);
   const wilaya = matchWilaya(state);

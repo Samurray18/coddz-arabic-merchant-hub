@@ -109,6 +109,17 @@ export function firstNonEmpty<T>(...values: Array<T | null | undefined>): T | un
   return undefined;
 }
 
+/** Renders a received value for intake logs, e.g. "DZ-65" or 42. */
+export function formatReceivedValue(value: unknown): string {
+  if (value === undefined) return "undefined";
+  if (typeof value === "string") return JSON.stringify(value);
+  try {
+    return JSON.stringify(value) ?? String(value);
+  } catch {
+    return String(value);
+  }
+}
+
 function matchWilayaPart(input: unknown): string | null {
   if (input === null || input === undefined) return null;
   const raw = String(input).trim();
@@ -503,9 +514,11 @@ export function validateOrderBody(
   const customer_name = String(body.customer_name ?? "").trim();
   if (!customer_name) return { ok: false, message: "customer_name is required" };
   const phone = normalizePhone(String(body.phone ?? ""));
-  if (!phone) return { ok: false, message: "Invalid phone number" };
+  if (!phone) return { ok: false, message: `Invalid phone number: ${formatReceivedValue(body.phone)}` };
   const wilaya = matchWilaya(body.wilaya);
-  if (!wilaya && !options.allowUnverifiedWilaya) return { ok: false, message: "Invalid wilaya" };
+  if (!wilaya && !options.allowUnverifiedWilaya) {
+    return { ok: false, message: `Invalid wilaya: ${formatReceivedValue(body.wilaya)}` };
+  }
   const rawWilaya = firstNonEmpty(body.wilaya);
   const wilayaValue = wilaya ?? (rawWilaya !== undefined ? String(rawWilaya) : "غير محدد");
   const delivery_type = body.delivery_type === "desk" ? "desk" : "home";
