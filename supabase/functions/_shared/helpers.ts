@@ -95,16 +95,20 @@ export function normalizePhone(raw: string): string | null {
   return null;
 }
 
-export function matchWilaya(input: unknown): string | null {
+function matchWilayaPart(input: unknown): string | null {
   if (input === null || input === undefined) return null;
   const raw = String(input).trim();
   if (!raw) return null;
-  // numeric code
-  if (/^\d{1,2}$/.test(raw)) {
-    const code = raw.padStart(2, "0");
+
+  // ISO-style codes: DZ-16, DZ16, dz 16, DZ-01, ...
+  // Strip the leading DZ plus any spaces/hyphens, then use the numeric path.
+  const numeric = raw.replace(/^dz[\s-]*/i, "").replace(/[\s-]/g, "");
+  if (/^\d{1,2}$/.test(numeric)) {
+    const code = numeric.padStart(2, "0");
     const w = WILAYAS.find((x) => x.code === code);
     return w ? w.latin : null;
   }
+
   const norm = normalizeName(raw);
   const aliased = ALIASES[norm] ?? norm;
   // try exact / contains on ar and latin
@@ -119,6 +123,25 @@ export function matchWilaya(input: unknown): string | null {
     const latN = normalizeName(w.latin);
     if (arN.includes(aliased) || aliased.includes(arN)) return w.latin;
     if (latN.includes(aliased) || aliased.includes(latN)) return w.latin;
+  }
+  return null;
+}
+
+export function matchWilaya(input: unknown): string | null {
+  if (input === null || input === undefined) return null;
+  const raw = String(input).trim();
+  if (!raw) return null;
+
+  // Combined values such as "Algiers / الجزائر" or "Adrar - أدرار":
+  // try every part so a store's bilingual label still resolves.
+  const parts = raw
+    .split("/")
+    .flatMap((part) => part.split(" - "))
+    .map((part) => part.trim())
+    .filter(Boolean);
+  for (const part of parts.length > 0 ? parts : [raw]) {
+    const match = matchWilayaPart(part);
+    if (match) return match;
   }
   return null;
 }
