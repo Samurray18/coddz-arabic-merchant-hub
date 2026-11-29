@@ -171,7 +171,7 @@ Documented situations include slugs `ne_repond_pas_1`, `ne_repond_pas_2`, `ne_re
 These are not from the public docs; they are explicit rules for this repository and are recorded here so the adapter can be built from this file alone.
 
 - Credentials are exactly two form fields: API key (`X-Api-Key`) and tenant id (`X-Tenant`). The tenant id must be validated as a UUID before any API call. Credentials are stored only server-side in `carrier_credentials` through `set_carrier_credentials`; they are never returned to the browser or written to logs/errors. Mask any credential-like value in diagnostics.
-- Use `X-Api-Key` + `X-Tenant` headers for every carrier request, including labels and webhook management, because those are the only credentials available and `X-Api-Key` is a documented global OpenAPI security scheme.
+- Use `X-Api-Key` + `X-Tenant` headers for every carrier request, including labels and webhook management, because those are the only credentials available and `X-Api-Key` is a documented global OpenAPI security scheme. Also send `Authorization: Bearer <same API key>`: the docs define both `apiKey` and `bearerAuth` schemes, and the previous working ZR Express integration sends both.
 - Use the OpenAPI paths for hubs and webhook lists (`/hubs/search`, `/webhooks/endpoints`) and read the documented `isPickupPoint` property (while tolerating the prose's `IsPickupPoint` casing).
 - All carrier Edge Functions verify Supabase JWT.
 - Send and sync endpoints are limited to 30 requests per minute per store.

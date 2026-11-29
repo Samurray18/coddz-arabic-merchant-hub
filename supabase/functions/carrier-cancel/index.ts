@@ -49,7 +49,7 @@ Deno.serve((req) =>
         storeId: auth.storeId,
         carrier: CARRIER,
         action: "cancel",
-        status: "failed",
+        status: "error",
         message: safeCarrierError(error),
         orderId,
       });

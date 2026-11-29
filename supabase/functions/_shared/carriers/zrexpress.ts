@@ -83,6 +83,9 @@ function headers(ctx: CarrierRequestContext): Record<string, string> {
   const credentials = readCredentials(ctx);
   return {
     accept: "application/json",
+    // The docs list both X-Api-Key and bearerAuth; sending both matches the
+    // working ZR Express integration used previously and is harmless when ignored.
+    Authorization: `Bearer ${credentials["apiKey"]}`,
     "X-Tenant": credentials["tenantId"],
     "X-Api-Key": credentials["apiKey"],
   };

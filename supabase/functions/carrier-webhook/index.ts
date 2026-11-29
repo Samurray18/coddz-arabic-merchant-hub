@@ -33,7 +33,7 @@ Deno.serve((req) =>
         storeId,
         carrier: CARRIER,
         action: "webhook",
-        status: "failed",
+        status: "error",
         message: "invalid_signature",
       });
       throw new CarrierHttpError(401, "webhookInvalid");
@@ -126,7 +126,7 @@ Deno.serve((req) =>
         storeId,
         carrier: CARRIER,
         action: "webhook",
-        status: "failed",
+        status: "error",
         message: safeCarrierError(error),
         orderId: typeof shipment["order_id"] === "string" ? shipment["order_id"] : null,
       });

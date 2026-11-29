@@ -36,7 +36,7 @@ Deno.serve((req) =>
         storeId: auth.storeId,
         carrier: CARRIER,
         action: "connect",
-        status: "failed",
+        status: "error",
         message: test.message,
       });
       return new Response(JSON.stringify({ error: test.message }), {
@@ -49,7 +49,12 @@ Deno.serve((req) =>
     webhookUrl.searchParams.set("store_id", auth.storeId);
     const webhook = await adapter.ensureWebhook({ credentials }, webhookUrl.toString());
 
-    const { error: rpcError } = await admin.rpc("set_carrier_credentials", {
+    // set_carrier_credentials checks auth.uid()/store role, so the caller's JWT must be
+    // forwarded as Authorization while the service-role key remains the apikey.
+    const caller = createClient(SUPABASE_URL, SERVICE_ROLE, {
+      global: { headers: { Authorization: `Bearer ${auth.accessToken}` } },
+    });
+    const { error: rpcError } = await caller.rpc("set_carrier_credentials", {
       p_store_id: auth.storeId,
       p_carrier: CARRIER,
       p_credentials: {
@@ -62,10 +67,11 @@ Deno.serve((req) =>
     });
     if (rpcError) throw new CarrierHttpError(0, "generic");
 
+    // Remote carrier_connections_status_check allows active/paused/error only.
     const { error: updateError } = await admin
       .from("carrier_connections")
       .update({
-        status: "connected",
+        status: "active",
         last_checked_at: new Date().toISOString(),
         last_error: null,
       })

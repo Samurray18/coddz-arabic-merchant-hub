@@ -3,9 +3,11 @@ import {
   CARRIER_RATE_LIMIT_PER_MINUTE,
   carrierCorsHeaders,
   carrierErrorResponse,
+  checkRateLimit,
   handleCarrierRequest,
   readJsonObject,
   requireUuid,
+  writeCarrierLog,
 } from "../../supabase/functions/_shared/carriers/server";
 import { CarrierHttpError } from "../../supabase/functions/_shared/carriers/http";
 import { CARRIER_MESSAGES } from "../../supabase/functions/_shared/carriers/messages";
@@ -52,6 +54,36 @@ describe("carrier server helpers", () => {
       async () => new Response("unused"),
     );
     expect(response.status).toBe(204);
+  });
+
+  it("never lets a carrier_logs failure mask the carrier result", async () => {
+    const admin = {
+      from: () => ({
+        insert: () => Promise.resolve({ error: { message: "violates check constraint" } }),
+      }),
+    };
+    await expect(
+      writeCarrierLog(admin, {
+        storeId: "5c809fd6-dfca-4f72-a88a-10dd333339de",
+        carrier: "zrexpress",
+        action: "connect",
+        status: "error",
+      }),
+    ).resolves.toBeUndefined();
+  });
+
+  it("limits send/sync to 30 logged requests per minute", async () => {
+    const queryAdmin = (count: number) => {
+      const query: Record<string, unknown> = {
+        select: () => query,
+        eq: () => query,
+        gte: () => Promise.resolve({ count, error: null }),
+      };
+      return { from: () => query };
+    };
+    const params = ["5c809fd6-dfca-4f72-a88a-10dd333339de", "zrexpress", "send"] as const;
+    await expect(checkRateLimit(queryAdmin(29), ...params)).resolves.toBeUndefined();
+    await expect(checkRateLimit(queryAdmin(30), ...params)).rejects.toThrow(CARRIER_MESSAGES.rateLimit);
   });
 
   it("allows every header sent by the Supabase browser client", () => {

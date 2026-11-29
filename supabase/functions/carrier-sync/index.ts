@@ -59,7 +59,7 @@ Deno.serve((req) =>
         storeId: auth.storeId,
         carrier: CARRIER,
         action: "sync",
-        status: "failed",
+        status: "error",
         message: safeCarrierError(error),
         orderId: typeof shipment["order_id"] === "string" ? shipment["order_id"] : null,
       });

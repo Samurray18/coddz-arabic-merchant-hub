@@ -22,7 +22,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 describe("ZR Express adapter", () => {
-  it("sends X-Tenant and X-Api-Key and rejects an invalid tenant UUID", async () => {
+  it("sends documented auth headers and rejects an invalid tenant UUID", async () => {
     const fetchImpl = vi.fn(async () => jsonResponse({ items: [], hasNext: false }));
     await expect(
       zrexpressAdapter.testConnection(ctx({ fetchImpl: fetchImpl as unknown as typeof fetch })),
@@ -32,6 +32,7 @@ describe("ZR Express adapter", () => {
     const sentHeaders = init.headers as Record<string, string>;
     expect(sentHeaders["X-Tenant"]).toBe(UUID);
     expect(sentHeaders["X-Api-Key"]).toBe("test-api-key");
+    expect(sentHeaders["Authorization"]).toBe("Bearer test-api-key");
 
     await expect(
       zrexpressAdapter.testConnection(ctx({ credentials: { apiKey: "k", tenantId: "not-a-uuid" } })),

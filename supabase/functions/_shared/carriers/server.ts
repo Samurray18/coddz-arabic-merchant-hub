@@ -116,6 +116,16 @@ export async function readJsonObject(req: Request): Promise<Record<string, unkno
 export interface StoreAuth {
   userId: string;
   storeId: string;
+  /** The verified caller JWT, needed for database functions that check auth.uid(). */
+  accessToken: string;
+}
+
+/** Extracts the JWT attached by the Supabase browser client. */
+export function bearerToken(req: Request): string {
+  const authorization = req.headers.get("authorization") ?? "";
+  const token = authorization.replace(/^Bearer\s+/i, "").trim();
+  if (!token) fail("unauthorized");
+  return token;
 }
 
 /** The Edge gateway already verified the JWT; this confirms ownership/membership of the store. */
@@ -125,9 +135,7 @@ export async function authenticateStore(
   storeIdRaw: unknown,
 ): Promise<StoreAuth> {
   const storeId = requireUuid(storeIdRaw);
-  const authorization = req.headers.get("authorization") ?? "";
-  const token = authorization.replace(/^Bearer\s+/i, "").trim();
-  if (!token) fail("unauthorized");
+  const token = bearerToken(req);
 
   const { data: userData, error: userError } = await admin.auth.getUser(token);
   if (userError || !userData?.user?.id) fail("unauthorized");
@@ -139,7 +147,7 @@ export async function authenticateStore(
     .eq("id", storeId)
     .eq("owner_id", userId)
     .maybeSingle();
-  if (owned) return { userId, storeId };
+  if (owned) return { userId, storeId, accessToken: token };
 
   const { data: role } = await admin
     .from("user_roles")
@@ -148,7 +156,7 @@ export async function authenticateStore(
     .eq("user_id", userId)
     .maybeSingle();
   if (!role) fail("storeRequired");
-  return { userId, storeId };
+  return { userId, storeId, accessToken: token };
 }
 
 export interface CarrierContextResult {
@@ -187,13 +195,17 @@ export async function loadCarrierContext(
   };
 }
 
+// The remote carrier_logs table only allows these two values (CHECK constraint).
+export type CarrierLogStatus = "ok" | "error";
+
+/** Logging must never mask the real carrier result; DB logging failures are ignored. */
 export async function writeCarrierLog(
   admin: any,
   params: {
     storeId: string;
     carrier: string;
     action: string;
-    status: string;
+    status: CarrierLogStatus;
     message?: string | null;
     orderId?: string | null;
   },
@@ -208,11 +220,17 @@ export async function writeCarrierLog(
     row["message"] = params.message === null ? null : params.message.slice(0, 500);
   }
   if (params.orderId) row["order_id"] = params.orderId;
-  const { error } = await admin.from("carrier_logs").insert(row);
-  if (error) fail("generic");
+  try {
+    await admin.from("carrier_logs").insert(row);
+  } catch {
+    // Best effort only.
+  }
 }
 
-/** Fixed-window best-effort limit for send/sync attempts, counted from carrier_logs. */
+/**
+ * Fixed-window best-effort limit for send/sync, counted from completed carrier_logs.
+ * The table does not allow an "attempt" status, so every ok/error row counts as one request.
+ */
 export async function checkRateLimit(
   admin: any,
   storeId: string,
@@ -226,11 +244,9 @@ export async function checkRateLimit(
     .eq("store_id", storeId)
     .eq("carrier", carrier)
     .eq("action", action)
-    .eq("status", "attempt")
     .gte("created_at", since);
-  if (error) fail("generic");
+  if (error) return; // Never turn a logging outage into a carrier failure.
   if ((count ?? 0) >= CARRIER_RATE_LIMIT_PER_MINUTE) fail("rateLimit");
-  await writeCarrierLog(admin, { storeId, carrier, action, status: "attempt" });
 }
 
 export function webhookHeaders(req: Request): Record<string, string | null> {

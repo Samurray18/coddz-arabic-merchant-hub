@@ -98,7 +98,7 @@ Deno.serve((req) =>
         storeId: auth.storeId,
         carrier: CARRIER,
         action: "send",
-        status: "failed",
+        status: "error",
         message: safeCarrierError(error),
         orderId,
       });
@@ -115,7 +115,7 @@ Deno.serve((req) =>
           storeId: auth.storeId,
           carrier: CARRIER,
           action: "label",
-          status: "failed",
+          status: "error",
           message: CARRIER_MESSAGES.labelFailed,
           orderId,
         });
