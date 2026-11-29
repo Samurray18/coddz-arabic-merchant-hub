@@ -1,0 +1,148 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { FunctionsHttpError } from "@supabase/supabase-js";
+import { AuthContext } from "@/lib/auth-context";
+import type { AuthContextValue } from "@/lib/auth-context";
+import { LanguageProvider } from "@/hooks/use-language";
+
+const invokeMock = vi.fn();
+let connectionRow: { status: string } | null = null;
+
+vi.mock("@tanstack/react-router", async () => {
+  const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
+  return { ...actual };
+});
+
+vi.mock("@/components/require-auth", () => ({
+  RequireAuth: ({ children }: any) => <>{children}</>,
+}));
+
+vi.mock("@/components/dashboard-shell", () => ({
+  DashboardShell: ({ children }: any) => <div>{children}</div>,
+}));
+
+vi.mock("@/integrations/supabase/client", () => {
+  const supabase: any = {
+    from: (table: string) => {
+      const rows = table === "carrier_connections" && connectionRow ? [connectionRow] : [];
+      const chain: any = {
+        select: () => chain,
+        eq: () => chain,
+        maybeSingle: () => Promise.resolve({ data: connectionRow, error: null }),
+      };
+      chain.then = (resolve: any, reject: any) => Promise.resolve({ data: rows, error: null }).then(resolve, reject);
+      return chain;
+    },
+    functions: { invoke: (...args: any[]) => invokeMock(...args) },
+  };
+  return { supabase };
+});
+
+import { Route as DeliveryRoute } from "@/routes/delivery";
+
+const TENANT_UUID = "123e4567-e89b-42d3-a456-426614174000";
+
+function makeAuth(): AuthContextValue {
+  return {
+    user: { id: "u1", email: "merchant@example.com" } as any,
+    session: null,
+    loading: false,
+    storeLoaded: true,
+    storeId: "store-1",
+    storeName: "Test Store",
+    storeWilaya: "16 - Alger",
+    onboardingCompleted: true,
+    onboardingStep: 5,
+    signOut: async () => {},
+    refreshStore: async () => {},
+  };
+}
+
+function renderPage() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const Page = DeliveryRoute.options.component!;
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <LanguageProvider>
+        <AuthContext.Provider value={makeAuth()}>
+          <Page />
+        </AuthContext.Provider>
+      </LanguageProvider>
+    </QueryClientProvider>,
+  );
+}
+
+async function openConnectForm() {
+  fireEvent.click(await screen.findByRole("button", { name: "ربط" }));
+  expect(await screen.findByRole("dialog", { name: "ربط ZR Express" })).toBeInTheDocument();
+}
+
+function fillValidForm() {
+  fireEvent.change(screen.getByLabelText("مفتاح API"), { target: { value: "zr-api-key" } });
+  fireEvent.change(screen.getByLabelText("معرّف المستأجر (UUID)"), { target: { value: TENANT_UUID } });
+}
+
+describe("ZR Express connect form", () => {
+  beforeEach(() => {
+    invokeMock.mockReset();
+    connectionRow = null;
+  });
+
+  it("opens the connect form from the ZR Express card", async () => {
+    renderPage();
+    await openConnectForm();
+
+    expect(screen.getByLabelText("مفتاح API")).toHaveAttribute("type", "password");
+    expect(screen.getByLabelText("معرّف المستأجر (UUID)")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "حفظ الاتصال" })).toBeInTheDocument();
+  });
+
+  it("validates the tenant UUID before calling the Edge Function", async () => {
+    renderPage();
+    await openConnectForm();
+
+    fireEvent.change(screen.getByLabelText("مفتاح API"), { target: { value: "zr-api-key" } });
+    fireEvent.change(screen.getByLabelText("معرّف المستأجر (UUID)"), { target: { value: "not-a-uuid" } });
+    fireEvent.click(screen.getByRole("button", { name: "حفظ الاتصال" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("معرّف المستأجر غير صالح");
+    expect(invokeMock).not.toHaveBeenCalled();
+  });
+
+  it("sends only the API key and tenant UUID, then shows the connection as live", async () => {
+    invokeMock.mockImplementationOnce(async () => {
+      connectionRow = { status: "connected" };
+      return { data: { ok: true }, error: null };
+    });
+    renderPage();
+    await openConnectForm();
+    fillValidForm();
+
+    fireEvent.click(screen.getByRole("button", { name: "حفظ الاتصال" }));
+
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("carrier-connect", {
+        body: { store_id: "store-1", api_key: "zr-api-key", tenant_id: TENANT_UUID },
+      }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.getAllByText("متصل")).toHaveLength(1));
+  });
+
+  it("shows the safe Arabic message returned by the Edge Function", async () => {
+    const message = "بيانات الوصول إلى ZR Express غير صحيحة أو غير مفعّلة. يرجى التواصل مع دعم ZR Express لتفعيل الوصول.";
+    invokeMock.mockResolvedValueOnce({
+      data: null,
+      error: new FunctionsHttpError({ json: async () => ({ error: message }) } as any),
+    });
+    renderPage();
+    await openConnectForm();
+    fillValidForm();
+
+    fireEvent.click(screen.getByRole("button", { name: "حفظ الاتصال" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+});

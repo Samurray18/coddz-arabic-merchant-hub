@@ -305,6 +305,19 @@ export interface TranslationBundle {
     successRate: string;
     noData: string;
     shipmentRate: string;
+    connect: string;
+    reconnect: string;
+    connectTitle: string;
+    connectHint: string;
+    apiKey: string;
+    tenantId: string;
+    connectSave: string;
+    connecting: string;
+    connectSuccess: string;
+    connectFailed: string;
+    invalidTenant: string;
+    apiKeyRequired: string;
+    close: string;
   };
   shipments: {
     title: string;
@@ -962,6 +975,19 @@ const arBase = {
     successRate: "نسبة الطرود المسلمة بنجاح",
     noData: "لا توجد شحنات بعد. أرسل طلباتك لشركات التوصيل لتظهر الإحصائيات.",
     shipmentRate: "{count} شحنة • {rate}% تسليم",
+    connect: "ربط",
+    reconnect: "تحديث الاتصال",
+    connectTitle: "ربط ZR Express",
+    connectHint: "أدخل بيانات الحساب من ZR Express. تُحفظ بأمان على الخادم ولا تُعرض في المتصفح.",
+    apiKey: "مفتاح API",
+    tenantId: "معرّف المستأجر (UUID)",
+    connectSave: "حفظ الاتصال",
+    connecting: "جارٍ الاتصال...",
+    connectSuccess: "تم ربط ZR Express بنجاح.",
+    connectFailed: "تعذر ربط ZR Express. يرجى المحاولة مرة أخرى.",
+    invalidTenant: "معرّف المستأجر غير صالح. يجب أن يكون UUID صحيحًا.",
+    apiKeyRequired: "مفتاح API مطلوب.",
+    close: "إغلاق",
   },
   shipments: {
     title: "الشحنات",
@@ -1546,7 +1572,7 @@ const frBase = {
     csvCost: "Coût",
     csvStock: "Stock",
   },
-  delivery: { title: "Livraison", subtitle: "Performance par transporteur", avg: "Moyenne", connected: "Connecté", ready: "Prêt", noShipments: "Aucune expédition", successRate: "Taux de colis livrés avec succès", noData: "Aucune expédition pour le moment. Envoyez vos commandes aux transporteurs pour voir les statistiques.", shipmentRate: "{count} expéditions • {rate}% livrées" },
+  delivery: { title: "Livraison", subtitle: "Performance par transporteur", avg: "Moyenne", connected: "Connecté", ready: "Prêt", noShipments: "Aucune expédition", successRate: "Taux de colis livrés avec succès", noData: "Aucune expédition pour le moment. Envoyez vos commandes aux transporteurs pour voir les statistiques.", shipmentRate: "{count} expéditions • {rate}% livrées", connect: "Connecter", reconnect: "Mettre à jour", connectTitle: "Connecter ZR Express", connectHint: "Saisissez les identifiants de votre compte ZR Express. Ils sont stockés côté serveur.", apiKey: "Clé API", tenantId: "Identifiant locataire (UUID)", connectSave: "Enregistrer", connecting: "Connexion...", connectSuccess: "ZR Express connecté.", connectFailed: "Connexion à ZR Express impossible. Veuillez réessayer.", invalidTenant: "Identifiant locataire invalide. UUID attendu.", apiKeyRequired: "La clé API est requise.", close: "Fermer" },
   shipments: { title: "Expéditions", subtitle: "Suivez vos expéditions", new: "Nouvelle", order: "Commande", carrier: "Transporteur", tracking: "Suivi", cod: "COD", status: "Statut", actions: "Actions", create: "Créer", selectOrder: "Choisir", trackingNumber: "N° de suivi", codAmount: "Montant COD", createBtn: "Créer", cancel: "Annuler", noShipments: "Aucune", pending: "En attente", shipped: "Expédié", inTransit: "En transit", delivered: "Livré", returned: "Retourné", canceled: "Annulé", ship: "Expédier", deliver: "Livrer", return: "Retourner", chooseOrder: "Choisir", created: "Expédition créée" },
   expenses: { title: "Dépenses et campagnes", subtitle: "Suivez vos dépenses", totalExpenses: "Total dépenses", totalAds: "Total pubs", addExpense: "Ajouter dépense", amount: "Montant", note: "Note", add: "Ajouter", category: "Catégorie", date: "Date", noExpenses: "Aucune", addCampaign: "Ajouter campagne", platform: "Plateforme", noCampaigns: "Aucune" },
   confirmation: { title: "Confirmation", pendingCalls: "En attente", confirmedToday: "Confirmées", confirmRate: "Taux", noPending: "Aucune en attente", confirm: "Confirmer", postpone: "Reporter", noAnswer: "Pas de réponse", refuse: "Refuser", attempt: "Tentative", answered: "Confirmée", postponed: "Reportée", refused: "Refusée", orderConfirmed: "Commande confirmée", postponeRecorded: "Reporté", noAnswerRecorded: "Enregistré : pas de réponse", orderRefused: "Commande refusée", ordersCount: "{count} commandes", via: "via" },
@@ -1862,7 +1888,7 @@ const enBase = {
     csvCost: "Cost",
     csvStock: "Stock",
   },
-  delivery: { title: "Delivery", subtitle: "Delivery performance by carrier", avg: "Average", connected: "Connected", ready: "Ready", noShipments: "No shipments", successRate: "Successful delivery rate", noData: "No shipments yet. Send your orders to carriers to see statistics.", shipmentRate: "{count} shipments • {rate}% delivered" },
+  delivery: { title: "Delivery", subtitle: "Delivery performance by carrier", avg: "Average", connected: "Connected", ready: "Ready", noShipments: "No shipments", successRate: "Successful delivery rate", noData: "No shipments yet. Send your orders to carriers to see statistics.", shipmentRate: "{count} shipments • {rate}% delivered", connect: "Connect", reconnect: "Update connection", connectTitle: "Connect ZR Express", connectHint: "Enter the credentials from your ZR Express account. They are stored securely on the server.", apiKey: "API key", tenantId: "Tenant UUID", connectSave: "Save connection", connecting: "Connecting...", connectSuccess: "ZR Express connected.", connectFailed: "Could not connect to ZR Express. Please try again.", invalidTenant: "Invalid tenant UUID.", apiKeyRequired: "API key is required.", close: "Close" },
   shipments: { title: "Shipments", subtitle: "Track your shipments and carriers", new: "New shipment", order: "Order", carrier: "Carrier", tracking: "Tracking", cod: "COD", status: "Status", actions: "Actions", create: "Create", selectOrder: "Select order", trackingNumber: "Tracking number", codAmount: "COD amount", createBtn: "Create", cancel: "Cancel", noShipments: "No shipments", pending: "Pending", shipped: "Shipped", inTransit: "In transit", delivered: "Delivered", returned: "Returned", canceled: "Canceled", ship: "Ship", deliver: "Deliver", return: "Return", chooseOrder: "Choose order", created: "Shipment created" },
   expenses: { title: "Expenses & campaigns", subtitle: "Track your expenses and ads", totalExpenses: "Total expenses", totalAds: "Total ads", addExpense: "Add expense", amount: "Amount", note: "Note", add: "Add", category: "Category", date: "Date", noExpenses: "No expenses", addCampaign: "Add campaign", platform: "Platform", noCampaigns: "No campaigns" },
   confirmation: { title: "Confirmation", pendingCalls: "Pending calls", confirmedToday: "Confirmed today", confirmRate: "Confirmation rate", noPending: "No pending orders", confirm: "Confirm", postpone: "Postpone", noAnswer: "No answer", refuse: "Refuse", attempt: "Attempt", answered: "Confirmed", postponed: "Postponed", refused: "Refused", orderConfirmed: "Order confirmed", postponeRecorded: "Postponed", noAnswerRecorded: "Recorded: no answer", orderRefused: "Order refused", ordersCount: "{count} orders", via: "via" },

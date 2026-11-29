@@ -1,11 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { CarrierTile } from "@/components/carrier-logo";
+import { isUuid } from "@/lib/utils";
 
 export const Route = createFileRoute("/delivery")({
   component: () => (
@@ -16,9 +20,12 @@ export const Route = createFileRoute("/delivery")({
   head: () => ({ meta: [{ title: "Delivery — COD YOU" }] }),
 });
 
+const ZR_CARRIER = "zrexpress";
+const ZR_NAME = "ZR Express";
+
 const CARRIERS = [
   { name: "Yalidine" },
-  { name: "ZR Express" },
+  { name: ZR_NAME },
   { name: "DHD" },
   { name: "Noest" },
   { name: "Maystro" },
@@ -27,9 +34,26 @@ const CARRIERS = [
   { name: "Guepex" },
 ];
 
+const fieldClass =
+  "w-full rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none";
+
+/** Reads the safe Arabic message returned by the Edge Function; never logs credential values. */
+async function functionErrorMessage(error: unknown, fallback: string): Promise<string> {
+  if (error instanceof FunctionsHttpError) {
+    try {
+      const body = (await error.context.json()) as { error?: unknown } | null;
+      if (body && typeof body.error === "string" && body.error.trim()) return body.error;
+    } catch {
+      // Fall through to the generic message.
+    }
+  }
+  return fallback;
+}
+
 function DeliveryPage() {
   const { t } = useLanguage();
   const { storeId } = useAuth();
+  const queryClient = useQueryClient();
   const { data: shipments = [] } = useQuery({
     queryKey: ["shipments", storeId],
     enabled: !!storeId,
@@ -54,8 +78,78 @@ function DeliveryPage() {
       return (data ?? []).map((r: any) => String(r.company).toLowerCase());
     },
   });
+  const { data: zrConnection } = useQuery({
+    queryKey: ["zr_connection", storeId],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("carrier_connections")
+        .select("status")
+        .eq("store_id", storeId!)
+        .eq("carrier", ZR_CARRIER)
+        .maybeSingle();
+      if (error) throw error;
+      return data as { status: string } | null;
+    },
+  });
+
+  const [connectOpen, setConnectOpen] = useState(false);
+  const [apiKey, setApiKey] = useState("");
+  const [tenantId, setTenantId] = useState("");
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const connect = useMutation({
+    mutationFn: async (credentials: { apiKey: string; tenantId: string }) => {
+      const { data, error } = await supabase.functions.invoke("carrier-connect", {
+        body: {
+          store_id: storeId,
+          api_key: credentials.apiKey,
+          tenant_id: credentials.tenantId,
+        },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["zr_connection", storeId] }),
+        queryClient.invalidateQueries({ queryKey: ["store_carriers", storeId] }),
+      ]);
+      setApiKey("");
+      setTenantId("");
+      setFormError(null);
+      setConnectOpen(false);
+      toast.success(t.delivery.connectSuccess);
+    },
+    onError: async (error) => {
+      setFormError(await functionErrorMessage(error, t.delivery.connectFailed));
+    },
+  });
 
   const isConnected = (name: string) => connected.includes(name.toLowerCase());
+
+  const closeConnect = () => {
+    if (connect.isPending) return;
+    setConnectOpen(false);
+    setApiKey("");
+    setTenantId("");
+    setFormError(null);
+  };
+
+  const submitConnect = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!storeId) return;
+    if (!apiKey.trim()) {
+      setFormError(t.delivery.apiKeyRequired);
+      return;
+    }
+    if (!isUuid(tenantId)) {
+      setFormError(t.delivery.invalidTenant);
+      return;
+    }
+    setFormError(null);
+    connect.mutate({ apiKey: apiKey.trim(), tenantId: tenantId.trim() });
+  };
 
   const statsFor = (name: string) => {
     const rows = (shipments as any[]).filter((s) => String(s.carrier).toLowerCase() === name.toLowerCase());
@@ -72,6 +166,7 @@ function DeliveryPage() {
     : "0.0";
 
   const hasData = (shipments as any[]).length > 0;
+  const zrConnected = zrConnection?.status === "connected";
 
   return (
     <DashboardShell>
@@ -114,7 +209,7 @@ function DeliveryPage() {
         <section className="grid grid-cols-2 gap-gutter-lg sm:grid-cols-3 lg:grid-cols-4 items-stretch">
           {CARRIERS.map((c) => {
             const { total, rate } = statsFor(c.name);
-            const live = isConnected(c.name);
+            const live = c.name === ZR_NAME ? zrConnected : isConnected(c.name);
             return (
               <article
                 key={c.name}
@@ -132,17 +227,115 @@ function DeliveryPage() {
                 </div>
                 <div>
                   <h3 className="font-headline text-title-md text-on-surface">{c.name}</h3>
-                  <p className="font-body text-label-sm tabular-nums text-on-surface-variant">
-                    {total > 0
-                      ? t.delivery.shipmentRate.replace("{count}", String(total)).replace("{rate}", String(rate))
-                      : t.delivery.noShipments}
-                  </p>
+                  <div className="flex items-end justify-between gap-2">
+                    <p className="font-body text-label-sm tabular-nums text-on-surface-variant">
+                      {total > 0
+                        ? t.delivery.shipmentRate.replace("{count}", String(total)).replace("{rate}", String(rate))
+                        : t.delivery.noShipments}
+                    </p>
+                    {c.name === ZR_NAME && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormError(null);
+                          setConnectOpen(true);
+                        }}
+                        className="shrink-0 rounded-md bg-primary px-3 py-1.5 font-headline text-label-sm text-on-primary transition-colors hover:bg-success disabled:opacity-60"
+                      >
+                        {zrConnected ? t.delivery.reconnect : t.delivery.connect}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </article>
             );
           })}
         </section>
       </div>
+
+      {connectOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeConnect();
+          }}
+        >
+          <form
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="zr-connect-title"
+            onSubmit={submitConnect}
+            className="w-full max-w-md rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-lg"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 id="zr-connect-title" className="font-headline text-title-lg text-on-surface">
+                  {t.delivery.connectTitle}
+                </h2>
+                <p className="mt-1 font-body text-body-md text-on-surface-variant">{t.delivery.connectHint}</p>
+              </div>
+              <button
+                type="button"
+                aria-label={t.delivery.close}
+                onClick={closeConnect}
+                disabled={connect.isPending}
+                className="text-2xl leading-none text-on-surface-variant hover:text-on-surface disabled:opacity-50"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="mt-5 flex flex-col gap-4">
+              <label className="flex flex-col gap-1.5">
+                <span className="font-headline text-label-md text-on-surface">{t.delivery.apiKey}</span>
+                <input
+                  type="password"
+                  autoComplete="off"
+                  dir="ltr"
+                  value={apiKey}
+                  onChange={(event) => setApiKey(event.target.value)}
+                  className={fieldClass}
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="font-headline text-label-md text-on-surface">{t.delivery.tenantId}</span>
+                <input
+                  type="text"
+                  dir="ltr"
+                  autoComplete="off"
+                  placeholder="00000000-0000-4000-8000-000000000000"
+                  value={tenantId}
+                  onChange={(event) => setTenantId(event.target.value)}
+                  className={`${fieldClass} font-mono text-mono-md`}
+                />
+              </label>
+              {formError && (
+                <p role="alert" className="font-body text-body-md text-error">
+                  {formError}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-6 flex justify-end gap-gutter-sm">
+              <button
+                type="button"
+                onClick={closeConnect}
+                disabled={connect.isPending}
+                className="rounded-md border border-outline-variant px-4 py-2 font-headline text-label-md text-on-surface-variant hover:bg-surface-container-low disabled:opacity-60"
+              >
+                {t.delivery.close}
+              </button>
+              <button
+                type="submit"
+                disabled={connect.isPending}
+                className="rounded-md bg-primary px-5 py-2 font-headline text-label-md text-on-primary transition-colors hover:bg-success disabled:opacity-60"
+              >
+                {connect.isPending ? t.delivery.connecting : t.delivery.connectSave}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </DashboardShell>
   );
 }
