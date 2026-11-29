@@ -241,6 +241,9 @@ export interface TranslationBundle {
     badgeDuplicate: string;
     badgeBlacklist: string;
     badgePreviousReturns: string;
+    badgeWilayaUnverified: string;
+    correctWilaya: string;
+    wilayaUpdated: string;
     restockNote: string;
     noRestockNote: string;
   };
@@ -895,6 +898,9 @@ const arBase = {
     badgeDuplicate: "مكرر",
     badgeBlacklist: "قائمة سوداء",
     badgePreviousReturns: "مرتجعات سابقة",
+    badgeWilayaUnverified: "ولاية غير مؤكدة",
+    correctWilaya: "تصحيح الولاية",
+    wilayaUpdated: "تم حفظ الولاية",
     restockNote: "(إعادة للمخزون)",
     noRestockNote: "(بدون إعادة)",
   },
@@ -1486,6 +1492,9 @@ const frBase = {
     badgeDuplicate: "Doublon",
     badgeBlacklist: "Liste noire",
     badgePreviousReturns: "Retours précédents",
+    badgeWilayaUnverified: "Wilaya non vérifiée",
+    correctWilaya: "Corriger la wilaya",
+    wilayaUpdated: "Wilaya enregistrée",
     restockNote: "(réapprovisionné)",
     noRestockNote: "(sans réapprovisionnement)",
   },
@@ -1799,6 +1808,9 @@ const enBase = {
     badgeDuplicate: "Duplicate",
     badgeBlacklist: "Blacklist",
     badgePreviousReturns: "Previous returns",
+    badgeWilayaUnverified: "Unverified wilaya",
+    correctWilaya: "Correct wilaya",
+    wilayaUpdated: "Wilaya saved",
     restockNote: "(restocked)",
     noRestockNote: "(no restock)",
   },

@@ -99,6 +99,8 @@ function OrdersPage() {
     downloadCsv("orders.csv", rows);
   };
   const [notesDraft, setNotesDraft] = useState("");
+  const [wilayaDraft, setWilayaDraft] = useState("");
+  const [savingWilaya, setSavingWilaya] = useState(false);
   const [blacklistReason, setBlacklistReason] = useState("");
   const [showBlacklist, setShowBlacklist] = useState(false);
   const [showReturn, setShowReturn] = useState(false);
@@ -108,6 +110,36 @@ function OrdersPage() {
   const [bulkStatus, setBulkStatus] = useState<OrderStatus>("confirmed");
 
   const selectedOrder = orders.find((o) => o.id === selectedId) ?? null;
+
+  const saveCorrectedWilaya = async () => {
+    if (!selectedOrder || !wilayaDraft || !storeId) return;
+    setSavingWilaya(true);
+    try {
+      const { error } = await supabase
+        .from("orders")
+        .update({
+          wilaya: wilayaDraft,
+          flags: { ...(selectedOrder.flags ?? {}), wilaya_unverified: false },
+        })
+        .eq("id", selectedOrder.id)
+        .eq("store_id", storeId);
+      if (error) throw error;
+      const { error: eventError } = await supabase.from("order_events").insert({
+        order_id: selectedOrder.id,
+        store_id: storeId,
+        type: "wilaya_corrected",
+        note: `wilaya: ${wilayaDraft}`,
+        user_id: user?.id ?? null,
+      });
+      if (eventError) toast.warning(eventError.message ?? t.common.eventLogError);
+      qc.invalidateQueries({ queryKey: ["orders", storeId] });
+      toast.success(t.orders.wilayaUpdated);
+    } catch (e: any) {
+      toast.error(e?.message ?? t.common.error);
+    } finally {
+      setSavingWilaya(false);
+    }
+  };
 
   const { data: events = [] } = useQuery({
     queryKey: ["order_events", selectedId],
@@ -499,6 +531,11 @@ function OrdersPage() {
                                 {t.orders.badgePreviousReturns}
                               </span>
                             )}
+                            {order.flags?.wilaya_unverified && (
+                              <span className="rounded-full bg-error-container px-2 py-0.5 font-body text-label-sm text-on-error-container">
+                                {t.orders.badgeWilayaUnverified}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </td>
@@ -534,6 +571,10 @@ function OrdersPage() {
                             onClick={() => {
                               setSelectedId(order.id);
                               setNotesDraft(order.notes ?? "");
+                              const known = WILAYAS.find(
+                                (w) => w.latin === order.wilaya || w.ar === order.wilaya || w.code === order.wilaya,
+                              );
+                              setWilayaDraft(known?.latin ?? "");
                             }}
                             className="rounded-md bg-surface-container-low px-2.5 py-1.5 font-body text-label-sm text-on-surface transition-colors hover:bg-surface-container"
                           >
@@ -858,7 +899,38 @@ function OrdersPage() {
                     {t.orders.badgePreviousReturns}
                   </span>
                 )}
+                {selectedOrder.flags.wilaya_unverified && (
+                  <span className="rounded-full bg-error-container px-2 py-0.5 font-body text-label-sm text-on-error-container">
+                    {t.orders.badgeWilayaUnverified}
+                  </span>
+                )}
               </div>
+            )}
+
+            {selectedOrder.flags?.wilaya_unverified && (
+              <section className="mt-4 rounded-xl border border-outline-variant bg-surface p-4">
+                <h3 className="font-headline text-title-md text-on-surface">{t.orders.correctWilaya}</h3>
+                <select
+                  aria-label={t.orders.correctWilaya}
+                  value={wilayaDraft}
+                  onChange={(event) => setWilayaDraft(event.target.value)}
+                  className={`${fieldClass} mt-2`}
+                >
+                  {WILAYAS.map((wilaya) => (
+                    <option key={wilaya.code} value={wilaya.latin}>
+                      {wilaya.code} - {lang === "ar" ? wilaya.ar : wilaya.latin}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={saveCorrectedWilaya}
+                  disabled={!wilayaDraft || savingWilaya}
+                  className="mt-2 rounded-md bg-primary px-3 py-1.5 font-headline text-label-md text-on-primary disabled:opacity-60"
+                >
+                  {t.common.save}
+                </button>
+              </section>
             )}
 
             {/* notes editable */}

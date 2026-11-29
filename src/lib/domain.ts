@@ -35,7 +35,7 @@ export interface Order {
   date: string;
   notes?: string;
   source?: string;
-  flags?: { blacklisted?: boolean; duplicate?: boolean; previous_returns?: number } | null;
+  flags?: { blacklisted?: boolean; duplicate?: boolean; previous_returns?: number; wilaya_unverified?: boolean } | null;
   created_at?: string;
 }
 
