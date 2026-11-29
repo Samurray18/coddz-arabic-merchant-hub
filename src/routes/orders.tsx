@@ -12,6 +12,8 @@ import { LocalDate } from "@/components/local-date";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { EmptyState } from "@/components/empty-state";
+import { SendOrderDialog } from "@/components/send-order-dialog";
+import type { Order } from "@/lib/domain";
 import {
   buildWhatsAppLink,
   CARRIERS,
@@ -70,6 +72,7 @@ function OrdersPage() {
   const [phoneError, setPhoneError] = useState("");
   const [form, setForm] = useState({ ...emptyForm });
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [sendOrderId, setSendOrderId] = useState<string | null>(null);
 
   const exportCSV = () => {
     const rows = [
@@ -110,6 +113,9 @@ function OrdersPage() {
   const [bulkStatus, setBulkStatus] = useState<OrderStatus>("confirmed");
 
   const selectedOrder = orders.find((o) => o.id === selectedId) ?? null;
+  const sendOrder = orders.find((o) => o.id === sendOrderId) ?? null;
+  const canSendToCarrier = (order: Order) =>
+    (order.status === "new" || order.status === "confirmed") && !order.tracking_number;
 
   const saveCorrectedWilaya = async () => {
     if (!selectedOrder || !wilayaDraft || !storeId) return;
@@ -580,6 +586,16 @@ function OrdersPage() {
                           >
                             {t.common.view}
                           </button>
+                          {canSendToCarrier(order) && (
+                            <button
+                              type="button"
+                              onClick={() => setSendOrderId(order.id)}
+                              className="inline-flex items-center gap-1 rounded-md bg-accent-container px-2.5 py-1.5 font-headline text-label-sm text-on-accent-container transition-colors hover:bg-primary-container"
+                            >
+                              <span className="material-symbols-outlined text-[16px]">local_shipping</span>
+                              {t.orders.sendToCarrier}
+                            </button>
+                          )}
                           {(order.status === "new" || order.status === "confirmed") && (
                             <button
                               type="button"
@@ -853,6 +869,16 @@ function OrdersPage() {
                     <span className="material-symbols-outlined text-[16px]">chat</span>
                     WhatsApp
                   </a>
+                )}
+                {canSendToCarrier(selectedOrder) && (
+                  <button
+                    type="button"
+                    onClick={() => setSendOrderId(selectedOrder.id)}
+                    className="inline-flex items-center gap-1 rounded-md bg-accent-container px-3 py-1.5 font-headline text-label-md text-on-accent-container"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">local_shipping</span>
+                    {t.orders.sendToCarrier}
+                  </button>
                 )}
               </div>
             </section>
@@ -1152,6 +1178,8 @@ function OrdersPage() {
           </div>
         </div>
       )}
+
+      <SendOrderDialog order={sendOrder} onClose={() => setSendOrderId(null)} />
     </DashboardShell>
   );
 }

@@ -32,6 +32,7 @@ export interface Order {
   confirmation_status?: string | null;
   return_restock?: boolean | null;
   carrier: string;
+  tracking_number?: string | null;
   date: string;
   notes?: string;
   source?: string;
@@ -85,6 +86,7 @@ export function rowToOrder(row: {
   total?: number | string | null;
   phone?: string | null;
   carrier?: string | null;
+  tracking_number?: string | null;
   status?: string | null;
   confirmation_status?: string | null;
   return_restock?: boolean | null;
@@ -124,6 +126,9 @@ export function rowToOrder(row: {
     confirmation_status: row.confirmation_status ?? (p["confirmation_status"] as string) ?? "pending",
     return_restock: row.return_restock ?? (p["return_restock"] as boolean) ?? null,
     carrier: String(row.carrier ?? p["carrier"] ?? ""),
+    tracking_number:
+      row.tracking_number ??
+      (typeof p["tracking_number"] === "string" ? p["tracking_number"] : null),
     date: String(p["date"] || dateValue.slice(0, 10) || new Date().toISOString().slice(0, 10)),
     source: row.source ?? String(p["source"] ?? "manual"),
     flags: (row.flags as any) ?? (p["flags"] as any) ?? null,

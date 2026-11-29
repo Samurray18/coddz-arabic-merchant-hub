@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { FunctionsFetchError, FunctionsHttpError, FunctionsRelayError } from "@supabase/supabase-js";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +9,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { CarrierTile } from "@/components/carrier-logo";
 import { isUuid } from "@/lib/utils";
+import { functionErrorMessage } from "@/lib/carrier-errors";
 
 export const Route = createFileRoute("/delivery")({
   component: () => (
@@ -36,53 +36,6 @@ const CARRIERS = [
 
 const fieldClass =
   "w-full rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none";
-
-function messageFromJson(value: unknown): string | null {
-  if (typeof value === "string") return value.trim() || null;
-  if (!value || typeof value !== "object") return null;
-  const record = value as Record<string, unknown>;
-  for (const key of ["error", "message", "msg", "detail"]) {
-    const candidate = record[key];
-    if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
-  }
-  return null;
-}
-
-/** Reads a safe body once via clones so the original response stays usable. */
-async function messageFromResponse(context: unknown): Promise<string | null> {
-  const response = context as Response | undefined;
-  if (!response) return null;
-  const clone = () => (typeof response.clone === "function" ? response.clone() : response);
-  try {
-    const message = messageFromJson(await clone().json());
-    if (message) return message;
-  } catch {
-    // The gateway may return an empty or non-JSON body.
-  }
-  try {
-    const text = (await clone().text()).trim();
-    if (text && text.length <= 300 && !text.startsWith("<")) return text;
-  } catch {
-    // Fall through to the caller's fallback message.
-  }
-  return null;
-}
-
-/** Maps Edge Function failures to safe Arabic messages; never logs credential values. */
-async function functionErrorMessage(
-  error: unknown,
-  messages: { fallback: string; unauthorized: string; network: string },
-): Promise<string> {
-  if (error instanceof FunctionsFetchError || (error instanceof Error && error.name === "FunctionsFetchError")) {
-    return messages.network;
-  }
-  if (error instanceof FunctionsHttpError || error instanceof FunctionsRelayError) {
-    if ((error.context as Response | undefined)?.status === 401) return messages.unauthorized;
-    const bodyMessage = await messageFromResponse(error.context);
-    if (bodyMessage) return bodyMessage;
-  }
-  return messages.fallback;
-}
 
 function DeliveryPage() {
   const { t } = useLanguage();

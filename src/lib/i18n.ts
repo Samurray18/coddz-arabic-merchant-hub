@@ -275,6 +275,28 @@ export interface TranslationBundle {
     wilayaUpdated: string;
     restockNote: string;
     noRestockNote: string;
+    sendToCarrier: string;
+    sendTitle: string;
+    sendHint: string;
+    sendLoading: string;
+    sendResolved: string;
+    sendUnresolved: string;
+    sendCity: string;
+    sendDistrict: string;
+    sendHub: string;
+    sendNoDistricts: string;
+    sendSelectTerritory: string;
+    sendHubRequired: string;
+    sendMissingAddress: string;
+    sendCreateParcel: string;
+    sendSending: string;
+    sendSuccess: string;
+    sendSuccessNoTracking: string;
+    sendFailed: string;
+    sendLocationsFailed: string;
+    sendUnauthorized: string;
+    sendNetwork: string;
+    sendRetry: string;
   };
   products: {
     title: string;
@@ -976,6 +998,28 @@ const arBase = {
     wilayaUpdated: "تم حفظ الولاية",
     restockNote: "(إعادة للمخزون)",
     noRestockNote: "(بدون إعادة)",
+    sendToCarrier: "إرسال إلى ZR Express",
+    sendTitle: "إرسال الطلب إلى ZR Express",
+    sendHint: "تأكد من مطابقة الولاية والبلدية في ZR Express قبل إنشاء الطرد.",
+    sendLoading: "جارٍ تحميل مواقع ZR Express...",
+    sendResolved: "تم مطابقة العنوان تلقائيًا.",
+    sendUnresolved: "تعذرت مطابقة العنوان تلقائيًا. اختر المنطقة الصحيحة في ZR Express.",
+    sendCity: "الولاية في ZR Express",
+    sendDistrict: "البلدية في ZR Express",
+    sendHub: "نقطة الاستلام",
+    sendNoDistricts: "لا توجد بلديات متاحة لهذه الولاية.",
+    sendSelectTerritory: "اختر الولاية والبلدية قبل الإرسال.",
+    sendHubRequired: "اختر نقطة استلام للتوصيل إلى المكتب.",
+    sendMissingAddress: "أضف الولاية إلى الطلب قبل الإرسال.",
+    sendCreateParcel: "إنشاء الطرد",
+    sendSending: "جارٍ الإرسال...",
+    sendSuccess: "تم إرسال الطلب إلى ZR Express. رقم التتبع: {tracking}",
+    sendSuccessNoTracking: "تم إرسال الطلب إلى ZR Express.",
+    sendFailed: "تعذر إرسال الطلب إلى ZR Express. يرجى المحاولة مرة أخرى.",
+    sendLocationsFailed: "تعذر تحميل مواقع ZR Express. يرجى المحاولة مرة أخرى.",
+    sendUnauthorized: "انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول مرة أخرى.",
+    sendNetwork: "تعذر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.",
+    sendRetry: "إعادة المحاولة",
   },
   products: {
     title: "المنتجات والمخزون",
@@ -1614,6 +1658,28 @@ const frBase = {
     wilayaUpdated: "Wilaya enregistrée",
     restockNote: "(réapprovisionné)",
     noRestockNote: "(sans réapprovisionnement)",
+    sendToCarrier: "Envoyer à ZR Express",
+    sendTitle: "Envoyer la commande à ZR Express",
+    sendHint: "Vérifiez la wilaya et la commune dans ZR Express avant de créer le colis.",
+    sendLoading: "Chargement des zones ZR Express...",
+    sendResolved: "Adresse reconnue automatiquement.",
+    sendUnresolved: "Impossible de reconnaître l’adresse. Choisissez la bonne zone ZR Express.",
+    sendCity: "Wilaya ZR Express",
+    sendDistrict: "Commune ZR Express",
+    sendHub: "Point de retrait",
+    sendNoDistricts: "Aucune commune disponible pour cette wilaya.",
+    sendSelectTerritory: "Choisissez la wilaya et la commune avant l’envoi.",
+    sendHubRequired: "Choisissez un point de retrait pour la livraison au comptoir.",
+    sendMissingAddress: "Ajoutez la wilaya à la commande avant l’envoi.",
+    sendCreateParcel: "Créer le colis",
+    sendSending: "Envoi...",
+    sendSuccess: "Commande envoyée à ZR Express. Suivi : {tracking}",
+    sendSuccessNoTracking: "Commande envoyée à ZR Express.",
+    sendFailed: "Impossible d’envoyer la commande à ZR Express. Réessayez.",
+    sendLocationsFailed: "Impossible de charger les zones ZR Express. Réessayez.",
+    sendUnauthorized: "Votre session a expiré. Veuillez vous reconnecter.",
+    sendNetwork: "Impossible de joindre le serveur. Vérifiez votre connexion.",
+    sendRetry: "Réessayer",
   },
   products: {
     title: "Produits & Stock",
@@ -1959,6 +2025,28 @@ const enBase = {
     wilayaUpdated: "Wilaya saved",
     restockNote: "(restocked)",
     noRestockNote: "(no restock)",
+    sendToCarrier: "Send to ZR Express",
+    sendTitle: "Send order to ZR Express",
+    sendHint: "Verify the ZR Express wilaya and commune before creating the parcel.",
+    sendLoading: "Loading ZR Express locations...",
+    sendResolved: "Address matched automatically.",
+    sendUnresolved: "We couldn't match the address. Choose the correct ZR Express territory.",
+    sendCity: "ZR Express wilaya",
+    sendDistrict: "ZR Express commune",
+    sendHub: "Pickup point",
+    sendNoDistricts: "No communes available for this wilaya.",
+    sendSelectTerritory: "Choose the wilaya and commune before sending.",
+    sendHubRequired: "Choose a pickup point for desk delivery.",
+    sendMissingAddress: "Add the wilaya to the order before sending.",
+    sendCreateParcel: "Create parcel",
+    sendSending: "Sending...",
+    sendSuccess: "Order sent to ZR Express. Tracking: {tracking}",
+    sendSuccessNoTracking: "Order sent to ZR Express.",
+    sendFailed: "Could not send the order to ZR Express. Please try again.",
+    sendLocationsFailed: "Could not load ZR Express locations. Please try again.",
+    sendUnauthorized: "Your session expired. Please sign in again.",
+    sendNetwork: "Could not reach the server. Check your connection and try again.",
+    sendRetry: "Retry",
   },
   products: {
     title: "Products & Stock",
