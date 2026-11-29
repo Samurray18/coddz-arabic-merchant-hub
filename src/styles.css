@@ -291,6 +291,19 @@
   --shadow-card: 0 10px 30px -12px oklch(0.06 0.01 158 / 50%);
 }
 
+/* Landing page typography follows the Stitch design without changing app-wide tokens. */
+.landing-design,
+.landing-design .font-body {
+  font-family: "Noto Sans Arabic", sans-serif;
+}
+
+.landing-design .font-display,
+.landing-design .font-headline,
+.landing-design .font-title,
+.landing-design .font-label {
+  font-family: "Alexandria", sans-serif;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

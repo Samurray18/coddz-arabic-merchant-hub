@@ -89,6 +89,35 @@ export interface TranslationBundle {
     statCarriers: string;
   };
   landing: {
+    brandTagline: string;
+    navCarriers: string;
+    heroEyebrow: string;
+    heroTitlePrefix: string;
+    heroTitleAccent: string;
+    heroTitleSuffix: string;
+    heroConfirmedOrder: string;
+    heroOrderSent: string;
+    heroNetProfit: string;
+    heroProfitValue: string;
+    heroProfitNote: string;
+    platformEyebrow: string;
+    previewDashboard: string;
+    stepsEyebrow: string;
+    stepsHeading: string;
+    stepConnectDesc: string;
+    stepConfirmDesc: string;
+    stepTrackDesc: string;
+    carriersStripTitle: string;
+    integrationSettings: string;
+    pricingEyebrow: string;
+    perMonth: string;
+    planStarterBadge: string;
+    planProBadge: string;
+    planBusinessBadge: string;
+    planStarterCta: string;
+    planProCta: string;
+    planBusinessCta: string;
+    footerLocation: string;
     featuresTitle: string;
     featuresSub: string;
     stepsTitle: string;
@@ -807,6 +836,35 @@ const arBase = {
     statCarriers: "شركات توصيل جزائرية",
   },
   landing: {
+    brandTagline: "منصة الدفع عند الاستلام",
+    navCarriers: "شركات التوصيل",
+    heroEyebrow: "نظام إدارة الدفع عند الاستلام للتجارة الإلكترونية",
+    heroTitlePrefix: "تحكّم في",
+    heroTitleAccent: "طلباتك وأرباحك",
+    heroTitleSuffix: "من لوحة واحدة",
+    heroConfirmedOrder: "تم تأكيد الطلب",
+    heroOrderSent: "أُرسل إلى Yalidine • 16 - الجزائر",
+    heroNetProfit: "صافي الأرباح الحقيقية اليوم",
+    heroProfitValue: "184,500 دج",
+    heroProfitNote: "بعد خصم التوصيل والمرتجع",
+    platformEyebrow: "منصة متكاملة للتجار",
+    previewDashboard: "معاينة لوحة التحكم",
+    stepsEyebrow: "ثلاث خطوات بسيطة",
+    stepsHeading: "كيف يعمل",
+    stepConnectDesc: "استورد الطلبات تلقائيًا من متجرك أو عبر API.",
+    stepConfirmDesc: "تأكيد سريع مع الفريق وإصدار البوليصة بنقرة.",
+    stepTrackDesc: "اعرف صافي ربحك ومستحقاتك لدى كل ناقل.",
+    carriersStripTitle: "نعمل مع شركات التوصيل التي تتعامل معها",
+    integrationSettings: "إعدادات الربط",
+    pricingEyebrow: "أسعار شفافة بدون عمولة",
+    perMonth: "/ شهر",
+    planStarterBadge: "للمبتدئين",
+    planProBadge: "الأكثر اختيارًا",
+    planBusinessBadge: "للمتاجر الكبرى",
+    planStarterCta: "ابدأ مجانًا",
+    planProCta: "اشترك في باقة Pro",
+    planBusinessCta: "تواصل معنا",
+    footerLocation: "الجزائر العاصمة — 58 ولاية",
     featuresTitle: "كل ما يحتاجه تاجر الدفع عند الاستلام",
     featuresSub: "أدوات عملية تختصر ساعات من العمل اليدوي وتقلل نسبة المرتجعات.",
     stepsTitle: "ابدأ البيع في 3 خطوات بسيطة",
@@ -1416,6 +1474,35 @@ const frBase = {
     statCarriers: "Transporteurs algériens",
   },
   landing: {
+    brandTagline: "Plateforme de paiement à la livraison",
+    navCarriers: "Transporteurs",
+    heroEyebrow: "Système de gestion COD pour le e-commerce",
+    heroTitlePrefix: "Contrôlez vos",
+    heroTitleAccent: "commandes et profits",
+    heroTitleSuffix: "depuis un seul tableau",
+    heroConfirmedOrder: "Commande confirmée",
+    heroOrderSent: "Envoyée à Yalidine • 16 - Alger",
+    heroNetProfit: "Profit net réel du jour",
+    heroProfitValue: "184 500 DA",
+    heroProfitNote: "Après livraison et retours",
+    platformEyebrow: "Plateforme complète pour marchands",
+    previewDashboard: "Voir le tableau de bord",
+    stepsEyebrow: "Trois étapes simples",
+    stepsHeading: "Comment ça marche",
+    stepConnectDesc: "Importez les commandes de votre boutique ou via l'API.",
+    stepConfirmDesc: "Confirmation rapide avec l'équipe et bon de livraison en un clic.",
+    stepTrackDesc: "Suivez votre profit net et vos dûs par transporteur.",
+    carriersStripTitle: "Nous travaillons avec vos transporteurs habituels",
+    integrationSettings: "Paramètres d'intégration",
+    pricingEyebrow: "Des prix transparents, sans commission",
+    perMonth: "/ mois",
+    planStarterBadge: "Pour débuter",
+    planProBadge: "Le plus choisi",
+    planBusinessBadge: "Pour grandes boutiques",
+    planStarterCta: "Commencer gratuitement",
+    planProCta: "Choisir Pro",
+    planBusinessCta: "Nous contacter",
+    footerLocation: "Alger — 58 wilayas",
     featuresTitle: "Tout pour piloter votre activité COD",
     featuresSub: "Des outils concrets pour confirmer plus vite et réduire vos retours.",
     stepsTitle: "Lancez-vous en 3 étapes simples",
@@ -1732,6 +1819,35 @@ const enBase = {
     statCarriers: "Algerian carriers",
   },
   landing: {
+    brandTagline: "Cash-on-delivery platform",
+    navCarriers: "Carriers",
+    heroEyebrow: "Cash-on-delivery management system for e-commerce",
+    heroTitlePrefix: "Control your",
+    heroTitleAccent: "orders and profits",
+    heroTitleSuffix: "from one dashboard",
+    heroConfirmedOrder: "Order confirmed",
+    heroOrderSent: "Sent to Yalidine • 16 - Algiers",
+    heroNetProfit: "Real net profit today",
+    heroProfitValue: "184,500 DZD",
+    heroProfitNote: "After delivery and returns",
+    platformEyebrow: "A complete merchant platform",
+    previewDashboard: "Preview dashboard",
+    stepsEyebrow: "Three simple steps",
+    stepsHeading: "How it works",
+    stepConnectDesc: "Import orders from your store or through the API.",
+    stepConfirmDesc: "Fast team confirmation and one-click dispatch.",
+    stepTrackDesc: "Track your real net profit and carrier payouts.",
+    carriersStripTitle: "We work with the carriers you already use",
+    integrationSettings: "Integration settings",
+    pricingEyebrow: "Transparent pricing, no commission",
+    perMonth: "/ month",
+    planStarterBadge: "For beginners",
+    planProBadge: "Most popular",
+    planBusinessBadge: "For large stores",
+    planStarterCta: "Start free",
+    planProCta: "Choose Pro",
+    planBusinessCta: "Contact us",
+    footerLocation: "Algiers — 58 wilayas",
     featuresTitle: "Everything an Algerian COD merchant needs",
     featuresSub: "Cut manual spreadsheet work and keep return rates under control.",
     stepsTitle: "Go live in 3 simple steps",
