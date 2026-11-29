@@ -11,15 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check, Eye, EyeOff, ChevronLeft, ChevronRight } from "lucide-react";
-
-const LOGO_EXT: Record<string, string> = {
-  yalidine: "png",
-  zrexpress: "svg",
-  dhd: "png",
-  noest: "png",
-  maystro: "svg",
-  ecotrack: "png",
-};
+import { CarrierLogo } from "@/components/carrier-logo";
 
 export function SignupWizard() {
   const { t } = useLanguage();
@@ -354,7 +346,6 @@ export function SignupWizard() {
               <p className="text-sm text-on-surface-variant">{t.auth.selectCarriers}</p>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 {CARRIER_OPTIONS.map((c) => {
-                  const ext = LOGO_EXT[c.key];
                   const selected = form.carriers.includes(c.key);
                   return (
                     <button
@@ -370,15 +361,11 @@ export function SignupWizard() {
                           <Check className="w-3 h-3" />
                         </span>
                       )}
-                      {ext ? (
-                        <img
-                          src={`/images/carriers/${c.key}.${ext}`}
-                          alt={c.name}
-                          className="max-h-10 max-w-full object-contain"
-                        />
-                      ) : (
-                        <span className="font-headline text-label-md text-on-surface">{c.name}</span>
-                      )}
+                      <CarrierLogo
+                        name={c.name}
+                        className="max-h-10 max-w-full object-contain"
+                        fallback={<span className="font-headline text-label-md text-on-surface">{c.name}</span>}
+                      />
                       <span className="font-body text-label-sm text-on-surface-variant">{c.name}</span>
                     </button>
                   );

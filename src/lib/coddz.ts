@@ -39,6 +39,33 @@ export const CARRIER_OPTIONS = [
 
 export const CARRIERS = CARRIER_OPTIONS.map((c) => c.name) as unknown as readonly string[];
 
+/** Carrier logos shipped in public/images/carriers, keyed by carrier key. */
+export const CARRIER_LOGOS: Readonly<Record<string, string>> = {
+  yalidine: "/images/carriers/yalidine.jpg",
+  zrexpress: "/images/carriers/zrexpress.webp",
+  dhd: "/images/carriers/dhd.png",
+  noest: "/images/carriers/noest.png",
+  maystro: "/images/carriers/maystro.png",
+  ecotrack: "/images/carriers/ecotrack.png",
+  guepex: "/images/carriers/guepex.jpg",
+};
+
+const normalizeCarrier = (value: string) => value.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+
+const carrierLogoLookup = new Map<string, string>();
+for (const [key, url] of Object.entries(CARRIER_LOGOS)) {
+  carrierLogoLookup.set(normalizeCarrier(key), url);
+}
+for (const option of CARRIER_OPTIONS) {
+  const url = CARRIER_LOGOS[option.key];
+  if (url) carrierLogoLookup.set(normalizeCarrier(option.name), url);
+}
+
+/** Returns the logo URL for a carrier key or display name, if one exists. */
+export function carrierLogoUrl(nameOrKey: string): string | undefined {
+  return carrierLogoLookup.get(normalizeCarrier(nameOrKey));
+}
+
 export const PRODUCT_IMAGES = {
   watch: watchAsset.url,
   shoes: shoesAsset.url,

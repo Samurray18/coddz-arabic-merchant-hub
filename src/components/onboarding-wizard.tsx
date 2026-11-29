@@ -13,16 +13,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Check, ChevronLeft, ChevronRight, Upload, Store, Users, Package, Megaphone, Globe } from "lucide-react";
 import { Illustration } from "@/components/illustration";
+import { CarrierLogo } from "@/components/carrier-logo";
 import { toast } from "sonner";
-
-const LOGO_EXT: Record<string, string> = {
-  yalidine: "png",
-  zrexpress: "svg",
-  dhd: "png",
-  noest: "png",
-  maystro: "svg",
-  ecotrack: "png",
-};
 
 const TOTAL_STEPS_BASE = 5;
 
@@ -403,7 +395,6 @@ export function OnboardingWizard() {
                 <Label>{t.onboarding.deliveryCompanies}</Label>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                   {CARRIER_OPTIONS.map((c) => {
-                    const ext = LOGO_EXT[c.key];
                     const selected = form.carriers.includes(c.key);
                     return (
                       <button
@@ -426,11 +417,11 @@ export function OnboardingWizard() {
                             <Check className="w-3 h-3" />
                           </span>
                         )}
-                        {ext ? (
-                          <img src={`/images/carriers/${c.key}.${ext}`} alt={c.name} className="max-h-10 max-w-full object-contain" />
-                        ) : (
-                          <span className="font-headline text-label-md text-on-surface">{c.name}</span>
-                        )}
+                        <CarrierLogo
+                          name={c.name}
+                          className="max-h-10 max-w-full object-contain"
+                          fallback={<span className="font-headline text-label-md text-on-surface">{c.name}</span>}
+                        />
                         <span className="font-body text-label-sm text-on-surface-variant">{c.name}</span>
                       </button>
                     );

@@ -1,21 +1,10 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
-import { BRAND_NAME, BRAND_NAME_AR } from "@/lib/coddz";
+import { BRAND_NAME, BRAND_NAME_AR, CARRIER_OPTIONS } from "@/lib/coddz";
 import { BrandMark } from "@/components/brand-logo";
+import { CarrierLogo } from "@/components/carrier-logo";
 import { PLANS } from "@/config/plans";
-
-const CARRIERS = [
-  { key: "yalidine", name: "Yalidine" },
-  { key: "zrexpress", name: "ZR Express" },
-  { key: "dhd", name: "DHD" },
-  { key: "noest", name: "Noest" },
-  { key: "maystro", name: "Maystro" },
-  { key: "procolis", name: "Procolis" },
-  { key: "ecotrack", name: "Ecotrack" },
-  { key: "guepex", name: "Guepex" },
-];
-const LOGO_EXT: Record<string, string> = { yalidine: "png", zrexpress: "svg", dhd: "png", noest: "png", maystro: "svg", ecotrack: "png" };
 
 export function LandingPage() {
   const { lang, setLang, t } = useLanguage();
@@ -151,18 +140,14 @@ export function LandingPage() {
         <section className="flex flex-col gap-gutter-lg">
           <h2 className="font-headline text-headline-lg text-on-surface">{t.landing.carriersHeading}</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {CARRIERS.map((carr) => {
-              const ext = LOGO_EXT[carr.key];
-              return (
-                <div key={carr.key} className="h-24 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 flex items-center justify-center">
-                  {ext ? (
-                    <img src={`/images/carriers/${carr.key}.${ext}`} alt={carr.name} className="max-h-full max-w-full object-contain" />
-                  ) : (
-                    <span className="font-headline text-label-md text-on-surface">{carr.name}</span>
-                  )}
-                </div>
-              );
-            })}
+            {CARRIER_OPTIONS.map((carr) => (
+              <div key={carr.key} className="h-24 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 flex items-center justify-center">
+                <CarrierLogo
+                  name={carr.name}
+                  fallback={<span className="font-headline text-label-md text-on-surface">{carr.name}</span>}
+                />
+              </div>
+            ))}
           </div>
         </section>
 

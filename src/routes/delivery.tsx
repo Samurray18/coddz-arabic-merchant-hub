@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { CarrierLogo } from "@/components/carrier-logo";
 
 export const Route = createFileRoute("/delivery")({
   component: () => (
@@ -120,8 +121,12 @@ function DeliveryPage() {
                 className="flex h-full flex-col justify-between gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm"
               >
                 <div className="flex items-center justify-between">
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-md ${c.tone}`}>
-                    <span className="material-symbols-outlined text-[20px]">{c.icon}</span>
+                  <span className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded-md p-1 ${c.tone}`}>
+                    <CarrierLogo
+                      name={c.name}
+                      className="h-full w-full object-contain"
+                      fallback={<span className="material-symbols-outlined text-[20px]">{c.icon}</span>}
+                    />
                   </span>
                   <span
                     className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${
