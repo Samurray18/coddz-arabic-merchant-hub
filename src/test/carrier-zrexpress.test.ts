@@ -163,6 +163,9 @@ describe("ZR Express adapter", () => {
     expect(
       zrexpressAdapter.mapStatus({ eventType: "parcel.isReturn.updated", isReturn: true }),
     ).toMatchObject({ returnPending: true, orderStatus: null });
+    expect(
+      zrexpressAdapter.mapStatus({ eventType: "parcel.isReturn.updated", isReturn: false }),
+    ).toMatchObject({ returnPending: false, providerStatus: "unknown" });
   });
 
   it("verifies Svix-style signatures with the documented algorithm", async () => {

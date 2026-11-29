@@ -481,15 +481,14 @@ export const zrexpressAdapter: CarrierAdapter = {
     const raw = stateRaw ?? situationRaw ?? null;
     const state = slugify(stateRaw ?? "");
     const eventType = input.eventType ?? "";
-    const isReturn =
-      input.isReturn === true ||
-      eventType === "parcel.isReturn.updated" ||
-      slugify(eventType) === "parcel_isreturn_updated";
+    const returnEvent =
+      eventType === "parcel.isReturn.updated" || slugify(eventType) === "parcel_isreturn_updated";
+    const isReturn = input.isReturn === true || (returnEvent && input.isReturn !== false);
 
     if (isReturn) {
       return { providerStatus: "returned", orderStatus: null, returnPending: true, raw };
     }
-    if (state === "livre" || state === "livre_par_le_client") {
+    if (state === "livre") {
       return { providerStatus: "delivered", orderStatus: "delivered", returnPending: false, raw };
     }
     if (state && DOCUMENTED_STATE_SLUGS.includes(state)) {
