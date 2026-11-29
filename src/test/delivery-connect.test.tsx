@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { FunctionsHttpError } from "@supabase/supabase-js";
+import { FunctionsFetchError, FunctionsHttpError } from "@supabase/supabase-js";
 import { AuthContext } from "@/lib/auth-context";
 import type { AuthContextValue } from "@/lib/auth-context";
 import { LanguageProvider } from "@/hooks/use-language";
@@ -144,5 +144,33 @@ describe("ZR Express connect form", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("tells the merchant to sign in again when the gateway returns an empty 401", async () => {
+    invokeMock.mockResolvedValueOnce({
+      data: null,
+      error: new FunctionsHttpError({ status: 401 }),
+    });
+    renderPage();
+    await openConnectForm();
+    fillValidForm();
+
+    fireEvent.click(screen.getByRole("button", { name: "حفظ الاتصال" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("انتهت جلسة تسجيل الدخول");
+  });
+
+  it("shows a network message when the function cannot be reached", async () => {
+    invokeMock.mockResolvedValueOnce({
+      data: null,
+      error: new FunctionsFetchError(new Error("Failed to fetch")),
+    });
+    renderPage();
+    await openConnectForm();
+    fillValidForm();
+
+    fireEvent.click(screen.getByRole("button", { name: "حفظ الاتصال" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("تعذر الوصول إلى خدمة الربط");
   });
 });
