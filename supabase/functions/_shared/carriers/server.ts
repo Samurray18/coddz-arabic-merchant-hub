@@ -226,6 +226,7 @@ export async function checkRateLimit(
     .eq("store_id", storeId)
     .eq("carrier", carrier)
     .eq("action", action)
+    .eq("status", "attempt")
     .gte("created_at", since);
   if (error) fail("generic");
   if ((count ?? 0) >= CARRIER_RATE_LIMIT_PER_MINUTE) fail("rateLimit");
