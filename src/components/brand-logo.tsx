@@ -1,20 +1,41 @@
+import { useId } from "react";
 import { BRAND_NAME } from "@/lib/coddz";
 
-const MARK = (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" aria-hidden="true">
-    <path d="M256 36 C198 36 138 50 96 68 C82 74 74 87 74 102 L74 238 C74 352 152 434 246 474 C250 476 253 477 256 477 L256 36 Z" fill="#1D5B3A" />
-    <path d="M256 36 C314 36 374 50 416 68 C430 74 438 87 438 102 L438 238 C438 352 360 434 266 474 C262 476 259 477 256 477 L256 36 Z" fill="#256B45" />
-    <path d="M254 114 L154 166 L184 182 L284 130 Z" fill="#FFFFFF" />
-    <path d="M298 137 L198 189 L254 218 L354 166 Z" fill="#FFFFFF" />
-    <path d="M148 176 L148 296 L248 348 L248 228 L204 205 L204 246 L182 234 L182 193 Z" fill="#FFFFFF" />
-    <path d="M262 228 L360 176 C402 154 446 128 486 98 C466 146 432 184 388 206 L448 192 C416 226 378 244 338 256 L392 254 C358 282 316 306 262 346 Z" fill="#5CD692" />
-  </svg>
-);
+const SHIELD_PATH =
+  "M 115.87 51.59 Q 95.28 56.61, 71.68 66.15 Q 48.07 75.70, 43.05 81.22 Q 38.03 86.74, 35.52 92.77 Q 33.00 98.80, 32.50 191.71 Q 32.00 284.63, 35.52 303.21 Q 39.03 321.79, 43.05 331.84 Q 47.07 341.88, 56.11 356.45 Q 65.15 371.01, 77.20 384.57 Q 89.26 398.13, 103.82 410.69 Q 118.39 423.25, 137.97 436.30 Q 157.56 449.36, 176.14 458.40 Q 194.73 467.44, 202.26 469.96 Q 209.79 472.47, 218.83 471.96 Q 227.87 471.46, 247.96 462.42 Q 268.05 453.38, 286.64 441.83 Q 305.22 430.28, 321.29 417.22 Q 337.36 404.16, 352.93 387.09 Q 368.50 370.01, 378.55 352.43 Q 388.59 334.85, 392.61 322.30 Q 396.63 309.74, 398.64 295.68 Q 400.65 281.61, 400.65 239.43 L 400.65 239.43 L 303.21 265.54 L 386.58 255.50 L 383.07 263.03 Q 379.55 270.57, 370.01 277.60 Q 360.47 284.63, 289.15 298.69 L 289.15 298.69 L 332.34 298.69 L 333.35 305.72 L 330.33 311.25 Q 327.32 316.77, 323.30 320.29 Q 319.28 323.80, 224.86 367.00 L 224.86 367.00 L 223.86 308.23 Q 222.85 249.47, 224.36 244.45 Q 225.87 239.43, 233.40 231.39 Q 240.93 223.35, 400.65 150.03 L 400.65 150.03 L 399.64 122.91 Q 398.64 95.78, 395.12 89.26 Q 391.61 82.73, 381.56 75.70 Q 371.52 68.66, 349.42 61.13 Q 327.32 53.60, 299.70 48.07 Q 272.07 42.55, 256.50 41.04 Q 240.93 39.53, 210.80 40.04 Q 180.66 40.54, 158.57 43.55 Q 136.47 46.57, 115.87 51.59 Z";
+
+function ShieldMark({ className, style }: { className?: string; style?: React.CSSProperties }) {
+  const clipId = useId();
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" aria-hidden="true" className={className} style={style}>
+      <defs>
+        <clipPath id={clipId}>
+          <path d={SHIELD_PATH} />
+        </clipPath>
+      </defs>
+      {/* Shield base: left darker emerald, right lighter emerald */}
+      <path d={SHIELD_PATH} fill="#145A37" />
+      <rect x="216.83" y="0" width="512" height="512" fill="#1D6A43" clipPath={`url(#${clipId})`} />
+      {/* Isometric parcel box (white) */}
+      <path d="M 102.31 185.18 L 102.31 185.18 L 103.32 316.77 L 208.79 365.99 L 206.78 234.40 L 167.61 215.32 L 165.60 258.51 L 140.48 245.45 L 140.48 202.26 Z" fill="#FFFFFF" />
+      <path d="M 322.30 170.12 L 322.30 170.12 L 280.11 151.03 L 176.65 201.26 L 219.84 219.34 Z" fill="#FFFFFF" />
+      <path d="M 251.98 136.97 L 251.98 136.97 L 214.82 121.90 L 113.36 171.12 L 150.53 187.19 Z" fill="#FFFFFF" />
+      {/* Mint speed wing */}
+      <path
+        d="M 480.00 117.88 L 480.00 117.88 L 477.49 117.88 Q 474.98 117.88, 438.31 133.96 Q 401.65 150.03, 319.78 188.20 Q 237.92 226.37, 232.90 231.89 Q 227.87 237.42, 225.87 243.44 Q 223.86 249.47, 223.86 364.99 L 223.86 364.99 L 225.36 365.49 Q 226.87 365.99, 273.08 344.39 Q 319.28 322.80, 323.30 319.28 Q 327.32 315.77, 329.33 312.25 Q 331.34 308.74, 333.35 299.70 L 333.35 299.70 L 298.19 299.70 L 298.19 295.68 L 324.81 291.16 Q 351.43 286.64, 361.97 281.61 Q 372.52 276.59, 377.04 271.57 Q 381.56 266.55, 386.58 255.50 L 386.58 255.50 L 316.27 264.54 L 315.26 261.52 L 356.45 250.48 Q 397.63 239.43, 410.69 232.90 Q 423.75 226.37, 432.29 216.32 Q 440.83 206.28, 443.84 195.23 L 443.84 195.23 L 344.39 222.35 L 341.38 219.34 L 385.08 201.26 Q 428.77 183.17, 442.33 175.14 Q 455.89 167.10, 461.42 161.08 Q 466.94 155.05, 471.96 146.01 Q 476.99 136.97, 480.00 117.88 Z"
+        fill="#63D499"
+        stroke="#63D499"
+        strokeWidth={0.75}
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export function BrandMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <span className={className} style={{ width: size, height: size, display: "inline-block" }}>
-      {MARK}
+      <ShieldMark style={{ width: "100%", height: "100%" }} />
     </span>
   );
 }
@@ -24,7 +45,9 @@ export function BrandLogo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   const text = size === "sm" ? "text-title-md" : size === "lg" ? "text-headline-md" : "text-title-lg";
   return (
     <div className="flex items-center gap-2">
-      <span className={`${box} shrink-0`}>{MARK}</span>
+      <span className={`${box} shrink-0`}>
+        <ShieldMark style={{ width: "100%", height: "100%" }} />
+      </span>
       <span className={`font-display ${text} text-on-surface`} style={{ fontWeight: 800 }}>
         {BRAND_NAME}
       </span>
