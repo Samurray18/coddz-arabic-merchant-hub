@@ -2,10 +2,12 @@ import { describe, it, expect } from "vitest";
 import {
   normalizePhone,
   matchWilaya,
+  firstNonEmpty,
   timingSafeEqual,
   verifyHmacBase64,
   computeFlags,
   createOrder,
+  validateOrderBody,
 } from "../../supabase/functions/_shared/helpers";
 
 describe("normalizePhone", () => {
@@ -38,6 +40,32 @@ describe("matchWilaya", () => {
     expect(matchWilaya("6")).toBe("Béjaïa");
     expect(matchWilaya("58")).toBe("El Meniaa");
   });
+  it("accepts ISO-style codes", () => {
+    expect(matchWilaya("DZ-16")).toBe("Alger");
+    expect(matchWilaya("DZ16")).toBe("Alger");
+    expect(matchWilaya("dz 16")).toBe("Alger");
+    expect(matchWilaya("DZ-01")).toBe("Adrar");
+  });
+  it("accepts combined bilingual labels", () => {
+    expect(matchWilaya("Algiers / الجزائر")).toBe("Alger");
+    expect(matchWilaya("Adrar / أدرار")).toBe("Adrar");
+    expect(matchWilaya("Alger - الجزائر")).toBe("Alger");
+  });
+  it("maps codes 49 through 58", () => {
+    const names = [
+      "Timimoun",
+      "Bordj Badji Mokhtar",
+      "Ouled Djellal",
+      "Béni Abbès",
+      "In Salah",
+      "In Guezzam",
+      "Touggourt",
+      "Djanet",
+      "El M'Ghair",
+      "El Meniaa",
+    ];
+    names.forEach((name, index) => expect(matchWilaya(String(49 + index))).toBe(name));
+  });
   it("matches Arabic names", () => {
     expect(matchWilaya("الجزائر")).toBe("Alger");
     expect(matchWilaya("وهران")).toBe("Oran");
@@ -59,6 +87,37 @@ describe("matchWilaya", () => {
     expect(matchWilaya("Atlantis")).toBeNull();
     expect(matchWilaya("")).toBeNull();
     expect(matchWilaya(null)).toBeNull();
+  });
+});
+
+describe("firstNonEmpty", () => {
+  it("skips null, undefined and blank strings", () => {
+    expect(firstNonEmpty(null, undefined, "", "  ", "Alger", "Oran")).toBe("Alger");
+    expect(firstNonEmpty(null, undefined)).toBeUndefined();
+  });
+  it("trims the value it returns and keeps non-strings", () => {
+    expect(firstNonEmpty(" 0551234567 ", "0662345678")).toBe("0551234567");
+    expect(firstNonEmpty("", 0, 1)).toBe(0);
+  });
+});
+
+describe("validateOrderBody", () => {
+  const body = {
+    customer_name: "Amina",
+    phone: "0551234567",
+    wilaya: "DZ-65",
+    items: [{ name: "Montre", quantity: 1, price: 4500 }],
+  };
+
+  it("stays strict for the public API", () => {
+    expect(validateOrderBody(body)).toMatchObject({ ok: false, message: 'Invalid wilaya: "DZ-65"' });
+  });
+
+  it("keeps the raw value when leniency is explicitly requested", () => {
+    expect(validateOrderBody(body, { allowUnverifiedWilaya: true })).toMatchObject({
+      ok: true,
+      order: { wilaya: "DZ-65" },
+    });
   });
 });
 
