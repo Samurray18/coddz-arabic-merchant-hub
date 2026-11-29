@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { carrierLogoUrl } from "@/lib/coddz";
+import { useState, type ReactNode } from "react";
+import { CARRIER_BRAND, carrierBrand, carrierLogoUrl } from "@/lib/coddz";
 
 interface CarrierLogoProps {
   name: string;
@@ -18,4 +18,50 @@ export function CarrierLogo({
   const src = carrierLogoUrl(name);
   if (!src) return <>{fallback}</>;
   return <img src={src} alt={alt} className={className} />;
+}
+
+export type CarrierSize = "xs" | "sm" | "md" | "lg";
+
+const SIZE_CLASSES: Record<CarrierSize, string> = {
+  xs: "h-5 w-5",
+  sm: "h-9 w-9",
+  md: "h-12 w-12",
+  lg: "h-14 w-14",
+};
+
+interface CarrierTileProps {
+  carrier: string;
+  size?: CarrierSize;
+  /** Empty when a visible carrier name sits next to the tile. */
+  alt?: string;
+}
+
+/** A fixed-size, brand-colored square that fills with the carrier's logo. */
+export function CarrierTile({ carrier, size = "sm", alt = carrier }: CarrierTileProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const src = carrierLogoUrl(carrier);
+  const brand = carrierBrand(carrier);
+  const logo = src && failedSrc !== src ? src : null;
+
+  const className = [
+    "inline-flex shrink-0 items-center justify-center overflow-hidden ring-1 ring-black/5 dark:ring-white/10",
+    SIZE_CLASSES[size],
+    size === "md" || size === "lg" ? "rounded-lg" : "rounded-md",
+    brand ? "" : "bg-primary-container text-on-primary-container",
+    brand === CARRIER_BRAND["guepex"] ? "border border-outline-variant" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <span className={className} style={brand ? { backgroundColor: brand } : undefined} data-carrier={carrier}>
+      {logo ? (
+        <img src={logo} alt={alt} className="block h-full w-full object-cover" onError={() => setFailedSrc(logo)} />
+      ) : (
+        <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+          package_2
+        </span>
+      )}
+    </span>
+  );
 }

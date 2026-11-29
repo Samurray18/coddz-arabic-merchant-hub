@@ -8,7 +8,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { downloadCsv } from "@/lib/csv";
 import { Money } from "@/components/money";
-import { CarrierLogo } from "@/components/carrier-logo";
+import { CarrierTile } from "@/components/carrier-logo";
 
 export const Route = createFileRoute("/shipments")({
   component: () => (
@@ -135,7 +135,7 @@ function ShipmentsPage() {
                     <td className="px-4 py-3.5 font-mono text-mono-md tabular-nums text-on-surface">#{s.order_id?.slice(0, 8)}</td>
                     <td className="px-4 py-3.5 font-body text-body-md text-on-surface">
                       <span className="flex items-center gap-2">
-                        <CarrierLogo name={String(s.carrier ?? "")} alt="" className="h-5 w-8 shrink-0 object-contain" />
+                        <CarrierTile carrier={String(s.carrier ?? "")} size="xs" alt="" />
                         <span>{s.carrier}</span>
                       </span>
                     </td>

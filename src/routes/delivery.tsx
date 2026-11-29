@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { CarrierLogo } from "@/components/carrier-logo";
+import { CarrierTile } from "@/components/carrier-logo";
 
 export const Route = createFileRoute("/delivery")({
   component: () => (
@@ -17,14 +17,14 @@ export const Route = createFileRoute("/delivery")({
 });
 
 const CARRIERS = [
-  { name: "Yalidine", icon: "local_shipping", tone: "bg-accent-container text-on-accent-container" },
-  { name: "ZR Express", icon: "bolt", tone: "bg-accent-container text-on-accent-container" },
-  { name: "DHD", icon: "inventory", tone: "bg-primary-container text-on-primary-container" },
-  { name: "Noest", icon: "route", tone: "bg-primary-container text-on-primary-container" },
-  { name: "Maystro", icon: "two_wheeler", tone: "bg-accent-container text-on-accent-container" },
-  { name: "Procolis", icon: "package_2", tone: "bg-primary-container text-on-primary-container" },
-  { name: "Ecotrack", icon: "hub", tone: "bg-accent-container text-on-accent-container" },
-  { name: "Guepex", icon: "delivery_dining", tone: "bg-primary-container text-on-primary-container" },
+  { name: "Yalidine" },
+  { name: "ZR Express" },
+  { name: "DHD" },
+  { name: "Noest" },
+  { name: "Maystro" },
+  { name: "Procolis" },
+  { name: "Ecotrack" },
+  { name: "Guepex" },
 ];
 
 function DeliveryPage() {
@@ -121,13 +121,7 @@ function DeliveryPage() {
                 className="flex h-full flex-col justify-between gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm"
               >
                 <div className="flex items-center justify-between">
-                  <span className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded-md p-1 ${c.tone}`}>
-                    <CarrierLogo
-                      name={c.name}
-                      className="h-full w-full object-contain"
-                      fallback={<span className="material-symbols-outlined text-[20px]">{c.icon}</span>}
-                    />
-                  </span>
+                  <CarrierTile carrier={c.name} size="md" alt="" />
                   <span
                     className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${
                       live ? "bg-success-container text-on-success-container" : "bg-surface-container-low text-on-surface-variant"

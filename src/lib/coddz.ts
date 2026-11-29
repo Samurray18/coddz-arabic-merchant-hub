@@ -50,20 +50,42 @@ export const CARRIER_LOGOS: Readonly<Record<string, string>> = {
   guepex: "/images/carriers/guepex.jpg",
 };
 
+/** Measured brand background colors for carrier logo tiles. */
+export const CARRIER_BRAND: Readonly<Record<string, string>> = {
+  yalidine: "#D72E31",
+  zrexpress: "#FFCC05",
+  dhd: "#EC6608",
+  noest: "#003462",
+  maystro: "#0099D5",
+  ecotrack: "#061C58",
+  guepex: "#FFFFFF",
+};
+
 const normalizeCarrier = (value: string) => value.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
 
-const carrierLogoLookup = new Map<string, string>();
-for (const [key, url] of Object.entries(CARRIER_LOGOS)) {
-  carrierLogoLookup.set(normalizeCarrier(key), url);
+function buildCarrierLookup(values: Readonly<Record<string, string>>): Map<string, string> {
+  const lookup = new Map<string, string>();
+  for (const [key, value] of Object.entries(values)) {
+    lookup.set(normalizeCarrier(key), value);
+  }
+  for (const option of CARRIER_OPTIONS) {
+    const value = values[option.key];
+    if (value) lookup.set(normalizeCarrier(option.name), value);
+  }
+  return lookup;
 }
-for (const option of CARRIER_OPTIONS) {
-  const url = CARRIER_LOGOS[option.key];
-  if (url) carrierLogoLookup.set(normalizeCarrier(option.name), url);
-}
+
+const carrierLogoLookup = buildCarrierLookup(CARRIER_LOGOS);
+const carrierBrandLookup = buildCarrierLookup(CARRIER_BRAND);
 
 /** Returns the logo URL for a carrier key or display name, if one exists. */
 export function carrierLogoUrl(nameOrKey: string): string | undefined {
   return carrierLogoLookup.get(normalizeCarrier(nameOrKey));
+}
+
+/** Returns the brand background color for a carrier key or display name, if one exists. */
+export function carrierBrand(nameOrKey: string): string | undefined {
+  return carrierBrandLookup.get(normalizeCarrier(nameOrKey));
 }
 
 export const PRODUCT_IMAGES = {

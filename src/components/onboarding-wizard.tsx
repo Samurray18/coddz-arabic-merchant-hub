@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Check, ChevronLeft, ChevronRight, Upload, Store, Users, Package, Megaphone, Globe } from "lucide-react";
 import { Illustration } from "@/components/illustration";
-import { CarrierLogo } from "@/components/carrier-logo";
+import { CarrierTile } from "@/components/carrier-logo";
 import { toast } from "sonner";
 
 const TOTAL_STEPS_BASE = 5;
@@ -417,11 +417,7 @@ export function OnboardingWizard() {
                             <Check className="w-3 h-3" />
                           </span>
                         )}
-                        <CarrierLogo
-                          name={c.name}
-                          className="max-h-10 max-w-full object-contain"
-                          fallback={<span className="font-headline text-label-md text-on-surface">{c.name}</span>}
-                        />
+                        <CarrierTile carrier={c.name} size="lg" alt="" />
                         <span className="font-body text-label-sm text-on-surface-variant">{c.name}</span>
                       </button>
                     );

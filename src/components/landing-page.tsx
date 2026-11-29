@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
 import { BRAND_NAME, BRAND_NAME_AR, CARRIER_OPTIONS } from "@/lib/coddz";
 import { BrandMark } from "@/components/brand-logo";
-import { CarrierLogo } from "@/components/carrier-logo";
+import { CarrierTile } from "@/components/carrier-logo";
 import { PLANS } from "@/config/plans";
 
 export function LandingPage() {
@@ -142,10 +142,7 @@ export function LandingPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {CARRIER_OPTIONS.map((carr) => (
               <div key={carr.key} className="h-24 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 flex items-center justify-center">
-                <CarrierLogo
-                  name={carr.name}
-                  fallback={<span className="font-headline text-label-md text-on-surface">{carr.name}</span>}
-                />
+                <CarrierTile carrier={carr.name} size="md" />
               </div>
             ))}
           </div>
