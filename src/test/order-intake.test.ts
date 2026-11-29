@@ -97,7 +97,7 @@ describe("firstNonEmpty", () => {
   });
   it("trims the value it returns and keeps non-strings", () => {
     expect(firstNonEmpty(" 0551234567 ", "0662345678")).toBe("0551234567");
-    expect(firstNonEmpty("", 0, 1)).toBe(0);
+    expect(firstNonEmpty<string | number>("", 0, 1)).toBe(0);
   });
 });
 

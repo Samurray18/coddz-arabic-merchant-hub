@@ -54,7 +54,9 @@ function createFakeAdmin(integrationType: "woocommerce" | "shopify") {
 
       if (table === "integration_secrets") {
         return filterChain((filters) =>
-          filters.integration_id === integration.id ? { integration_id: integration.id, webhook_secret: SECRET } : null,
+          filters["integration_id"] === integration.id
+            ? { integration_id: integration.id, webhook_secret: SECRET }
+            : null,
         );
       }
 
