@@ -10,12 +10,13 @@ Official pages used:
 - <https://docs.zrexpress.app/reference/getparcelbyidsupplierendpoint.md> (updatedAt 2026-01-14)
 - <https://docs.zrexpress.app/reference/getparcelbytrackingnumbersupplierendpoint.md> (updatedAt 2026-01-14)
 - <https://docs.zrexpress.app/reference/searchterritoriesendpoint.md> (updatedAt 2026-01-14)
+- <https://docs.zrexpress.app/reference/searchhubsendpoint.md> (updatedAt 2026-04-13)
 - <https://docs.zrexpress.app/reference/searchworkflowsendpoint.md> (updatedAt 2026-01-14)
 - <https://docs.zrexpress.app/reference/updateparcelstateendpoint.md> (updatedAt 2026-01-14)
 - <https://docs.zrexpress.app/reference/deleteparcelendpoint.md> (updatedAt 2025-11-08)
 - <https://docs.zrexpress.app/reference/generateindividuallabelsendpoint.md> (updatedAt 2026-01-14)
 - <https://docs.zrexpress.app/docs/webhooks.md>, `webhook-integration-guide.md`, `webhook-event-types.md`, `webhook-payload-reference.md`, `webhooks-vs-polling-a-comparison.md` (updatedAt 2026-01-01)
-- <https://docs.zrexpress.app/reference/createendpointendpoint.md>, `getendpointsecretendpoint.md` (updatedAt 2026-01-01)
+- <https://docs.zrexpress.app/reference/createendpointendpoint.md>, `getendpointsecretendpoint.md`, `listendpointsendpoint.md` (updatedAt 2026-01-01)
 
 ## Base URL, version and transport
 
@@ -103,6 +104,16 @@ Response `PagedList_TerritoryResponse`: `items`, `pageNumber`, `pageSize`, `tota
 
 Create-parcel addresses use `cityTerritoryId` (wilaya) and `districtTerritoryId` (commune) from this endpoint.
 
+## Hubs (pickup points)
+
+`POST /api/v{version}/hubs/search` — the curl example uses `api/v1/hubs/search`; the OpenAPI path parameter defaults to `1`. Headers are `X-Tenant` and `X-Api-Key`.
+
+Request fields are the same search envelope as territories (`advancedSearch`, `keyword`, `advancedFilter`, `pageNumber`, `pageSize`, `orderBy`), plus `onlySortingCentersWhenAvailable` and `includeServices`/`services`. The OpenAPI schema caps `pageSize` at 1000 and `pageNumber` at ≥1.
+
+Response is the same `PagedList` envelope (`items`, `pageNumber`, `pageSize`, `totalCount`, `totalPages`, `hasPrevious`, `hasNext`). Each `HubResponse` has `id` (uuid), `name` (nullable), `type` (nullable), `isPickupPoint` (boolean; the prose table writes `IsPickupPoint`), `address` (`street`, `city`, `cityTerritoryId`, `district`, `districtTerritoryId`, `postalCode`, `country`, `coordinates`), `openingHours`, `phone` and `createdAt`. Example hub types include `sorting-center-hub` and `stopdesk`.
+
+Create-parcel `hubId` is required when `deliveryType` is `pickup-point`; use `isPickupPoint` and `address.cityTerritoryId` to choose a hub for the resolved wilaya.
+
 ## Workflows and states
 
 `POST /api/v{version}/workflows/search`
@@ -138,6 +149,7 @@ Documented situations include slugs `ne_repond_pas_1`, `ne_repond_pas_2`, `ne_re
 
 - Management portal uses Svix. Webhook endpoints can also be managed with:
   - `POST /api/v{version}/webhooks/endpoints` — body `url`, `description`, `eventTypes[]`, `headers` (string map). Response `id`, `url`, `description`, `eventTypes`, `createdAt`. Responses 201/400/401/403.
+  - `GET /api/v{version}/webhooks/endpoints` — response `endpoints[]` with `id`, `url`, `description`, `eventTypes`, `createdAt`, `updatedAt`. Responses 200/400/401/403. Prose example uses `/api/v1/suppliers/webhooks/endpoints` with `Authorization: Bearer`, but the OpenAPI path is `/api/v{version}/webhooks/endpoints`; a null or empty `eventTypes` means all event types.
   - `GET /api/v{version}/webhooks/endpoints/{endpointId}/secret` — response `{ "secret": "whsec_..." }`. Responses 200/400/401/403/404.
 - Limits: max 5 endpoints per supplier, up to 20 custom headers per endpoint.
 - Event types:
@@ -160,6 +172,7 @@ These are not from the public docs; they are explicit rules for this repository 
 
 - Credentials are exactly two form fields: API key (`X-Api-Key`) and tenant id (`X-Tenant`). The tenant id must be validated as a UUID before any API call. Credentials are stored only server-side in `carrier_credentials` through `set_carrier_credentials`; they are never returned to the browser or written to logs/errors. Mask any credential-like value in diagnostics.
 - Use `X-Api-Key` + `X-Tenant` headers for every carrier request, including labels and webhook management, because those are the only credentials available and `X-Api-Key` is a documented global OpenAPI security scheme.
+- Use the OpenAPI paths for hubs and webhook lists (`/hubs/search`, `/webhooks/endpoints`) and read the documented `isPickupPoint` property (while tolerating the prose's `IsPickupPoint` casing).
 - All carrier Edge Functions verify Supabase JWT.
 - Send and sync endpoints are limited to 30 requests per minute per store.
 - Every external input is validated; invalid inputs return a short Arabic error message.
