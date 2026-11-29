@@ -138,6 +138,124 @@ export type Database = {
           },
         ]
       }
+      carrier_connections: {
+        Row: {
+          carrier: string
+          created_at: string
+          id: string
+          last_checked_at: string | null
+          last_error: string | null
+          settings: Json
+          status: string
+          store_id: string
+          updated_at: string
+        }
+        Insert: {
+          carrier: string
+          created_at?: string
+          id?: string
+          last_checked_at?: string | null
+          last_error?: string | null
+          settings?: Json
+          status?: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          carrier?: string
+          created_at?: string
+          id?: string
+          last_checked_at?: string | null
+          last_error?: string | null
+          settings?: Json
+          status?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carrier_connections_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      carrier_credentials: {
+        Row: {
+          connection_id: string
+          credentials: Json
+          updated_at: string
+        }
+        Insert: {
+          connection_id: string
+          credentials: Json
+          updated_at?: string
+        }
+        Update: {
+          connection_id?: string
+          credentials?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carrier_credentials_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: true
+            referencedRelation: "carrier_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      carrier_logs: {
+        Row: {
+          action: string
+          carrier: string
+          created_at: string
+          id: string
+          message: string | null
+          order_id: string | null
+          status: string
+          store_id: string
+        }
+        Insert: {
+          action: string
+          carrier: string
+          created_at?: string
+          id?: string
+          message?: string | null
+          order_id?: string | null
+          status: string
+          store_id: string
+        }
+        Update: {
+          action?: string
+          carrier?: string
+          created_at?: string
+          id?: string
+          message?: string | null
+          order_id?: string | null
+          status?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carrier_logs_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "carrier_logs_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       expenses: {
         Row: {
           amount: number
@@ -589,12 +707,18 @@ export type Database = {
       shipments: {
         Row: {
           carrier: string
+          carrier_key: string | null
           cod_amount: number
           collected: boolean
           collected_at: string | null
           created_at: string
           id: string
+          label_url: string | null
+          last_error: string | null
+          last_synced_at: string | null
           order_id: string
+          provider_id: string | null
+          provider_status: string | null
           status: string
           store_id: string
           tracking_number: string | null
@@ -602,12 +726,18 @@ export type Database = {
         }
         Insert: {
           carrier?: string
+          carrier_key?: string | null
           cod_amount?: number
           collected?: boolean
           collected_at?: string | null
           created_at?: string
           id?: string
+          label_url?: string | null
+          last_error?: string | null
+          last_synced_at?: string | null
           order_id: string
+          provider_id?: string | null
+          provider_status?: string | null
           status?: string
           store_id: string
           tracking_number?: string | null
@@ -615,12 +745,18 @@ export type Database = {
         }
         Update: {
           carrier?: string
+          carrier_key?: string | null
           cod_amount?: number
           collected?: boolean
           collected_at?: string | null
           created_at?: string
           id?: string
+          label_url?: string | null
+          last_error?: string | null
+          last_synced_at?: string | null
           order_id?: string
+          provider_id?: string | null
+          provider_status?: string | null
           status?: string
           store_id?: string
           tracking_number?: string | null
@@ -880,6 +1016,15 @@ export type Database = {
           revenue: number
           total_orders: number
         }[]
+      }
+      set_carrier_credentials: {
+        Args: {
+          p_carrier: string
+          p_credentials: Json
+          p_settings?: Json
+          p_store_id: string
+        }
+        Returns: string
       }
       set_integration_secret: {
         Args: { p_secret: string; p_store_id: string; p_type: string }
