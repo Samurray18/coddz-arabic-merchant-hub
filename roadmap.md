@@ -19,3 +19,8 @@
 - [x] Apply role-based store RLS (`owner`, `manager`, `agent`, `stock_keeper`) via `private.*` helpers and fix security linter warnings
 - [x] Enable Realtime (`REPLICA IDENTITY FULL`) on `orders`, `order_events`, `products`, `shipments`, and `stock_movements`
 - [x] Add `get_dashboard_stats` function and regenerate Supabase TypeScript types
+
+# Confirmation email design
+- [x] Adapt uploaded design to Arabic RTL signup confirmation HTML with dynamic verification links and hosted PNG logo
+- [ ] Restore the two Stitch illustrations — awaiting direct image uploads because their URLs require Google sign-in
+- [ ] Activate template and verify real confirmation delivery — awaiting Supabase SMTP setup confirmation and hosted Auth template access
