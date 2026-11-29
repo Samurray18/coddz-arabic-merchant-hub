@@ -1,5 +1,6 @@
 import {
   corsHeaders,
+  firstNonEmpty,
   jsonError,
   jsonOk,
   logAuthFailureThrottled,
@@ -93,24 +94,25 @@ export async function handleShopifyWebhook(req: Request, admin: any): Promise<Re
   const shipping = payload.shipping_address ?? {};
   const billing = payload.billing_address ?? {};
   const customer = payload.customer ?? {};
-  const name =
-    [shipping.first_name ?? billing.first_name ?? customer.first_name, shipping.last_name ?? billing.last_name ?? customer.last_name]
-      .filter(Boolean)
-      .join(" ") || customer.email || "Shopify customer";
-  const phoneRaw = shipping.phone ?? billing.phone ?? customer.phone ?? customer.default_address?.phone;
+  const firstName = firstNonEmpty(shipping.first_name, billing.first_name, customer.first_name) ?? "";
+  const lastName = firstNonEmpty(shipping.last_name, billing.last_name, customer.last_name) ?? "";
+  const name = [firstName, lastName].filter(Boolean).join(" ") || customer.email || "Shopify customer";
+  const phoneRaw = firstNonEmpty(shipping.phone, billing.phone, customer.phone, customer.default_address?.phone);
   const phone = normalizePhone(String(phoneRaw ?? ""));
   if (!phone) {
     await logIntake(admin, verifiedStoreId, "shopify", "rejected", "Invalid phone", payload, null);
     return jsonError("Invalid phone", 400, cors);
   }
-  const province = shipping.province ?? billing.province ?? shipping.province_code ?? billing.province_code;
+  const province = firstNonEmpty(shipping.province, billing.province, shipping.province_code, billing.province_code);
   const wilaya = matchWilaya(province);
   if (!wilaya) {
     await logIntake(admin, verifiedStoreId, "shopify", "rejected", "Invalid wilaya", payload, null);
     return jsonError("Invalid wilaya", 400, cors);
   }
-  const commune = shipping.city ?? billing.city;
-  const address = [shipping.address1 ?? billing.address1, shipping.address2 ?? billing.address2].filter(Boolean).join(", ");
+  const commune = firstNonEmpty(shipping.city, billing.city);
+  const address = [firstNonEmpty(shipping.address1, billing.address1), firstNonEmpty(shipping.address2, billing.address2)]
+    .filter(Boolean)
+    .join(", ");
   const delivery_price = (payload.shipping_lines ?? []).reduce(
     (s: number, l: any) => s + Number(l.price ?? 0),
     0,

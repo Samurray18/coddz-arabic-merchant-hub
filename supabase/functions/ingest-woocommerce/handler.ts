@@ -1,5 +1,6 @@
 import {
   corsHeaders,
+  firstNonEmpty,
   jsonError,
   jsonOk,
   logAuthFailureThrottled,
@@ -107,23 +108,25 @@ export async function handleWooCommerceWebhook(req: Request, admin: any): Promis
 
   const billing = payload.billing ?? {};
   const shipping = payload.shipping ?? {};
-  const firstName = shipping.first_name ?? billing.first_name ?? "";
-  const lastName = shipping.last_name ?? billing.last_name ?? "";
+  const firstName = firstNonEmpty(shipping.first_name, billing.first_name) ?? "";
+  const lastName = firstNonEmpty(shipping.last_name, billing.last_name) ?? "";
   const name = `${firstName} ${lastName}`.trim() || "WooCommerce customer";
-  const phoneRaw = billing.phone ?? shipping.phone;
+  const phoneRaw = firstNonEmpty(shipping.phone, billing.phone);
   const phone = normalizePhone(String(phoneRaw ?? ""));
   if (!phone) {
     await logIntake(admin, verifiedStoreId, "woocommerce", "rejected", "Invalid phone", payload, null);
     return jsonError("Invalid phone", 400, cors);
   }
-  const state = shipping.state ?? billing.state;
+  const state = firstNonEmpty(shipping.state, billing.state);
   const wilaya = matchWilaya(state);
   if (!wilaya) {
     await logIntake(admin, verifiedStoreId, "woocommerce", "rejected", "Invalid wilaya", payload, null);
     return jsonError("Invalid wilaya", 400, cors);
   }
-  const commune = shipping.city ?? billing.city;
-  const address = [shipping.address_1 ?? billing.address_1, shipping.address_2 ?? billing.address_2].filter(Boolean).join(", ");
+  const commune = firstNonEmpty(shipping.city, billing.city);
+  const address = [firstNonEmpty(shipping.address_1, billing.address_1), firstNonEmpty(shipping.address_2, billing.address_2)]
+    .filter(Boolean)
+    .join(", ");
   const delivery_price = Number(payload.shipping_total ?? 0);
   const items = (payload.line_items ?? []).map((li: any) => ({
     name: li.name ?? "Item",

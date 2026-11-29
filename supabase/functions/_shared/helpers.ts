@@ -95,6 +95,20 @@ export function normalizePhone(raw: string): string | null {
   return null;
 }
 
+/** Returns the first value that is not null, undefined, or a blank string. */
+export function firstNonEmpty<T>(...values: Array<T | null | undefined>): T | undefined {
+  for (const value of values) {
+    if (value === null || value === undefined) continue;
+    if (typeof value === "string") {
+      const trimmed = value.trim();
+      if (trimmed) return trimmed as T;
+      continue;
+    }
+    return value;
+  }
+  return undefined;
+}
+
 function matchWilayaPart(input: unknown): string | null {
   if (input === null || input === undefined) return null;
   const raw = String(input).trim();
