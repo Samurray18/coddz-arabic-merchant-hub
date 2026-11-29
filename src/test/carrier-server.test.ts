@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CARRIER_RATE_LIMIT_PER_MINUTE,
+  carrierCorsHeaders,
   carrierErrorResponse,
   handleCarrierRequest,
   readJsonObject,
@@ -51,5 +52,15 @@ describe("carrier server helpers", () => {
       async () => new Response("unused"),
     );
     expect(response.status).toBe(204);
+  });
+
+  it("allows every header sent by the Supabase browser client", () => {
+    const allowed = carrierCorsHeaders("http://localhost:5173")["Access-Control-Allow-Headers"] ?? "";
+    for (const header of ["authorization", "x-client-info", "apikey", "content-type"]) {
+      expect(allowed.toLowerCase()).toContain(header);
+    }
+    expect(carrierCorsHeaders("http://localhost:5173")["Access-Control-Allow-Origin"]).toBe(
+      "http://localhost:5173",
+    );
   });
 });

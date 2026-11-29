@@ -208,11 +208,28 @@ export async function verifyHmacBase64(secret: string, message: string, signatur
   return timingSafeEqual(computed, signatureBase64);
 }
 
+// Keep in sync with the headers sent by @supabase/supabase-js, including
+// `apikey` and `x-client-info`, otherwise browser preflight requests fail.
+const CORS_ALLOWED_HEADERS = [
+  "Content-Type",
+  "Authorization",
+  "X-Client-Info",
+  "apikey",
+  "x-retry-count",
+  "traceparent",
+  "tracestate",
+  "baggage",
+  "x-api-key",
+  "X-Shopify-Hmac-Sha256",
+  "X-WC-Webhook-Signature",
+  "X-WC-Webhook-Topic",
+].join(", ");
+
 export function corsHeaders(origin?: string): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": origin ?? "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, x-api-key, Authorization, X-Shopify-Hmac-Sha256, X-WC-Webhook-Signature, X-WC-Webhook-Topic",
+    "Access-Control-Allow-Headers": CORS_ALLOWED_HEADERS,
     "Access-Control-Max-Age": "86400",
   };
 }
