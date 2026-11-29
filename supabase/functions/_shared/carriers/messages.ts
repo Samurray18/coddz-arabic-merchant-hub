@@ -25,6 +25,12 @@ export const CARRIER_MESSAGES = {
   generic: "حدث خطأ أثناء التعامل مع ZR Express. يرجى المحاولة مرة أخرى.",
   noCredentials: "لم يتم حفظ بيانات الوصول إلى ZR Express بعد.",
   storeRequired: "المتجر غير محدد أو ليس لديك صلاحية الوصول إليه.",
+  unauthorized: "يرجى تسجيل الدخول للمتابعة.",
+  connectSuccess: "تم حفظ بيانات الاتصال بنجاح.",
+  sendSuccess: "تم إرسال الطلب إلى ZR Express بنجاح.",
+  syncSuccess: "تم تحديث حالة الشحنة بنجاح.",
+  cancelSuccess: "تم إلغاء الشحنة بنجاح.",
+  webhookIgnored: "تم استلام Webhook دون شحنة مطابقة.",
 } as const;
 
 export type CarrierMessageKey = keyof typeof CARRIER_MESSAGES;

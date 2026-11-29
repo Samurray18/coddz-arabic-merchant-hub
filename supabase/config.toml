@@ -8,3 +8,23 @@ verify_jwt = false
 
 [functions.ingest-woocommerce]
 verify_jwt = false
+
+[functions.carrier-connect]
+verify_jwt = true
+
+[functions.carrier-locations]
+verify_jwt = true
+
+[functions.carrier-send-order]
+verify_jwt = true
+
+[functions.carrier-sync]
+verify_jwt = true
+
+[functions.carrier-cancel]
+verify_jwt = true
+
+# Public ZR Express webhook delivery is authenticated by the documented
+# Svix HMAC signature, timestamp tolerance and svix-id in carrier-webhook.
+[functions.carrier-webhook]
+verify_jwt = false
