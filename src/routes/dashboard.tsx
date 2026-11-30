@@ -303,7 +303,7 @@ export function WelcomeChecklist({
   ready?: boolean;
 }) {
   const { storeId } = useAuth();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const { data: carriers = [] } = useQuery({
     queryKey: ["store_carriers", storeId],
@@ -331,6 +331,20 @@ export function WelcomeChecklist({
     },
   });
 
+  const { data: shipments = [] } = useQuery({
+    queryKey: ["store_shipments_count", storeId],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("shipments")
+        .select("id")
+        .eq("store_id", storeId!)
+        .limit(1);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
   const [dismissed, setDismissed] = useState(() => {
     try {
       return localStorage.getItem("welcome_checklist_dismissed") === "1";
@@ -343,6 +357,7 @@ export function WelcomeChecklist({
     { key: "product", label: t.dashboard.taskAddProduct, done: products.length > 0, to: "/products" },
     { key: "carrier", label: t.dashboard.taskConnectCarrier, done: carriers.length > 0, to: "/integrations" },
     { key: "order", label: t.dashboard.taskCreateOrder, done: hasOrders, to: "/orders" },
+    { key: "shipment", label: lang === "ar" ? "أنشئ أول شحنة" : lang === "fr" ? "Créer votre première expédition" : "Create your first shipment", done: shipments.length > 0, to: "/shipments" },
     { key: "team", label: t.dashboard.taskInviteTeam, done: roles.length > 1, to: "/team" },
   ];
   const doneCount = tasks.filter((task) => task.done).length;

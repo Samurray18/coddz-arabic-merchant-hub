@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { downloadCsv } from "@/lib/csv";
 import { Money } from "@/components/money";
+import { LocalDate } from "@/components/local-date";
 import { CarrierTile } from "@/components/carrier-logo";
 
 export const Route = createFileRoute("/shipments")({
@@ -29,7 +30,7 @@ const STATUS_CLASS: Record<string, string> = {
 };
 
 function ShipmentsPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { storeId } = useAuth();
   const statusLabel = (s: string) => (t.shipments as any)[s] ?? s;
   const { data: shipments = [], isLoading } = useShipments();
@@ -43,6 +44,20 @@ function ShipmentsPage() {
   const [carrier, setCarrier] = useState("Yalidine");
   const [tracking, setTracking] = useState("");
   const [cod, setCod] = useState("");
+  const [filter, setFilter] = useState<"all" | "stuck" | "pending" | "delivered" | "returned" | "collected">("all");
+
+  const isStuck = (s: any) => {
+    if (["delivered", "returned", "canceled"].includes(String(s.status))) return false;
+    const created = new Date(String(s.created_at ?? "")).getTime();
+    if (!Number.isFinite(created)) return false;
+    return Date.now() - created > 48 * 60 * 60 * 1000;
+  };
+  const filteredShipments = shipments.filter((s: any) => {
+    if (filter === "all") return true;
+    if (filter === "stuck") return isStuck(s);
+    if (filter === "collected") return Boolean(s.collected);
+    return String(s.status) === filter;
+  });
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -111,26 +126,50 @@ function ShipmentsPage() {
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-gutter-sm">
+          {([
+            ["all", t.orders.allStatuses],
+            ["stuck", lang === "ar" ? "عالقة" : lang === "fr" ? "Bloquées" : "Stuck"],
+            ["pending", statusLabel("pending")],
+            ["delivered", statusLabel("delivered")],
+            ["returned", statusLabel("returned")],
+            ["collected", lang === "ar" ? "تم التحصيل" : lang === "fr" ? "COD encaissé" : "COD collected"],
+          ] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setFilter(key)}
+              className={`rounded-full border px-3 py-1.5 font-body text-label-md transition-colors ${
+                filter === key
+                  ? "border-accent bg-accent-container text-on-accent-container"
+                  : "border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         {isLoading ? (
           <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
             {t.common.loading}
           </div>
-        ) : shipments.length === 0 ? (
+        ) : filteredShipments.length === 0 ? (
           <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
-            {t.shipments.noShipments}
+            {shipments.length === 0 ? t.shipments.noShipments : t.common.noResults}
           </div>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
             <table className="w-full border-collapse text-right">
               <thead className="border-b border-outline-variant bg-surface-container-low">
                 <tr>
-                  {[t.shipments.order, t.shipments.carrier, t.shipments.tracking, "COD", t.shipments.status, t.shipments.actions].map((h) => (
+                  {[t.shipments.order, t.shipments.carrier, t.shipments.tracking, "COD", t.shipments.status, lang === "ar" ? "التاريخ" : lang === "fr" ? "Date" : "Date", t.shipments.actions].map((h) => (
                     <th key={h} className="px-4 py-3.5 font-body text-label-md text-on-surface-variant">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
-                {shipments.map((s: any) => (
+                {filteredShipments.map((s: any) => (
                   <tr key={s.id}>
                     <td className="px-4 py-3.5 font-mono text-mono-md tabular-nums text-on-surface">#{s.order_id?.slice(0, 8)}</td>
                     <td className="px-4 py-3.5 font-body text-body-md text-on-surface">
@@ -140,12 +179,21 @@ function ShipmentsPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant" dir="ltr">{s.tracking_number || "—"}</td>
-                    <td className="px-4 py-3.5 font-headline text-label-lg tabular-nums text-on-surface"><Money value={Number(s.cod_amount)} /></td>
-                    <td className="px-4 py-3.5">
-                      <span className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${STATUS_CLASS[s.status] ?? "bg-surface-container-low text-on-surface-variant"}`}>
-                        {statusLabel(s.status)}
-                      </span>
+                    <td className="px-4 py-3.5 font-headline text-label-lg tabular-nums text-on-surface">
+                      <div className="flex flex-col gap-1">
+                        <Money value={Number(s.cod_amount)} />
+                        {s.collected && <span className="w-fit rounded-full bg-accent-container px-2 py-0.5 font-body text-label-sm text-on-accent-container">{lang === "ar" ? "تم التحصيل" : lang === "fr" ? "Encaissé" : "Collected"}</span>}
+                      </div>
                     </td>
+                    <td className="px-4 py-3.5">
+                      <div className="flex flex-wrap gap-1">
+                        <span className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${STATUS_CLASS[s.status] ?? "bg-surface-container-low text-on-surface-variant"}`}>
+                          {statusLabel(s.status)}
+                        </span>
+                        {isStuck(s) && <span className="rounded-full bg-warning-container px-2 py-0.5 font-body text-label-sm text-on-warning-container">{lang === "ar" ? "عالقة" : lang === "fr" ? "Bloquée" : "Stuck"}</span>}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3.5 font-body text-label-sm text-on-surface-variant"><LocalDate value={s.created_at} /></td>
                     <td className="px-4 py-3.5">
                       <div className="flex flex-wrap gap-gutter-xs">
                         <button
