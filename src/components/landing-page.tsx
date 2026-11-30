@@ -1,17 +1,78 @@
+import { useId } from "react";
 import { Link } from "@tanstack/react-router";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BarChart3,
+  Calculator,
+  CalendarClock,
+  CircleCheck,
+  CirclePlay,
+  Code2,
+  Headset,
+  Map as MapIcon,
+  MessageSquare,
+  MoreHorizontal,
+  Network,
+  Package as PackageIcon,
+  Radar,
+  ReceiptText,
+  Rocket,
+  ShieldCheck,
+  Store,
+  Truck,
+  Users as UsersIcon,
+  Wallet,
+} from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
-import { BRAND_NAME, BRAND_NAME_AR, CARRIER_OPTIONS } from "@/lib/coddz";
+import { BRAND_NAME, CARRIER_OPTIONS } from "@/lib/coddz";
 import type { TranslationBundle } from "@/lib/i18n";
 import { BrandMark } from "@/components/brand-logo";
 import { CarrierTile } from "@/components/carrier-logo";
 import { PLANS } from "@/config/plans";
+import {
+  WorkflowIllustration,
+  type WorkflowIllustrationVariant,
+} from "@/components/landing/workflow-illustration";
 
-function MaterialIcon({ name, className = "" }: { name: string; className?: string }) {
-  return (
-    <span className={`material-symbols-outlined${className ? ` ${className}` : ""}`} aria-hidden="true">
-      {name}
-    </span>
-  );
+const ICONS = {
+  receipt: ReceiptText,
+  wallet: Wallet,
+  schedule: CalendarClock,
+  more: MoreHorizontal,
+  check: CircleCheck,
+  radar: Radar,
+  calculate: Calculator,
+  map: MapIcon,
+  rocket: Rocket,
+  play: CirclePlay,
+  store: Store,
+  api: Code2,
+  support: Headset,
+  delivery: Truck,
+  chart: BarChart3,
+  network: Network,
+  chat: MessageSquare,
+  team: UsersIcon,
+  shield: ShieldCheck,
+  package: PackageIcon,
+  arrowBack: ArrowLeft,
+  arrowForward: ArrowRight,
+} as const;
+
+type IconName = keyof typeof ICONS;
+
+function LandingIcon({
+  name,
+  size = 20,
+  className = "",
+}: {
+  name: IconName;
+  size?: number;
+  className?: string;
+}) {
+  const IconComponent = ICONS[name];
+  return <IconComponent size={size} className={className} aria-hidden="true" />;
 }
 
 const FEATURE_TONES = {
@@ -22,10 +83,48 @@ const FEATURE_TONES = {
 
 const CARRIER_ORDER = ["yalidine", "zrexpress", "dhd", "noest", "maystro", "ecotrack", "guepex", "procolis"] as const;
 
+const CARRIER_LABELS: Record<string, string> = {
+  maystro: "Maystro",
+};
+
+function DashboardChartArt({ label }: { label: string }) {
+  const rawId = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const gradientId = `landing-chart-${rawId}`;
+
+  return (
+    <svg
+      viewBox="0 0 320 72"
+      preserveAspectRatio="none"
+      className="mt-2 h-20 w-full"
+      role="img"
+      aria-label={label}
+    >
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#63D499" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#63D499" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M0 62 C26 56 42 60 64 48 C86 36 104 44 126 34 C150 24 166 32 188 22 C214 10 236 20 258 12 C280 4 300 12 320 6 L320 72 L0 72 Z"
+        fill={`url(#${gradientId})`}
+      />
+      <path
+        d="M0 62 C26 56 42 60 64 48 C86 36 104 44 126 34 C150 24 166 32 188 22 C214 10 236 20 258 12 C280 4 300 12 320 6"
+        stroke="#145A37"
+        strokeWidth="3"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <circle cx="258" cy="12" r="4" fill="#145A37" stroke="#FFFFFF" strokeWidth="2" />
+    </svg>
+  );
+}
+
 function DashboardPreview({ t }: { t: TranslationBundle }) {
-  const cards = [
-    { label: t.dashboard.todayOrders, value: "128", icon: "receipt_long" },
-    { label: t.dashboard.revenue, value: t.landing.heroProfitValue, icon: "payments" },
+  const cards: Array<{ label: string; value: string; icon: IconName }> = [
+    { label: t.dashboard.todayOrders, value: "128", icon: "receipt" },
+    { label: t.dashboard.revenue, value: t.landing.heroProfitValue, icon: "wallet" },
     { label: t.dashboard.awaitingConfirmation, value: "24", icon: "schedule" },
   ];
   const rows = [
@@ -35,11 +134,11 @@ function DashboardPreview({ t }: { t: TranslationBundle }) {
   ];
 
   return (
-    <div className="flex h-full min-h-[360px] flex-col gap-3 bg-surface p-4">
+    <div className="flex h-full min-h-[400px] flex-col gap-3 bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <BrandMark size={24} />
-          <span className="font-headline text-title-md text-on-surface">COD YOU</span>
+          <span className="font-headline text-title-md text-on-surface">{BRAND_NAME}</span>
         </div>
         <span className="rounded-full bg-accent-container px-2.5 py-1 font-headline text-label-sm text-on-accent-container">
           {t.dashboard.chartTitle}
@@ -50,7 +149,7 @@ function DashboardPreview({ t }: { t: TranslationBundle }) {
         {cards.map((card) => (
           <div key={card.label} className="rounded-lg border border-outline-variant bg-surface-container-lowest p-2.5">
             <div className="flex items-center gap-1.5 text-primary">
-              <MaterialIcon name={card.icon} className="text-[16px]" />
+              <LandingIcon name={card.icon} size={16} />
               <span className="font-body text-label-sm text-on-surface-variant">{card.label}</span>
             </div>
             <div className="mt-1 font-headline text-title-md text-on-surface tabular-nums" dir="ltr">
@@ -60,10 +159,20 @@ function DashboardPreview({ t }: { t: TranslationBundle }) {
         ))}
       </div>
 
+      <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-3">
+        <div className="flex items-center justify-between">
+          <span className="font-headline text-title-md text-on-surface">{t.dashboard.revenue}</span>
+          <span className="rounded-full bg-success-container px-2 py-0.5 font-headline text-label-sm text-on-success-container">
+            +18%
+          </span>
+        </div>
+        <DashboardChartArt label={t.dashboard.chartTitle} />
+      </div>
+
       <div className="flex-1 rounded-lg border border-outline-variant bg-surface-container-lowest p-3">
         <div className="flex items-center justify-between border-b border-outline-variant/70 pb-2">
           <span className="font-headline text-title-md text-on-surface">{t.orders.title}</span>
-          <MaterialIcon name="more_horiz" className="text-[18px] text-on-surface-variant" />
+          <LandingIcon name="more" size={18} className="text-on-surface-variant" />
         </div>
         <div className="mt-2 flex flex-col gap-2">
           {rows.map((row) => (
@@ -86,60 +195,73 @@ function DashboardPreview({ t }: { t: TranslationBundle }) {
   );
 }
 
-function WorkflowArt({ variant }: { variant: 0 | 1 | 2 }) {
-  const art = ([
-    { start: "storefront", end: "api", tone: FEATURE_TONES.mint },
-    { start: "support_agent", end: "local_shipping", tone: FEATURE_TONES.primary },
-    { start: "bar_chart", end: "payments", tone: FEATURE_TONES.success },
-  ] as const)[variant];
-
+function WorkflowArt({
+  variant,
+  title,
+}: {
+  variant: WorkflowIllustrationVariant;
+  title: string;
+}) {
   return (
-    <div className="flex h-40 items-center justify-center rounded-lg border border-outline-variant/60 bg-surface-container-lowest" dir="ltr">
-      <div className="flex items-center gap-4">
-        <span className={`flex h-14 w-14 items-center justify-center rounded-xl ${art.tone}`}>
-          <MaterialIcon name={art.start} className="text-[28px]" />
-        </span>
-        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-outline-variant bg-surface text-primary">
-          <MaterialIcon name="arrow_forward" className="text-[18px]" />
-        </span>
-        <span className="flex h-14 w-14 items-center justify-center rounded-xl border border-outline-variant bg-surface text-primary">
-          <MaterialIcon name={art.end} className="text-[28px]" />
-        </span>
-      </div>
+    <div
+      className="flex h-40 items-center justify-center overflow-hidden rounded-lg border border-outline-variant/60 bg-surface-container-lowest"
+      dir="ltr"
+    >
+      <WorkflowIllustration variant={variant} title={title} className="h-full w-full" />
     </div>
   );
 }
 
 export function LandingPage() {
   const { lang, setLang, t } = useLanguage();
-  const brand = lang === "ar" ? BRAND_NAME_AR : BRAND_NAME;
-  const arrow = lang === "ar" ? "arrow_back" : "arrow_forward";
+  const arrow: IconName = lang === "ar" ? "arrowBack" : "arrowForward";
 
-  const stats = [
+  const stats: Array<{ label: string; icon: IconName }> = [
     { label: t.landing.statTracking, icon: "radar" },
     { label: t.landing.statProfit, icon: "calculate" },
     { label: t.landing.statWilayasPriced, icon: "map" },
   ];
-  const features = [
-    { icon: "receipt_long", title: t.landing.featureOrdersTitle, desc: t.landing.featureOrdersDesc, tone: FEATURE_TONES.mint },
-    { icon: "support_agent", title: t.landing.featureCallCenterTitle, desc: t.landing.featureCallCenterDesc, tone: FEATURE_TONES.primary },
-    { icon: "verified_user", title: t.landing.featureFakeOrdersTitle, desc: t.landing.featureFakeOrdersDesc, tone: FEATURE_TONES.success },
-    { icon: "local_shipping", title: t.landing.featureDeliveryTitle, desc: t.landing.featureDeliveryDesc, tone: FEATURE_TONES.mint },
-    { icon: "inventory_2", title: t.nav.inventory, desc: t.landing.featureInventoryDesc, tone: FEATURE_TONES.primary },
-    { icon: "bar_chart", title: t.landing.featureAnalyticsTitle, desc: t.landing.featureAnalyticsDesc, tone: FEATURE_TONES.success },
-    { icon: "hub", title: t.landing.featureStoreIntegrationTitle, desc: t.landing.featureStoreIntegrationDesc, tone: FEATURE_TONES.mint },
+  const features: Array<{
+    icon: IconName;
+    title: string;
+    desc: string;
+    tone: string;
+  }> = [
+    { icon: "receipt", title: t.landing.featureOrdersTitle, desc: t.landing.featureOrdersDesc, tone: FEATURE_TONES.mint },
+    { icon: "support", title: t.landing.featureCallCenterTitle, desc: t.landing.featureCallCenterDesc, tone: FEATURE_TONES.primary },
+    { icon: "shield", title: t.landing.featureFakeOrdersTitle, desc: t.landing.featureFakeOrdersDesc, tone: FEATURE_TONES.success },
+    { icon: "delivery", title: t.landing.featureDeliveryTitle, desc: t.landing.featureDeliveryDesc, tone: FEATURE_TONES.mint },
+    { icon: "package", title: t.nav.inventory, desc: t.landing.featureInventoryDesc, tone: FEATURE_TONES.primary },
+    { icon: "chart", title: t.landing.featureAnalyticsTitle, desc: t.landing.featureAnalyticsDesc, tone: FEATURE_TONES.success },
+    { icon: "network", title: t.landing.featureStoreIntegrationTitle, desc: t.landing.featureStoreIntegrationDesc, tone: FEATURE_TONES.mint },
     { icon: "chat", title: t.landing.featureSmsWhatsappTitle, desc: t.landing.featureSmsWhatsappDesc, tone: FEATURE_TONES.primary },
-    { icon: "group", title: t.landing.featureTeamTitle, desc: t.landing.featureTeamDesc, tone: FEATURE_TONES.success },
+    { icon: "team", title: t.landing.featureTeamTitle, desc: t.landing.featureTeamDesc, tone: FEATURE_TONES.success },
   ];
-  const steps = [
-    { title: t.landing.stepConnect, desc: t.landing.stepConnectDesc },
-    { title: t.landing.stepConfirm, desc: t.landing.stepConfirmDesc },
-    { title: t.landing.stepTrack, desc: t.landing.stepTrackDesc },
+  const steps: Array<{
+    title: string;
+    desc: string;
+    illustration: WorkflowIllustrationVariant;
+  }> = [
+    { title: t.landing.stepConnect, desc: t.landing.stepConnectDesc, illustration: "connect" },
+    { title: t.landing.stepConfirm, desc: t.landing.stepConfirmDesc, illustration: "confirm" },
+    { title: t.landing.stepTrack, desc: t.landing.stepTrackDesc, illustration: "track" },
   ];
   const planCopy = {
-    starter: { orderLimit: t.plans.starterOrderLimit, features: t.plans.starterFeatures, badge: t.landing.planStarterBadge, cta: t.landing.planStarterCta },
-    pro: { orderLimit: t.plans.proOrderLimit, features: t.plans.proFeatures, badge: t.landing.planProBadge, cta: t.landing.planProCta },
-    business: { orderLimit: t.plans.businessOrderLimit, features: t.plans.businessFeatures, badge: t.landing.planBusinessBadge, cta: t.landing.planBusinessCta },
+    starter: {
+      bullets: t.landing.planStarterBullets,
+      badge: t.landing.planStarterBadge,
+      cta: t.landing.planStarterCta,
+    },
+    pro: {
+      bullets: t.landing.planProBullets,
+      badge: t.landing.planProBadge,
+      cta: t.landing.planProCta,
+    },
+    business: {
+      bullets: t.landing.planBusinessBullets,
+      badge: t.landing.planBusinessBadge,
+      cta: t.landing.planBusinessCta,
+    },
   };
   const currency = lang === "ar" ? "دج" : "DA";
   const carriers = CARRIER_ORDER.map((key) => CARRIER_OPTIONS.find((option) => option.key === key)!);
@@ -147,16 +269,18 @@ export function LandingPage() {
   return (
     <div className="landing-design flex min-h-screen flex-col bg-surface font-body text-on-surface">
       <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-gutter-lg px-gutter-xl py-3.5">
-          <Link to="/" className="flex shrink-0 items-center gap-gutter-sm">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-3 py-3.5 sm:gap-gutter-lg sm:px-gutter-xl">
+          <Link to="/" className="flex shrink-0 items-center gap-2 sm:gap-gutter-sm">
             <BrandMark size={40} />
-            <div className="flex flex-col">
-              <span className="font-headline text-title-lg leading-tight text-on-surface">{brand}</span>
-              <span className="font-body text-label-sm leading-tight text-primary">{t.landing.brandTagline}</span>
+            <div className="hidden flex-col min-[360px]:flex">
+              <span className="font-headline text-title-lg leading-tight text-on-surface">{BRAND_NAME}</span>
+              <span className="hidden font-body text-label-sm leading-tight text-primary sm:inline">
+                {t.landing.brandTagline}
+              </span>
             </div>
           </Link>
 
-          <nav aria-label={t.nav.landing} className="hidden items-center gap-7 md:flex">
+          <nav aria-label={t.nav.landing} className="hidden items-center gap-7 lg:flex">
             <a href="#features" className="font-body text-body-md text-on-surface-variant transition-colors duration-state-change hover:text-primary">
               {t.nav.features}
             </a>
@@ -164,7 +288,7 @@ export function LandingPage() {
               {t.landing.navCarriers}
             </a>
             <a href="#workflow" className="font-body text-body-md text-on-surface-variant transition-colors duration-state-change hover:text-primary">
-              {t.nav.howItWorks}
+              {t.landing.navWorkflow}
             </a>
             <a href="#pricing" className="font-body text-body-md text-on-surface-variant transition-colors duration-state-change hover:text-primary">
               {t.nav.pricing}
@@ -176,7 +300,7 @@ export function LandingPage() {
               value={lang}
               onChange={(event) => setLang(event.target.value as "ar" | "fr" | "en")}
               aria-label="Language"
-              className="rounded-md border border-outline-variant bg-surface px-2 py-1 font-body text-label-sm text-on-surface-variant"
+              className="rounded-md border border-outline-variant bg-surface px-1.5 py-1 font-body text-label-sm text-on-surface-variant sm:px-2"
             >
               <option value="ar">AR</option>
               <option value="fr">FR</option>
@@ -184,16 +308,17 @@ export function LandingPage() {
             </select>
             <Link
               to="/auth"
-              className="hidden rounded-md px-3.5 py-2 font-headline text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container-low sm:inline-flex"
+              className="hidden rounded-md px-3.5 py-2 font-headline text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container-low lg:inline-flex"
             >
-              {t.nav.signIn}
+              {t.landing.merchantSignIn}
             </Link>
             <Link
               to="/signup"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-5 py-2.5 font-headline text-label-md text-on-primary shadow-sm transition-colors duration-state-change hover:bg-success"
+              aria-label={t.landing.ctaStartFree}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-3 py-2.5 font-headline text-label-md text-on-primary shadow-sm transition-colors duration-state-change hover:bg-success sm:px-5"
             >
-              <span>{t.landing.ctaStartFree}</span>
-              <MaterialIcon name={arrow} className="text-[16px]" />
+              <span className="hidden min-[360px]:inline">{t.landing.ctaStartFree}</span>
+              <LandingIcon name={arrow} size={16} />
             </Link>
           </div>
         </div>
@@ -222,15 +347,15 @@ export function LandingPage() {
                   to="/signup"
                   className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-6 py-3.5 font-headline text-label-lg text-on-primary shadow-sm transition-colors duration-state-change hover:bg-success"
                 >
-                  <MaterialIcon name="rocket_launch" className="text-[20px]" />
+                  <LandingIcon name="rocket" size={20} />
                   <span>{t.landing.ctaStartFree}</span>
                 </Link>
                 <a
                   href="#workflow"
                   className="inline-flex items-center justify-center gap-2 rounded-md border border-outline-variant bg-surface-container-lowest px-5 py-3.5 font-headline text-label-lg text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
                 >
-                  <MaterialIcon name="play_circle" className="text-[18px] text-primary" />
-                  <span>{t.nav.howItWorks}</span>
+                  <LandingIcon name="play" size={18} className="text-primary" />
+                  <span>{t.landing.heroHowItWorks}</span>
                 </a>
               </div>
 
@@ -240,7 +365,7 @@ export function LandingPage() {
                     key={stat.label}
                     className="flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 shadow-sm"
                   >
-                    <MaterialIcon name={stat.icon} className="text-[18px] shrink-0 text-primary" />
+                    <LandingIcon name={stat.icon} size={18} className="shrink-0 text-primary" />
                     <span className="font-headline text-label-sm text-on-surface">{stat.label}</span>
                   </div>
                 ))}
@@ -252,9 +377,9 @@ export function LandingPage() {
                 <DashboardPreview t={t} />
               </div>
 
-              <div className="mt-3 flex w-full items-center gap-3 rounded-lg border border-outline-variant bg-surface-container-lowest p-3.5 shadow-md lg:absolute lg:right-0 lg:top-8 lg:mt-0 lg:w-64">
+              <div className="mt-3 flex w-full items-center gap-3 rounded-lg border border-outline-variant bg-surface-container-lowest p-3.5 shadow-md lg:absolute lg:-right-4 lg:top-8 lg:mt-0 lg:w-64">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent-container text-on-accent-container">
-                  <MaterialIcon name="check_circle" className="text-[20px]" />
+                  <LandingIcon name="check" size={20} />
                 </span>
                 <div className="flex min-w-0 flex-col">
                   <div className="flex items-center justify-between gap-2">
@@ -267,7 +392,7 @@ export function LandingPage() {
                 </div>
               </div>
 
-              <div className="mt-3 flex w-full items-center justify-between gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-md lg:absolute lg:bottom-[-8px] lg:left-4 lg:mt-0 lg:w-72">
+              <div className="mt-3 flex w-full items-center justify-between gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-md lg:absolute lg:-bottom-2 lg:left-4 lg:mt-0 lg:w-72">
                 <div className="flex flex-col gap-0.5">
                   <span className="font-body text-label-sm text-on-surface-variant">{t.landing.heroNetProfit}</span>
                   <span className="font-headline text-headline-md text-on-surface tabular-nums" dir="ltr">
@@ -309,7 +434,7 @@ export function LandingPage() {
                   <p className="font-body text-body-md text-on-surface-variant">{feature.desc}</p>
                 </div>
                 <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${feature.tone}`}>
-                  <MaterialIcon name={feature.icon} className="text-[20px]" />
+                  <LandingIcon name={feature.icon} size={20} />
                 </span>
               </article>
             ))}
@@ -326,7 +451,7 @@ export function LandingPage() {
             <div className="grid grid-cols-1 gap-gutter-lg md:grid-cols-3">
               {steps.map((step, index) => (
                 <article key={step.title} className="flex h-full flex-col gap-4 rounded-xl border border-outline-variant bg-surface p-5">
-                  <WorkflowArt variant={index as 0 | 1 | 2} />
+                  <WorkflowArt variant={step.illustration} title={step.title} />
                   <div className="flex items-start gap-3">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary font-headline text-label-lg text-on-primary">
                       {index + 1}
@@ -356,7 +481,9 @@ export function LandingPage() {
                 className="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 shadow-sm"
               >
                 <CarrierTile carrier={carrier.name} size="md" />
-                <span className="font-headline text-title-md text-on-surface">{carrier.name}</span>
+                <span className="font-headline text-title-md text-on-surface">
+                  {CARRIER_LABELS[carrier.key] ?? carrier.name}
+                </span>
               </div>
             ))}
           </div>
@@ -405,11 +532,12 @@ export function LandingPage() {
                         highlighted ? "border-on-primary/15" : "border-outline-variant text-on-surface-variant"
                       }`}
                     >
-                      {copy.features.slice(0, 3).map((feature) => (
+                      {copy.bullets.map((feature) => (
                         <li key={feature} className="flex items-center gap-2">
-                          <MaterialIcon
-                            name="check_circle"
-                            className={`text-[18px] ${highlighted ? "text-accent" : "text-primary"}`}
+                          <LandingIcon
+                            name="check"
+                            size={18}
+                            className={highlighted ? "text-accent" : "text-primary"}
                           />
                           <span>{feature}</span>
                         </li>
@@ -426,7 +554,7 @@ export function LandingPage() {
                     }`}
                   >
                     <span>{copy.cta}</span>
-                    {highlighted && <MaterialIcon name={arrow} className="text-[18px]" />}
+                    {highlighted && <LandingIcon name={arrow} size={18} />}
                   </Link>
                 </article>
               );
@@ -439,13 +567,11 @@ export function LandingPage() {
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-gutter-xl py-6">
           <div className="flex items-center gap-3">
             <BrandMark size={28} />
-            <span className="font-headline text-title-md text-on-surface">{brand}</span>
+            <span className="font-headline text-title-md text-on-surface">{BRAND_NAME}</span>
             <span className="text-on-surface-variant">•</span>
             <span className="font-body text-body-md text-on-surface-variant">{t.landing.footerLocation}</span>
           </div>
-          <p className="font-body text-label-sm text-on-surface-variant">
-            {t.landing.footerRights} © 2026 {brand}
-          </p>
+          <p className="font-body text-label-sm text-on-surface-variant">{t.landing.footerCopyright}</p>
         </div>
       </footer>
     </div>

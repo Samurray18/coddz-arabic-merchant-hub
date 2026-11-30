@@ -21,11 +21,11 @@ describe("CarrierTile", () => {
     expect(tileFor(name)).toHaveStyle({ backgroundColor: color });
   });
 
-  it("keeps the Material Symbols fallback for Procolis", () => {
+  it("uses an inline SVG fallback for Procolis", () => {
     render(<CarrierTile carrier="Procolis" />);
     const tile = tileFor("Procolis");
     expect(tile).toHaveClass("bg-primary-container", "text-on-primary-container");
-    expect(within(tile).getByText("package_2")).toBeInTheDocument();
+    expect(tile.querySelector("svg.lucide-package")).not.toBeNull();
     expect(within(tile).queryByRole("img")).not.toBeInTheDocument();
   });
 

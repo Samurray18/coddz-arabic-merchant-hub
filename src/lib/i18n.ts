@@ -90,7 +90,10 @@ export interface TranslationBundle {
   };
   landing: {
     brandTagline: string;
+    merchantSignIn: string;
     navCarriers: string;
+    navWorkflow: string;
+    heroHowItWorks: string;
     heroEyebrow: string;
     heroTitlePrefix: string;
     heroTitleAccent: string;
@@ -117,7 +120,11 @@ export interface TranslationBundle {
     planStarterCta: string;
     planProCta: string;
     planBusinessCta: string;
+    planStarterBullets: string[];
+    planProBullets: string[];
+    planBusinessBullets: string[];
     footerLocation: string;
+    footerCopyright: string;
     featuresTitle: string;
     featuresSub: string;
     stepsTitle: string;
@@ -2255,6 +2262,9 @@ const arExtras = {
   },
   landing: {
     badge: "نظام إدارة الدفع عند الاستلام للتجار الجزائريين",
+    merchantSignIn: "دخول التاجر",
+    navWorkflow: "كيف تعمل المنصة",
+    heroHowItWorks: "كيف يعمل",
     heroTitle: "تحكّم في طلباتك وأرباحك من لوحة واحدة",
     heroSub: "استقبل الطلبات من متجرك، أكّدها مع فريقك، أرسلها لشركة التوصيل، وتتبّع أرباحك الحقيقية بالدينار الجزائري.",
     ctaStartFree: "ابدأ مجانًا",
@@ -2267,12 +2277,12 @@ const arExtras = {
     featureCallCenterTitle: "مركز الاتصال والتأكيد",
     featureCallCenterDesc: "فريقك يؤكد الطلبات بسرعة.",
     featureFakeOrdersTitle: "حماية من الطلبات الوهمية",
-    featureFakeOrdersDesc: "فلترة وتقليل المرتجعات.",
+    featureFakeOrdersDesc: "فلترة ذكية وتقليل المرتجعات.",
     featureDeliveryTitle: "الربط مع شركات التوصيل",
-    featureDeliveryDesc: "أرسل للناقل بنقرة.",
-    featureInventoryDesc: "تتبع المخزون والتنبيهات.",
+    featureDeliveryDesc: "أرسل للناقل بنقرة واحدة.",
+    featureInventoryDesc: "تتبع المخزون والتنبيهات الفورية.",
     featureAnalyticsTitle: "الأرباح والإحصائيات",
-    featureAnalyticsDesc: "أرباح حقيقية بالدينار.",
+    featureAnalyticsDesc: "أرباح حقيقية بالدينار الجزائري.",
     featureStoreIntegrationTitle: "الربط مع متجرك",
     featureStoreIntegrationDesc: "Shopify, WooCommerce, API.",
     featureSmsWhatsappTitle: "رسائل SMS وواتساب",
@@ -2285,6 +2295,9 @@ const arExtras = {
     carriersHeading: "تعمل مع شركات التوصيل التي تتعامل معها",
     pricingHeading: "خطط شهرية بالدينار الجزائري",
     pricePerMonth: "{amount} دج / شهر",
+    planStarterBullets: ["حتى 50 طلبًا / شهر", "تتبع الطلبات وحساب الأرباح", "ربط شركة توصيل واحدة"],
+    planProBullets: ["حتى 500 طلبًا / شهر", "كل ميزات Starter", "فريق التأكيد وربط المتاجر"],
+    planBusinessBullets: ["طلبات غير محدودة", "كل ميزات Pro + صلاحيات متقدمة", "دعم فني بأولوية قصوى"],
     faqHeading: "أسئلة شائعة",
     faq1Q: "هل يمكنني استخدام النظام بدون متجر؟",
     faq1A: "نعم، يمكنك إضافة الطلبات يدويًا.",
@@ -2297,6 +2310,7 @@ const arExtras = {
     faq5Q: "هل البيانات آمنة؟",
     faq5A: "نعم، كل تاجر يرى بياناته فقط.",
     footerRights: "جميع الحقوق محفوظة",
+    footerCopyright: "جميع الحقوق محفوظة © 2026 منصة COD YOU",
     metaTitle: "COD YOU | مدير الدفع عند الاستلام للتجار في الجزائر",
     metaDescription: "COD YOU: منصة جزائرية لإدارة طلبات الدفع عند الاستلام، تأكيد الطلبات، الربط مع شركات التوصيل وحساب الأرباح.",
   },
@@ -2395,6 +2409,9 @@ const frExtras = {
   },
   landing: {
     badge: "Système de gestion COD pour marchands algériens",
+    merchantSignIn: "Espace marchand",
+    navWorkflow: "Comment fonctionne la plateforme",
+    heroHowItWorks: "Comment ça marche",
     heroTitle: "Contrôlez vos commandes et profits depuis un seul tableau",
     heroSub: "Recevez les commandes de votre boutique, confirmez-les avec votre équipe, envoyez-les au livreur et suivez vos vrais profits en dinars algériens.",
     ctaStartFree: "Commencer gratuitement",
@@ -2407,12 +2424,12 @@ const frExtras = {
     featureCallCenterTitle: "Centre d'appel",
     featureCallCenterDesc: "Votre équipe confirme rapidement.",
     featureFakeOrdersTitle: "Protection anti-fraude",
-    featureFakeOrdersDesc: "Filtrage des fausses commandes.",
+    featureFakeOrdersDesc: "Filtrage intelligent et moins de retours.",
     featureDeliveryTitle: "Intégration livreurs",
-    featureDeliveryDesc: "Envoi en un clic.",
-    featureInventoryDesc: "Suivi et alertes.",
+    featureDeliveryDesc: "Envoi au transporteur en un clic.",
+    featureInventoryDesc: "Suivi du stock et alertes instantanées.",
     featureAnalyticsTitle: "Profits et analytics",
-    featureAnalyticsDesc: "Vrais profits en DZD.",
+    featureAnalyticsDesc: "Vrais profits en dinars algériens.",
     featureStoreIntegrationTitle: "Intégration boutique",
     featureStoreIntegrationDesc: "Shopify, WooCommerce, API.",
     featureSmsWhatsappTitle: "SMS et WhatsApp",
@@ -2425,6 +2442,9 @@ const frExtras = {
     carriersHeading: "Compatible avec vos livreurs",
     pricingHeading: "Plans mensuels en DZD",
     pricePerMonth: "{amount} DA / mois",
+    planStarterBullets: ["Jusqu'à 50 commandes / mois", "Suivi des commandes et calcul des profits", "Connexion à un seul transporteur"],
+    planProBullets: ["Jusqu'à 500 commandes / mois", "Toutes les fonctionnalités Starter", "Équipe de confirmation et intégration boutique"],
+    planBusinessBullets: ["Commandes illimitées", "Toutes les fonctionnalités Pro + permissions avancées", "Support prioritaire"],
     faqHeading: "FAQ",
     faq1Q: "Puis-je utiliser sans boutique ?",
     faq1A: "Oui, ajout manuel des commandes.",
@@ -2437,6 +2457,7 @@ const frExtras = {
     faq5Q: "Données sécurisées ?",
     faq5A: "Oui, isolation par marchand.",
     footerRights: "Tous droits réservés",
+    footerCopyright: "Tous droits réservés © 2026 COD YOU",
     metaTitle: "COD YOU | Gestionnaire COD pour les marchands algériens",
     metaDescription: "COD YOU : une plateforme algérienne pour gérer les commandes en contre-remboursement, confirmer les commandes, se connecter aux transporteurs et calculer les profits.",
   },
@@ -2535,6 +2556,9 @@ const enExtras = {
   },
   landing: {
     badge: "COD management system for Algerian merchants",
+    merchantSignIn: "Merchant login",
+    navWorkflow: "How the platform works",
+    heroHowItWorks: "How it works",
     heroTitle: "Control your orders and profits from one dashboard",
     heroSub: "Receive orders from your store, confirm them with your team, send to a carrier, and track real profits in Algerian dinars.",
     ctaStartFree: "Start free",
@@ -2547,12 +2571,12 @@ const enExtras = {
     featureCallCenterTitle: "Call center",
     featureCallCenterDesc: "Team confirms quickly.",
     featureFakeOrdersTitle: "Fake order protection",
-    featureFakeOrdersDesc: "Filter and reduce returns.",
+    featureFakeOrdersDesc: "Smart filtering and fewer returns.",
     featureDeliveryTitle: "Carrier integration",
-    featureDeliveryDesc: "Send with one click.",
-    featureInventoryDesc: "Stock and alerts.",
+    featureDeliveryDesc: "Send to the carrier with one click.",
+    featureInventoryDesc: "Stock tracking and instant alerts.",
     featureAnalyticsTitle: "Profits and analytics",
-    featureAnalyticsDesc: "Real profits in DZD.",
+    featureAnalyticsDesc: "Real profits in Algerian dinars.",
     featureStoreIntegrationTitle: "Store integration",
     featureStoreIntegrationDesc: "Shopify, WooCommerce, API.",
     featureSmsWhatsappTitle: "SMS and WhatsApp",
@@ -2565,6 +2589,9 @@ const enExtras = {
     carriersHeading: "Works with your carriers",
     pricingHeading: "Monthly plans in DZD",
     pricePerMonth: "{amount} DA / month",
+    planStarterBullets: ["Up to 50 orders / month", "Order tracking and profit calculation", "One carrier integration"],
+    planProBullets: ["Up to 500 orders / month", "All Starter features", "Confirmation team and store integrations"],
+    planBusinessBullets: ["Unlimited orders", "All Pro features + advanced permissions", "Priority technical support"],
     faqHeading: "FAQ",
     faq1Q: "Can I use without a store?",
     faq1A: "Yes, add orders manually.",
@@ -2577,6 +2604,7 @@ const enExtras = {
     faq5Q: "Data secure?",
     faq5A: "Yes, per-merchant isolation.",
     footerRights: "All rights reserved",
+    footerCopyright: "© 2026 COD YOU. All rights reserved.",
     metaTitle: "COD YOU | Cash on delivery manager for Algerian merchants",
     metaDescription: "COD YOU: an Algerian platform for managing cash-on-delivery orders, confirming orders, integrating carriers, and calculating profits.",
   },

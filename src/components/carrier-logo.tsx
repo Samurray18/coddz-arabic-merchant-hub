@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { Package } from "lucide-react";
 import { CARRIER_BRAND, carrierBrand, carrierLogoUrl } from "@/lib/coddz";
 
 interface CarrierLogoProps {
@@ -58,9 +59,7 @@ export function CarrierTile({ carrier, size = "sm", alt = carrier }: CarrierTile
       {logo ? (
         <img src={logo} alt={alt} className="block h-full w-full object-cover" onError={() => setFailedSrc(logo)} />
       ) : (
-        <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-          package_2
-        </span>
+        <Package size={20} aria-hidden="true" />
       )}
     </span>
   );
