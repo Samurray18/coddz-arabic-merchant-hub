@@ -16,9 +16,9 @@ dist-ssr
 .nitro
 *.local
 
-# Environment files (keep example only)
-.env
+# Environment files: Lovable requires .env committed for VITE_* build-time values.
 .env.*
+!.env
 !.env.example
 
 # Wrangler / Cloudflare
