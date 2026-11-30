@@ -98,6 +98,27 @@ describe("Auth redirect and dashboard render smoke tests", () => {
     expect(container.textContent).toContain("0.0%");
   });
 
+  it("uses the signed-in merchant and store details in the dashboard header", async () => {
+    const DashboardComponent = DashboardRoute.options.component!;
+    const auth = makeAuth({
+      storeName: "متجر رمان",
+      storeWilaya: "16 - Alger",
+      user: {
+        id: "u1",
+        email: "owner@example.com",
+        user_metadata: { full_name: "أمينة" },
+      } as any,
+    });
+    const { container } = renderWithProviders(<DashboardComponent />, auth);
+
+    await waitFor(() => {
+      expect(container.textContent).toContain("متجر رمان · 16 - Alger");
+    });
+    expect(container.textContent).toContain("صباح الخير أمينة");
+    expect(container.textContent).not.toContain("متجر النخيل");
+    expect(container.textContent).not.toContain("يوسف");
+  });
+
   it("redirects signed-in onboarded user from /auth directly to /dashboard once store loads", async () => {
     const AuthComponent = AuthRoute.options.component!;
     renderWithProviders(<AuthComponent />, makeAuth({ storeLoaded: true, onboardingCompleted: true }));

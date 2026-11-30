@@ -228,7 +228,6 @@ export interface TranslationBundle {
     taskInviteTeam: string;
     start: string;
     morning: {
-      storeName: string;
       greeting: string;
       today: string;
       sevenDays: string;
@@ -1014,8 +1013,7 @@ const arBase = {
     taskInviteTeam: "دعوة فريقك",
     start: "ابدأ",
     morning: {
-      storeName: "متجر النخيل · 16 الجزائر",
-      greeting: "صباح الخير يوسف",
+      greeting: "صباح الخير {name}",
       today: "اليوم",
       sevenDays: "7 أيام",
       thirtyDays: "30 يومًا",
@@ -1737,8 +1735,7 @@ const frBase = {
     taskInviteTeam: "Invitez votre équipe",
     start: "Commencer",
     morning: {
-      storeName: "متجر النخيل · 16 الجزائر",
-      greeting: "Bonjour Youssef",
+      greeting: "Bonjour {name}",
       today: "Aujourd’hui",
       sevenDays: "7 jours",
       thirtyDays: "30 jours",
@@ -2167,8 +2164,7 @@ const enBase = {
     taskInviteTeam: "Invite your team",
     start: "Start",
     morning: {
-      storeName: "متجر النخيل · 16 الجزائر",
-      greeting: "Good morning, Youssef",
+      greeting: "Good morning, {name}",
       today: "Today",
       sevenDays: "7 days",
       thirtyDays: "30 days",

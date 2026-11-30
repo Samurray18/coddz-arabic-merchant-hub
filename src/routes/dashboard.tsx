@@ -830,7 +830,7 @@ function ActivityTimeline({ activities, copy }: { activities: ActivityItem[]; co
 
 function DashboardPage() {
   const { t, lang } = useLanguage();
-  const { storeId } = useAuth();
+  const { storeId, storeName, storeWilaya, user } = useAuth();
   const copy = t.dashboard.morning;
   const now = useMemo(() => new Date(), []);
   const attentionRef = useRef<HTMLElement>(null);
@@ -931,6 +931,31 @@ function DashboardPage() {
     },
   });
 
+  const { data: merchantProfile } = useQuery({
+    queryKey: ["dashboard_merchant_profile", storeId, user?.id],
+    enabled: !!storeId && !!user?.id,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("profiles")
+        .select("display_name")
+        .eq("id", user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const metadata = (user?.user_metadata ?? {}) as Record<string, unknown>;
+  const merchantName =
+    String(merchantProfile?.display_name ?? "").trim() ||
+    String(metadata["full_name"] ?? "").trim() ||
+    String(metadata["name"] ?? "").trim() ||
+    user?.email?.split("@")[0] ||
+    t.nav.yourStore;
+  const headerStoreLabel = storeName
+    ? [storeName, storeWilaya].filter(Boolean).join(" · ")
+    : t.nav.yourStore;
+
   const attentionItems = useMemo(
     () => buildAttentionItems({ stats: flowStats, orders, products, copy, now }),
     [flowStats, orders, products, copy, now],
@@ -1005,12 +1030,12 @@ function DashboardPage() {
 
   return (
     <DashboardShell
-      storeLabel={copy.storeName}
+      storeLabel={headerStoreLabel}
       renderDesktopHeader={({ liveBadge, themeToggle }) => (
         <div className="flex flex-wrap items-center justify-between gap-gutter-md">
           <div className="min-w-0">
             <h1 className="truncate font-headline text-headline-lg text-on-surface">
-              {copy.greeting}
+              {copy.greeting.replace("{name}", merchantName)}
             </h1>
             <bdi dir="ltr" className="font-body text-body-md text-on-surface-variant">
               {formatDate(now, lang)}
