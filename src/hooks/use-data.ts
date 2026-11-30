@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useMutation, useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
@@ -8,6 +9,21 @@ import { toast } from "sonner";
 const ownOrderIds = new Set<string>();
 
 const PAGE_SIZE = 50;
+const ORDER_SELECT = "*, order_items(name, quantity, price)";
+
+async function fetchAllOrderPages(buildQuery: (offset: number) => any): Promise<Order[]> {
+  const orders: Order[] = [];
+  let offset = 0;
+  for (;;) {
+    const { data, error } = await buildQuery(offset).range(offset, offset + PAGE_SIZE - 1);
+    if (error) throw error;
+    const rows = (data ?? []) as any[];
+    orders.push(...rows.map((row) => rowToOrder(row)));
+    if (rows.length < PAGE_SIZE) break;
+    offset += rows.length;
+  }
+  return orders;
+}
 
 export function markOwnOrder(id: string) {
   ownOrderIds.add(id);
@@ -65,6 +81,58 @@ export function useOrders() {
       return allPages.reduce((s, p) => s + p.length, 0);
     },
   });
+}
+
+/**
+ * Dashboard charts and lists need every order in the visible window plus all
+ * pending orders, even when an established store has more than one page.
+ */
+export function useDashboardOrders(range: { from: string; to: string } | null) {
+  const { storeId } = useAuth();
+
+  const rangeQuery = useQuery({
+    queryKey: ["dashboard_orders", storeId, "range", range?.from, range?.to],
+    enabled: !!storeId && !!range,
+    queryFn: () =>
+      fetchAllOrderPages((offset) =>
+        supabase
+          .from("orders")
+          .select(ORDER_SELECT)
+          .eq("store_id", storeId!)
+          .gte("created_at", `${range!.from}T00:00:00Z`)
+          .lte("created_at", `${range!.to}T23:59:59.999999Z`)
+          .order("created_at", { ascending: false }),
+      ),
+  });
+
+  const pendingQuery = useQuery({
+    queryKey: ["dashboard_orders", storeId, "pending"],
+    enabled: !!storeId,
+    queryFn: () =>
+      fetchAllOrderPages((offset) =>
+        supabase
+          .from("orders")
+          .select(ORDER_SELECT)
+          .eq("store_id", storeId!)
+          .eq("status", "new")
+          .order("created_at", { ascending: false }),
+      ),
+  });
+
+  const orders = useMemo(() => {
+    const byId = new Map<string, Order>();
+    for (const order of [...(rangeQuery.data ?? []), ...(pendingQuery.data ?? [])]) {
+      byId.set(order.id, order);
+    }
+    return [...byId.values()];
+  }, [rangeQuery.data, pendingQuery.data]);
+
+  return {
+    data: orders,
+    isLoading: rangeQuery.isLoading || pendingQuery.isLoading,
+    isError: rangeQuery.isError || pendingQuery.isError,
+    isSuccess: rangeQuery.isSuccess && pendingQuery.isSuccess,
+  };
 }
 
 export function useCustomerOrders(phone: string | null) {

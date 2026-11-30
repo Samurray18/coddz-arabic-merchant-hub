@@ -81,6 +81,15 @@ describe("WelcomeChecklist", () => {
     expect(screen.getAllByText("ابدأ")).toHaveLength(2);
   });
 
+  it("hides the new-merchant state until dashboard data is ready", () => {
+    const { container } = renderWithProviders(
+      <WelcomeChecklist products={[]} orders={[]} hasOrders={false} ready={false} />,
+    );
+
+    expect(container.textContent).toBe("");
+    expect(screen.queryByText("مرحبًا بك في كود يو")).not.toBeInTheDocument();
+  });
+
   it("persists dismissal and hides the checklist", async () => {
     renderWithProviders(<WelcomeChecklist products={[]} orders={[]} />);
     await waitFor(() => expect(screen.getByRole("progressbar")).toBeInTheDocument());

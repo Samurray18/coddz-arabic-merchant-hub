@@ -40,6 +40,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     // queries, so they need their own invalidation. Debounce bursts of events.
     const invalidateDashboard = () => {
       if (dashboardInvalidationTimer) return;
+      queryClient.invalidateQueries({ queryKey: ["dashboard_orders", storeId] });
       queryClient.invalidateQueries({ queryKey: ["dashboard_stats", storeId] });
       queryClient.invalidateQueries({ queryKey: ["dashboard_order_events", storeId] });
       queryClient.invalidateQueries({ queryKey: ["dashboard_shipments", storeId] });

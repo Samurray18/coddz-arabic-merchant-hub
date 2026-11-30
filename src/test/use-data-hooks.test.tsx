@@ -11,11 +11,33 @@ vi.mock("@/integrations/supabase/client", () => {
   const supabase: any = {
     from: (table: string) => {
       const rows: any[] = fakeTables[table] ?? [];
+      let statusFilter: string | undefined;
+      let createdFrom: string | undefined;
+      let createdTo: string | undefined;
+      const filteredRows = () =>
+        rows.filter(
+          (row) =>
+            (!statusFilter || row.status === statusFilter) &&
+            (!createdFrom || String(row.created_at) >= createdFrom) &&
+            (!createdTo || String(row.created_at) <= createdTo),
+        );
       const chain: any = {
         select: () => chain,
-        eq: () => chain,
+        eq: (column: string, value: any) => {
+          if (column === "status") statusFilter = String(value);
+          return chain;
+        },
+        gte: (_column: string, value: string) => {
+          createdFrom = value;
+          return chain;
+        },
+        lte: (_column: string, value: string) => {
+          createdTo = value;
+          return chain;
+        },
         order: () => chain,
-        range: (from: number, to: number) => Promise.resolve({ data: rows.slice(from, to + 1), error: null }),
+        range: (from: number, to: number) =>
+          Promise.resolve({ data: filteredRows().slice(from, to + 1), error: null }),
         limit: (n: number) => Promise.resolve({ data: rows.slice(0, n), error: null }),
         maybeSingle: () => Promise.resolve({ data: table === "user_roles" ? { role: "owner" } : null, error: null }),
         single: () => Promise.resolve({ data: { id: "created-1" }, error: null }),
@@ -35,7 +57,7 @@ vi.mock("@/integrations/supabase/client", () => {
   return { supabase };
 });
 
-import { useCustomers, useShipments, useCreateShipment } from "@/hooks/use-data";
+import { useCustomers, useDashboardOrders, useShipments, useCreateShipment } from "@/hooks/use-data";
 
 function makeAuth(): AuthContextValue {
   return {
@@ -62,6 +84,45 @@ function makeWrapper() {
   );
   return wrapper;
 }
+
+describe("useDashboardOrders", () => {
+  beforeEach(() => {
+    fakeTables["orders"] = [];
+  });
+
+  it("loads all pages in the chart range plus pending orders outside it", async () => {
+    fakeTables["orders"] = [
+      ...Array.from({ length: 120 }, (_, index) => ({
+        id: `in-${index}`,
+        store_id: "s1",
+        payload: { number: String(index), product: "Watch" },
+        created_at: "2026-11-15T10:00:00Z",
+        total: 100,
+        status: index < 60 ? "new" : "delivered",
+      })),
+      {
+        id: "old-pending",
+        store_id: "s1",
+        payload: { number: "old", product: "Watch" },
+        created_at: "2026-10-01T10:00:00Z",
+        total: 100,
+        status: "new",
+      },
+    ];
+
+    const { result } = renderHook(
+      () => useDashboardOrders({ from: "2026-11-01", to: "2026-11-30" }),
+      { wrapper: makeWrapper() },
+    );
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    // 120 in-range orders require three pages; the old pending order is added
+    // once even though it also appears in the all-pending query.
+    expect(result.current.data).toHaveLength(121);
+    expect(result.current.data.filter((order) => order.status === "new")).toHaveLength(61);
+    expect(result.current.data.some((order) => order.id === "old-pending")).toBe(true);
+  });
+});
 
 describe("useCustomers aggregation", () => {
   beforeEach(() => {

@@ -13,7 +13,7 @@ import {
 import { Check } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
-import { useOrders, useProducts } from "@/hooks/use-data";
+import { useDashboardOrders, useProducts } from "@/hooks/use-data";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
@@ -295,10 +295,12 @@ export function WelcomeChecklist({
   products,
   orders,
   hasOrders = orders.length > 0,
+  ready = true,
 }: {
   products: Product[];
   orders: Order[];
   hasOrders?: boolean;
+  ready?: boolean;
 }) {
   const { storeId } = useAuth();
   const { t } = useLanguage();
@@ -347,7 +349,7 @@ export function WelcomeChecklist({
   const allDone = doneCount === tasks.length;
   const showIllustration = !hasOrders;
 
-  if (dismissed || allDone) return null;
+  if (!ready || dismissed || allDone) return null;
 
   const dismiss = () => {
     setDismissed(true);
@@ -846,15 +848,19 @@ function DashboardPage() {
   const [period, setPeriod] = useState<DashboardPeriod>("today");
   const [sendOrder, setSendOrder] = useState<Order | null>(null);
 
-  const { data: ordersData, isLoading, isError: ordersError } = useOrders();
-  const orders = ordersData?.pages.flat() ?? [];
-  const { data: productsData, isError: productsError } = useProducts();
+  const { data: productsData, isLoading: productsLoading, isError: productsError } = useProducts();
   const products = productsData?.pages.flat() ?? [];
 
   const currentRange = useMemo(() => getStatsRange(period, now), [period, now]);
   const previousRange = useMemo(() => getPreviousStatsRange(period, now), [period, now]);
+  const chartRange = useMemo(() => getStatsRange("30d", now), [now]);
+  const {
+    data: orders,
+    isLoading: ordersLoading,
+    isError: dashboardOrdersError,
+  } = useDashboardOrders(chartRange);
 
-  const { data: flowStats, isError: statsError } = useQuery({
+  const { data: flowStats, isLoading: statsLoading, isError: statsError } = useQuery({
     queryKey: ["dashboard_stats", storeId, "all"],
     enabled: !!storeId,
     queryFn: async () => {
@@ -869,6 +875,8 @@ function DashboardPage() {
   });
 
   const hasOrders = orders.length > 0 || Number(flowStats?.total_orders ?? 0) > 0;
+  // Avoid showing the new-merchant zero state while stats or orders are still loading.
+  const dashboardReady = !statsLoading && !productsLoading && !ordersLoading;
 
   const { data: currentStats, isError: currentStatsError } = useQuery({
     queryKey: ["dashboard_stats", storeId, "current", currentRange.from, currentRange.to],
@@ -956,7 +964,7 @@ function DashboardPage() {
   });
 
   const hasDataError =
-    ordersError ||
+    dashboardOrdersError ||
     productsError ||
     statsError ||
     currentStatsError ||
@@ -967,7 +975,7 @@ function DashboardPage() {
     merchantProfileError;
 
   const retryDashboard = () => {
-    void queryClient.invalidateQueries({ queryKey: ["orders", storeId] });
+    void queryClient.invalidateQueries({ queryKey: ["dashboard_orders", storeId] });
     void queryClient.invalidateQueries({ queryKey: ["products", storeId] });
     void queryClient.invalidateQueries({ queryKey: ["dashboard_stats", storeId] });
     void queryClient.invalidateQueries({ queryKey: ["dashboard_order_events", storeId] });
@@ -1125,7 +1133,12 @@ function DashboardPage() {
           </div>
         )}
 
-        <WelcomeChecklist products={products} orders={orders} hasOrders={hasOrders} />
+        <WelcomeChecklist
+          products={products}
+          orders={orders}
+          hasOrders={hasOrders}
+          ready={dashboardReady}
+        />
 
         <section ref={attentionRef} className="flex flex-col gap-gutter-md">
           <h2 className="font-headline text-title-lg text-on-surface">{copy.attentionTitle}</h2>
@@ -1168,7 +1181,7 @@ function DashboardPage() {
                 {t.dashboard.viewAll}
               </Link>
             </div>
-            {isLoading ? (
+            {ordersLoading ? (
               <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
                 {t.common.loading}
               </div>
