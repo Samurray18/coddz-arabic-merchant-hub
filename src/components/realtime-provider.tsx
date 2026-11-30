@@ -33,12 +33,28 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     let disposed = false;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     let customerInvalidationTimer: ReturnType<typeof setTimeout> | undefined;
+    let dashboardInvalidationTimer: ReturnType<typeof setTimeout> | undefined;
     setStatus(attempt === 0 ? "connecting" : "reconnecting");
+
+    // Stats and activity queries are scoped differently from the base data
+    // queries, so they need their own invalidation. Debounce bursts of events.
+    const invalidateDashboard = () => {
+      if (dashboardInvalidationTimer) return;
+      queryClient.invalidateQueries({ queryKey: ["dashboard_stats", storeId] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard_order_events", storeId] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard_shipments", storeId] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard_profiles", storeId] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard_merchant_profile", storeId] });
+      dashboardInvalidationTimer = setTimeout(() => {
+        dashboardInvalidationTimer = undefined;
+      }, 1500);
+    };
 
     const invalidate = () => {
       queryClient.invalidateQueries({ queryKey: ["orders", storeId] });
       queryClient.invalidateQueries({ queryKey: ["products", storeId] });
       queryClient.invalidateQueries({ queryKey: ["shipments", storeId] });
+      invalidateDashboard();
     };
 
     // Order storms can produce many events in a row; refresh customers at most
@@ -126,6 +142,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       disposed = true;
       if (retryTimer) clearTimeout(retryTimer);
       if (customerInvalidationTimer) clearTimeout(customerInvalidationTimer);
+      if (dashboardInvalidationTimer) clearTimeout(dashboardInvalidationTimer);
       void supabase.removeChannel(channel);
     };
   }, [storeId, queryClient, attempt]);

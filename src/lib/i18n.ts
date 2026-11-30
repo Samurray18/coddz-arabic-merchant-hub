@@ -32,6 +32,8 @@ export interface TranslationBundle {
     unknownInitial: string;
     genericError: string;
     errorOccurred: string;
+    retry: string;
+    dashboardLoadError: string;
     or: string;
   };
   search: {
@@ -2429,6 +2431,8 @@ const arExtras = {
   common: {
     genericError: "حدث خطأ، حاول مرة أخرى",
     errorOccurred: "حدث خطأ",
+    retry: "إعادة المحاولة",
+    dashboardLoadError: "تعذّر تحميل بيانات اللوحة. تحقق من الاتصال ثم أعد المحاولة.",
     or: "أو",
   },
   integrations: {
@@ -2576,6 +2580,8 @@ const frExtras = {
   common: {
     genericError: "Une erreur s'est produite, veuillez réessayer",
     errorOccurred: "Une erreur est survenue",
+    retry: "Réessayer",
+    dashboardLoadError: "Impossible de charger les données du tableau de bord. Vérifiez la connexion, puis réessayez.",
     or: "ou",
   },
   integrations: {
@@ -2723,6 +2729,8 @@ const enExtras = {
   common: {
     genericError: "Something went wrong, please try again",
     errorOccurred: "An error occurred",
+    retry: "Retry",
+    dashboardLoadError: "Could not load dashboard data. Check your connection and try again.",
     or: "or",
   },
   integrations: {

@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthContext, type AuthContextValue } from "@/lib/auth-context";
 import { LanguageProvider } from "@/hooks/use-language";
 
 const navigateMock = vi.fn();
+const mockState = vi.hoisted(() => ({ failRpc: false }));
 
 vi.mock("@tanstack/react-router", async () => {
   const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
@@ -32,8 +33,11 @@ vi.mock("@/integrations/supabase/client", () => {
   return {
     supabase: {
       from: () => chain,
-      rpc: () =>
-        Promise.resolve({
+      rpc: () => {
+        if (mockState.failRpc) {
+          return Promise.resolve({ data: null, error: new Error("stats unavailable") });
+        }
+        return Promise.resolve({
           data: [
             {
               total_orders: 10,
@@ -43,7 +47,8 @@ vi.mock("@/integrations/supabase/client", () => {
             },
           ],
           error: null,
-        }),
+        });
+      },
       auth: {
         getUser: () => Promise.resolve({ data: { user: null }, error: null }),
         signInWithPassword: () => Promise.resolve({ data: { user: null, session: null }, error: null }),
@@ -87,15 +92,32 @@ function renderWithProviders(ui: React.ReactNode, auth: AuthContextValue) {
 describe("Auth redirect and dashboard render smoke tests", () => {
   beforeEach(() => {
     navigateMock.mockReset();
+    mockState.failRpc = false;
   });
 
   it("renders /dashboard for a signed-in merchant without throwing", async () => {
     const DashboardComponent = DashboardRoute.options.component!;
     const { container } = renderWithProviders(<DashboardComponent />, makeAuth());
     await waitFor(() => {
-      expect(container.textContent).toContain("قائمة الترحيب");
+      // Stats report real orders even though the orders page has not loaded
+      // any; the dashboard must not fall back to the new-merchant zero state.
+      expect(container.textContent).toContain("45");
     });
-    expect(container.textContent).toContain("0.0%");
+    expect(container.textContent).toContain("قائمة الترحيب");
+    expect(container.textContent).not.toContain("مرحبًا بك في كود يو");
+  });
+
+  it("shows a retryable error banner when dashboard queries fail", async () => {
+    mockState.failRpc = true;
+    const DashboardComponent = DashboardRoute.options.component!;
+    const { container } = renderWithProviders(<DashboardComponent />, makeAuth());
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toBeInTheDocument();
+    });
+    expect(container.textContent).toContain("حدث خطأ");
+    expect(container.textContent).toContain("تعذّر تحميل بيانات اللوحة");
+    expect(screen.getByRole("button", { name: /إعادة المحاولة/ })).toBeInTheDocument();
   });
 
   it("uses the signed-in merchant and store details in the dashboard header", async () => {

@@ -71,6 +71,9 @@ describe("RealtimeProvider customer invalidation", () => {
 
     handlers["INSERT-orders"]!({ new: { id: "o1", store_id: "s1" } });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["customers", "s1"] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["dashboard_stats", "s1"] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["dashboard_order_events", "s1"] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["dashboard_shipments", "s1"] });
 
     handlers["UPDATE-orders"]!({ new: { id: "o1", store_id: "s1" } });
     handlers["INSERT-order_events"]!({ new: { id: "e1", order_id: "o1", store_id: "s1" } });
@@ -78,6 +81,10 @@ describe("RealtimeProvider customer invalidation", () => {
       (call) => JSON.stringify(call[0]?.queryKey) === JSON.stringify(["customers", "s1"]),
     );
     expect(customerCalls).toHaveLength(1);
+    const statsCalls = invalidate.mock.calls.filter(
+      (call) => call[0]?.queryKey?.[0] === "dashboard_stats",
+    );
+    expect(statsCalls).toHaveLength(1);
 
     // Orders and related queries are still refreshed for every event.
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["orders", "s1"] });

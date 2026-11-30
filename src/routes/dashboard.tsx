@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Area,
   AreaChart,
@@ -291,7 +291,15 @@ export function KpiCard({
   );
 }
 
-export function WelcomeChecklist({ products, orders }: { products: Product[]; orders: Order[] }) {
+export function WelcomeChecklist({
+  products,
+  orders,
+  hasOrders = orders.length > 0,
+}: {
+  products: Product[];
+  orders: Order[];
+  hasOrders?: boolean;
+}) {
   const { storeId } = useAuth();
   const { t } = useLanguage();
 
@@ -332,12 +340,12 @@ export function WelcomeChecklist({ products, orders }: { products: Product[]; or
   const tasks = [
     { key: "product", label: t.dashboard.taskAddProduct, done: products.length > 0, to: "/products" },
     { key: "carrier", label: t.dashboard.taskConnectCarrier, done: carriers.length > 0, to: "/integrations" },
-    { key: "order", label: t.dashboard.taskCreateOrder, done: orders.length > 0, to: "/orders" },
+    { key: "order", label: t.dashboard.taskCreateOrder, done: hasOrders, to: "/orders" },
     { key: "team", label: t.dashboard.taskInviteTeam, done: roles.length > 1, to: "/team" },
   ];
   const doneCount = tasks.filter((task) => task.done).length;
   const allDone = doneCount === tasks.length;
-  const showIllustration = orders.length === 0;
+  const showIllustration = !hasOrders;
 
   if (dismissed || allDone) return null;
 
@@ -831,22 +839,22 @@ function ActivityTimeline({ activities, copy }: { activities: ActivityItem[]; co
 function DashboardPage() {
   const { t, lang } = useLanguage();
   const { storeId, storeName, storeWilaya, user } = useAuth();
+  const queryClient = useQueryClient();
   const copy = t.dashboard.morning;
   const now = useMemo(() => new Date(), []);
   const attentionRef = useRef<HTMLElement>(null);
   const [period, setPeriod] = useState<DashboardPeriod>("today");
   const [sendOrder, setSendOrder] = useState<Order | null>(null);
 
-  const { data: ordersData, isLoading } = useOrders();
+  const { data: ordersData, isLoading, isError: ordersError } = useOrders();
   const orders = ordersData?.pages.flat() ?? [];
-  const { data: productsData } = useProducts();
+  const { data: productsData, isError: productsError } = useProducts();
   const products = productsData?.pages.flat() ?? [];
-  const hasOrders = orders.length > 0;
 
   const currentRange = useMemo(() => getStatsRange(period, now), [period, now]);
   const previousRange = useMemo(() => getPreviousStatsRange(period, now), [period, now]);
 
-  const { data: flowStats } = useQuery({
+  const { data: flowStats, isError: statsError } = useQuery({
     queryKey: ["dashboard_stats", storeId, "all"],
     enabled: !!storeId,
     queryFn: async () => {
@@ -860,7 +868,9 @@ function DashboardPage() {
     },
   });
 
-  const { data: currentStats } = useQuery({
+  const hasOrders = orders.length > 0 || Number(flowStats?.total_orders ?? 0) > 0;
+
+  const { data: currentStats, isError: currentStatsError } = useQuery({
     queryKey: ["dashboard_stats", storeId, "current", currentRange.from, currentRange.to],
     enabled: !!storeId,
     queryFn: async () => {
@@ -874,7 +884,7 @@ function DashboardPage() {
     },
   });
 
-  const { data: previousStats } = useQuery({
+  const { data: previousStats, isError: previousStatsError } = useQuery({
     queryKey: ["dashboard_stats", storeId, "previous", previousRange.from, previousRange.to],
     enabled: !!storeId,
     queryFn: async () => {
@@ -888,7 +898,7 @@ function DashboardPage() {
     },
   });
 
-  const { data: events = [] } = useQuery({
+  const { data: events = [], isError: eventsError } = useQuery({
     queryKey: ["dashboard_order_events", storeId],
     enabled: !!storeId,
     queryFn: async () => {
@@ -903,7 +913,7 @@ function DashboardPage() {
     },
   });
 
-  const { data: shipments = [] } = useQuery({
+  const { data: shipments = [], isError: shipmentsError } = useQuery({
     queryKey: ["dashboard_shipments", storeId],
     enabled: !!storeId,
     queryFn: async () => {
@@ -918,7 +928,7 @@ function DashboardPage() {
     },
   });
 
-  const { data: profiles = [] } = useQuery({
+  const { data: profiles = [], isError: profilesError } = useQuery({
     queryKey: ["dashboard_profiles", storeId],
     enabled: !!storeId,
     queryFn: async () => {
@@ -931,7 +941,7 @@ function DashboardPage() {
     },
   });
 
-  const { data: merchantProfile } = useQuery({
+  const { data: merchantProfile, isError: merchantProfileError } = useQuery({
     queryKey: ["dashboard_merchant_profile", storeId, user?.id],
     enabled: !!storeId && !!user?.id,
     queryFn: async () => {
@@ -944,6 +954,27 @@ function DashboardPage() {
       return data;
     },
   });
+
+  const hasDataError =
+    ordersError ||
+    productsError ||
+    statsError ||
+    currentStatsError ||
+    previousStatsError ||
+    eventsError ||
+    shipmentsError ||
+    profilesError ||
+    merchantProfileError;
+
+  const retryDashboard = () => {
+    void queryClient.invalidateQueries({ queryKey: ["orders", storeId] });
+    void queryClient.invalidateQueries({ queryKey: ["products", storeId] });
+    void queryClient.invalidateQueries({ queryKey: ["dashboard_stats", storeId] });
+    void queryClient.invalidateQueries({ queryKey: ["dashboard_order_events", storeId] });
+    void queryClient.invalidateQueries({ queryKey: ["dashboard_shipments", storeId] });
+    void queryClient.invalidateQueries({ queryKey: ["dashboard_profiles", storeId] });
+    void queryClient.invalidateQueries({ queryKey: ["dashboard_merchant_profile", storeId, user?.id] });
+  };
 
   const metadata = (user?.user_metadata ?? {}) as Record<string, unknown>;
   const merchantName =
@@ -1074,7 +1105,27 @@ function DashboardPage() {
       )}
     >
       <div className="flex flex-col gap-gutter-xl">
-        <WelcomeChecklist products={products} orders={orders} />
+        {hasDataError && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-gutter-md rounded-xl border border-error bg-error-container px-4 py-3 text-on-error-container"
+          >
+            <div className="min-w-0">
+              <p className="font-headline text-label-lg">{t.common.errorOccurred}</p>
+              <p className="font-body text-body-md">{t.common.dashboardLoadError}</p>
+            </div>
+            <button
+              type="button"
+              onClick={retryDashboard}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-error px-3 py-2 font-headline text-label-md transition-colors hover:bg-error hover:text-on-error"
+            >
+              <span className="material-symbols-outlined text-[18px]">refresh</span>
+              {t.common.retry}
+            </button>
+          </div>
+        )}
+
+        <WelcomeChecklist products={products} orders={orders} hasOrders={hasOrders} />
 
         <section ref={attentionRef} className="flex flex-col gap-gutter-md">
           <h2 className="font-headline text-title-lg text-on-surface">{copy.attentionTitle}</h2>
