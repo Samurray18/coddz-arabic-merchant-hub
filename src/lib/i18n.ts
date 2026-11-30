@@ -227,6 +227,7 @@ export interface TranslationBundle {
     taskAddProduct: string;
     taskConnectCarrier: string;
     taskCreateOrder: string;
+    taskCreateShipment: string;
     taskInviteTeam: string;
     start: string;
     morning: {
@@ -1014,6 +1015,7 @@ const arBase = {
     taskAddProduct: "أضف منتجك الأول",
     taskConnectCarrier: "ربط شركة توصيل",
     taskCreateOrder: "أنشئ طلبك الأول",
+    taskCreateShipment: "أنشئ أول شحنة",
     taskInviteTeam: "دعوة فريقك",
     start: "ابدأ",
     morning: {
@@ -1736,6 +1738,7 @@ const frBase = {
     taskAddProduct: "Ajoutez votre premier produit",
     taskConnectCarrier: "Connecter un transporteur",
     taskCreateOrder: "Créez votre première commande",
+    taskCreateShipment: "Créez votre première expédition",
     taskInviteTeam: "Invitez votre équipe",
     start: "Commencer",
     morning: {
@@ -2165,6 +2168,7 @@ const enBase = {
     taskAddProduct: "Add your first product",
     taskConnectCarrier: "Connect a carrier",
     taskCreateOrder: "Create your first order",
+    taskCreateShipment: "Create your first shipment",
     taskInviteTeam: "Invite your team",
     start: "Start",
     morning: {

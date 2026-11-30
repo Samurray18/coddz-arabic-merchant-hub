@@ -303,7 +303,7 @@ export function WelcomeChecklist({
   ready?: boolean;
 }) {
   const { storeId } = useAuth();
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
 
   const { data: carriers = [] } = useQuery({
     queryKey: ["store_carriers", storeId],
@@ -357,7 +357,7 @@ export function WelcomeChecklist({
     { key: "product", label: t.dashboard.taskAddProduct, done: products.length > 0, to: "/products" },
     { key: "carrier", label: t.dashboard.taskConnectCarrier, done: carriers.length > 0, to: "/integrations" },
     { key: "order", label: t.dashboard.taskCreateOrder, done: hasOrders, to: "/orders" },
-    { key: "shipment", label: lang === "ar" ? "أنشئ أول شحنة" : lang === "fr" ? "Créer votre première expédition" : "Create your first shipment", done: shipments.length > 0, to: "/shipments" },
+    { key: "shipment", label: t.dashboard.taskCreateShipment, done: shipments.length > 0, to: "/shipments" },
     { key: "team", label: t.dashboard.taskInviteTeam, done: roles.length > 1, to: "/team" },
   ];
   const doneCount = tasks.filter((task) => task.done).length;

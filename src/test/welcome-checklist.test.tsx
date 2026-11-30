@@ -5,7 +5,10 @@ import { AuthContext, type AuthContextValue } from "@/lib/auth-context";
 import { LanguageProvider } from "@/hooks/use-language";
 import type { Order, Product } from "@/lib/domain";
 
-const { fromMock } = vi.hoisted(() => ({ fromMock: vi.fn() }));
+const { fromMock, checklistData } = vi.hoisted(() => ({
+  fromMock: vi.fn(),
+  checklistData: { shipments: [] as unknown[] },
+}));
 
 vi.mock("@tanstack/react-router", async () => {
   const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
@@ -54,16 +57,22 @@ describe("WelcomeChecklist", () => {
   beforeEach(() => {
     localStorage.clear();
     fromMock.mockReset();
+    checklistData.shipments = [];
     fromMock.mockImplementation((table: string) => {
       const data =
         table === "store_delivery_companies"
           ? [{ company: "zrexpress" }]
           : table === "user_roles"
             ? [{ id: "r1" }, { id: "r2" }]
-            : [];
+            : table === "shipments"
+              ? checklistData.shipments
+              : [];
       const chain: any = {
         select: () => chain,
-        eq: () => Promise.resolve({ data, error: null }),
+        eq: () => chain,
+        limit: () => chain,
+        then: (resolve: any, reject?: any) =>
+          Promise.resolve({ data, error: null }).then(resolve, reject),
       };
       return chain;
     });
@@ -76,9 +85,9 @@ describe("WelcomeChecklist", () => {
       expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "2");
     });
     expect(screen.getByRole("img", { name: "لا توجد طلبات مطابقة" })).toBeInTheDocument();
-    expect(screen.getByText("2/4")).toBeInTheDocument();
+    expect(screen.getByText("2/5")).toBeInTheDocument();
     expect(screen.getByText("مرحبًا بك في كود يو")).toBeInTheDocument();
-    expect(screen.getAllByText("ابدأ")).toHaveLength(2);
+    expect(screen.getAllByText("ابدأ")).toHaveLength(3);
   });
 
   it("hides the new-merchant state until dashboard data is ready", () => {
@@ -103,6 +112,7 @@ describe("WelcomeChecklist", () => {
   it("hides itself when every task is done", async () => {
     const product = {} as Product;
     const order = {} as Order;
+    checklistData.shipments = [{ id: "shipment-1" }];
     const { container } = renderWithProviders(<WelcomeChecklist products={[product]} orders={[order]} />);
 
     await waitFor(() => expect(container.textContent).toBe(""));

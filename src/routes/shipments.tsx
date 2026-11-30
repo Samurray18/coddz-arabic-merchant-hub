@@ -156,7 +156,7 @@ function ShipmentsPage() {
           </div>
         ) : filteredShipments.length === 0 ? (
           <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
-            {shipments.length === 0 ? t.shipments.noShipments : t.common.noResults}
+            {shipments.length === 0 ? t.shipments.noShipments : t.search.noResults}
           </div>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">

@@ -325,7 +325,8 @@ export async function addLineToShopifyCart(
   const lines = data?.cartLinesAdd?.cart?.lines?.edges ?? [];
   const newLine = lines.find((line) => line.node.merchandiseId === input.variantId);
 
-  return { success: true, lineId: newLine?.node?.id };
+  if (!newLine) return { success: true };
+  return { success: true, lineId: newLine.node.id };
 }
 
 export async function updateShopifyCartLine(
