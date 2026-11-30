@@ -18,9 +18,14 @@ export const Route = createFileRoute("/inventory")({
   head: () => ({ meta: [{ title: "Inventory — COD YOU" }] }),
 });
 
-function statusFor(stock: number, t: ReturnType<typeof useLanguage>["t"]["inventory"]) {
+function lowThreshold(product: any) {
+  const value = Number(product?.lowStockThreshold ?? 10);
+  return Number.isFinite(value) && value > 0 ? value : 10;
+}
+
+function statusFor(stock: number, threshold: number, t: ReturnType<typeof useLanguage>["t"]["inventory"]) {
   if (stock <= 0) return { label: t.outOfStock, className: "bg-error-container text-on-error-container", color: "text-error" };
-  if (stock < 10) return { label: t.lowStockLabel, className: "bg-warning-container text-on-warning-container", color: "text-warning" };
+  if (stock <= threshold) return { label: t.lowStockLabel, className: "bg-warning-container text-on-warning-container", color: "text-warning" };
   return { label: t.inStock, className: "bg-accent-container text-on-accent-container", color: "text-on-surface" };
 }
 
@@ -41,12 +46,13 @@ function InventoryPage() {
   const [adjustReason, setAdjustReason] = useState("");
 
   const total = products.length;
-  const low = products.filter((p: any) => p.stock > 0 && p.stock < 10).length;
+  const low = products.filter((p: any) => p.stock > 0 && p.stock <= lowThreshold(p)).length;
+  const out = products.filter((p: any) => p.stock <= 0).length;
   const stockValue = products.reduce((sum: number, p: any) => sum + p.price * p.stock, 0);
 
   const filtered = products.filter((p: any) => {
-    if (filter === "low" && !(p.stock > 0 && p.stock < 10)) return false;
-    if (filter === "out" && p.stock !== 0) return false;
+    if (filter === "low" && !(p.stock > 0 && p.stock <= lowThreshold(p))) return false;
+    if (filter === "out" && p.stock > 0) return false;
     if (search && !`${p.name} ${p.sku}`.toLowerCase().includes(search.toLowerCase())) return false;
     return true;
   });
@@ -183,7 +189,7 @@ function InventoryPage() {
                     filter === "out" ? "bg-primary text-on-primary" : "border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
                   }`}
                 >
-                  {t.inventory.out} ({products.filter((p: any) => p.stock === 0).length})
+                  {t.inventory.out} ({out})
                 </button>
               </div>
             </section>
@@ -212,14 +218,14 @@ function InventoryPage() {
                   </thead>
                   <tbody className="divide-y divide-outline-variant">
                     {filtered.map((product: any, index: number) => {
-                      const status = statusFor(product.stock, t.inventory);
-                      const ICONS_LOCAL = ["watch", "headphones", "blender", "backpack", "lightbulb"];
+                      const threshold = lowThreshold(product);
+                      const status = statusFor(product.stock, threshold, t.inventory);
                       return (
                         <tr key={product.id} className="transition-colors duration-state-change hover:bg-surface-container-low">
                           <td className="px-5 py-4 font-mono text-mono-md text-on-surface-variant">{product.sku || `SKU-${product.id.slice(0, 4)}`}</td>
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-gutter-sm">
-                              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${product.stock <= 0 ? "bg-surface-container-low text-on-surface-variant" : product.stock < 10 ? "bg-primary-container text-on-primary-container" : "bg-accent-container text-on-accent-container"}`}>
+                              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${product.stock <= 0 ? "bg-surface-container-low text-on-surface-variant" : product.stock <= threshold ? "bg-primary-container text-on-primary-container" : "bg-accent-container text-on-accent-container"}`}>
                                 <span className="material-symbols-outlined text-[18px]">{ICONS[index % ICONS.length]}</span>
                               </span>
                               <span className="font-headline text-title-md text-on-surface">{product.name}</span>

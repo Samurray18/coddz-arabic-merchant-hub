@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
-import { useOrders } from "@/hooks/use-data";
+import { useOrders, useExpenses, useAdSpend } from "@/hooks/use-data";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -72,6 +72,8 @@ function AnalyticsPage() {
       return Array.isArray(data) ? data[0] : data;
     },
   });
+  const { data: expenses = [] } = useExpenses();
+  const { data: adSpend = [] } = useAdSpend();
 
   const kpis = computeDashboardKpis(stats);
   const revenue = kpis.revenue || orders.reduce((s, o) => s + o.amount, 0);
@@ -107,6 +109,24 @@ function AnalyticsPage() {
     : 0;
   const deliveryChange = thisMonthDelivery - prevMonthDelivery;
   const wilayaCount = new Set(orders.map((o) => o.wilaya).filter(Boolean)).size;
+  const totalExpenses = expenses.reduce((s: number, e: any) => s + Number(e.amount ?? 0), 0);
+  const totalAdSpend = adSpend.reduce((s: number, a: any) => s + Number(a.amount ?? 0), 0);
+  const statsRevenue = Number(stats?.revenue ?? 0);
+  const statsNetProfit = Number(stats?.net_profit ?? 0);
+  const statsExpenses = Number(stats?.expenses ?? totalExpenses);
+  const statsAdSpend = Number(stats?.ad_spend ?? totalAdSpend);
+  const statsProductCosts = Math.max(0, statsRevenue - statsExpenses - statsAdSpend - statsNetProfit);
+  const topProducts = [...orders.reduce((map, order) => {
+    const name = String(order.product ?? "").split("+")[0]?.trim() || "—";
+    const cur = map.get(name) ?? { name, revenue: 0, count: 0, delivered: 0 };
+    cur.count += 1;
+    cur.revenue += Number(order.amount ?? 0);
+    if (order.status === "delivered") cur.delivered += 1;
+    map.set(name, cur);
+    return map;
+  }, new Map<string, { name: string; revenue: number; count: number; delivered: number }>()).values()]
+    .sort((a, b) => b.revenue - a.revenue)
+    .slice(0, 5);
 
   // Monthly revenue (last 6 months) — bucket by created_at month
   const monthly = Array.from({ length: 6 }, (_, i) => {
@@ -333,6 +353,53 @@ function AnalyticsPage() {
             </article>
           </section>
         )}
+
+        <section className="grid grid-cols-1 gap-gutter-lg lg:grid-cols-2 items-stretch">
+          <article className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+            <h2 className="font-headline text-title-lg text-on-surface">{t.analytics.netProfit}</h2>
+            <p className="font-body text-body-md text-on-surface-variant">
+              {lang === "ar" ? "تفصيل الربح بناءً على بيانات المتجر" : lang === "fr" ? "Détail du profit basé sur les données du magasin" : "Profit breakdown based on store data"}
+            </p>
+            <div className="mt-4 flex flex-col gap-3">
+              {[
+                { label: t.analytics.revenueLabel, value: statsRevenue, tone: "text-on-surface" },
+                { label: lang === "ar" ? "تكلفة المنتجات" : lang === "fr" ? "Coût produits" : "Product costs", value: statsProductCosts, tone: "text-on-surface-variant" },
+                { label: t.analytics.expensesLabel, value: statsExpenses, tone: "text-on-surface-variant" },
+                { label: lang === "ar" ? "إعلانات" : lang === "fr" ? "Publicités" : "Ad spend", value: statsAdSpend, tone: "text-on-surface-variant" },
+                { label: t.analytics.netProfit, value: statsNetProfit, tone: statsNetProfit >= 0 ? "text-primary" : "text-error" },
+              ].map((row) => (
+                <div key={row.label} className="flex items-center justify-between gap-3 border-b border-outline-variant/60 pb-2 last:border-0 last:pb-0">
+                  <span className="font-body text-body-md text-on-surface-variant">{row.label}</span>
+                  <span className={`font-headline text-label-lg tabular-nums ${row.tone}`}><Money value={row.value} /></span>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          <article className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+            <h2 className="font-headline text-title-lg text-on-surface">{lang === "ar" ? "أفضل المنتجات" : lang === "fr" ? "Meilleurs produits" : "Top products"}</h2>
+            <p className="font-body text-body-md text-on-surface-variant">
+              {lang === "ar" ? "حسب الإيرادات وعدد الطلبات" : lang === "fr" ? "Par revenus et nombre de commandes" : "By revenue and order count"}
+            </p>
+            {topProducts.length === 0 ? (
+              <p className="mt-4 font-body text-body-md text-on-surface-variant">{t.analytics.noData}</p>
+            ) : (
+              <ul className="mt-4 flex flex-col gap-3">
+                {topProducts.map((product) => (
+                  <li key={product.name} className="flex items-center justify-between gap-3 border-b border-outline-variant/60 pb-2 last:border-0 last:pb-0">
+                    <div className="min-w-0">
+                      <p className="truncate font-body text-body-md text-on-surface">{product.name}</p>
+                      <p className="font-body text-label-sm text-on-surface-variant">
+                        {product.count} {t.analytics.ordersLabel.toLowerCase()} • {product.delivered} {lang === "ar" ? "تم التوصيل" : lang === "fr" ? "livrées" : "delivered"}
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-headline text-label-lg tabular-nums text-primary"><Money value={product.revenue} /></span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+        </section>
 
         <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
           <h2 className="font-headline text-title-lg text-on-surface">{t.analytics.returns}</h2>

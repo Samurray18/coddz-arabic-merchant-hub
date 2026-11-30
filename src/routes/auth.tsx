@@ -25,6 +25,9 @@ function AuthPage() {
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const brand = lang === "ar" ? BRAND_NAME_AR : BRAND_NAME;
 
   useEffect(() => {
@@ -36,6 +39,8 @@ function AuthPage() {
   const handleGoogle = async () => {
     setGoogleLoading(true);
     setError("");
+    setResendMessage("");
+    setNeedsConfirmation(false);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback` },
@@ -46,6 +51,25 @@ function AuthPage() {
     }
   };
 
+  const handleResendConfirmation = async () => {
+    if (!email.trim()) return;
+    setResendLoading(true);
+    setResendMessage("");
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    });
+    setResendLoading(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setError("");
+    setNeedsConfirmation(false);
+    setResendMessage(t.auth.confirmationResent);
+  };
+
   const handleSignIn = async () => {
     if (!email.trim() || !password) {
       setError(t.auth.enterEmailAndPassword);
@@ -53,13 +77,17 @@ function AuthPage() {
     }
     setLoading(true);
     setError("");
+    setResendMessage("");
+    setNeedsConfirmation(false);
     try {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) {
         const msg = error.message.toLowerCase();
         if (msg.includes("invalid")) setError(t.auth.invalidCredentials);
-        else if (msg.includes("email not confirmed")) setError(t.auth.confirmEmailFirst);
-        else if (msg.includes("too many")) setError(t.auth.tooManyAttempts);
+        else if (msg.includes("email not confirmed")) {
+          setError(t.auth.confirmEmailFirst);
+          setNeedsConfirmation(true);
+        } else if (msg.includes("too many")) setError(t.auth.tooManyAttempts);
         else setError(error.message);
         return;
       }
@@ -125,6 +153,18 @@ function AuthPage() {
               </div>
             </div>
             {error && <div className="text-sm text-error bg-error-container/40 rounded-md p-2">{error}</div>}
+            {resendMessage && <div className="text-sm text-primary bg-accent-container/40 rounded-md p-2">{resendMessage}</div>}
+            {needsConfirmation && (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => void handleResendConfirmation()}
+                disabled={resendLoading}
+              >
+                {resendLoading ? "..." : t.auth.resendConfirmation}
+              </Button>
+            )}
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "..." : t.auth.signInBtn}
             </Button>

@@ -836,6 +836,8 @@ export interface TranslationBundle {
     enterEmailAndPassword: string;
     invalidCredentials: string;
     confirmEmailFirst: string;
+    resendConfirmation: string;
+    confirmationResent: string;
     tooManyAttempts: string;
     signInFailed: string;
     sessionNotConfirmed: string;
@@ -2507,6 +2509,8 @@ const arExtras = {
     enterEmailAndPassword: "يرجى إدخال البريد الإلكتروني وكلمة المرور",
     invalidCredentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
     confirmEmailFirst: "يرجى تأكيد بريدك الإلكتروني أولاً",
+    resendConfirmation: "إعادة إرسال رسالة التأكيد",
+    confirmationResent: "تم إرسال رسالة التأكيد مرة أخرى. تحقق من بريدك الإلكتروني.",
     tooManyAttempts: "محاولات كثيرة، حاول لاحقًا",
     signInFailed: "فشل تسجيل الدخول",
     sessionNotConfirmed: "لم يتم تأكيد الجلسة. حاول مرة أخرى.",
@@ -2656,6 +2660,8 @@ const frExtras = {
     enterEmailAndPassword: "Veuillez saisir votre e-mail et votre mot de passe",
     invalidCredentials: "E-mail ou mot de passe incorrect",
     confirmEmailFirst: "Veuillez d'abord confirmer votre e-mail",
+    resendConfirmation: "Renvoyer l'e-mail de confirmation",
+    confirmationResent: "E-mail de confirmation renvoyé. Vérifiez votre boîte de réception.",
     tooManyAttempts: "Trop de tentatives, réessayez plus tard",
     signInFailed: "Échec de la connexion",
     sessionNotConfirmed: "La session n'a pas pu être confirmée. Veuillez réessayer.",
@@ -2805,6 +2811,8 @@ const enExtras = {
     enterEmailAndPassword: "Please enter your email and password",
     invalidCredentials: "Incorrect email or password",
     confirmEmailFirst: "Please confirm your email first",
+    resendConfirmation: "Resend confirmation email",
+    confirmationResent: "Confirmation email sent again. Check your inbox.",
     tooManyAttempts: "Too many attempts, try again later",
     signInFailed: "Sign in failed",
     sessionNotConfirmed: "The session could not be confirmed. Please try again.",
