@@ -1,3 +1,5 @@
+import "./lib/supabase-env";
+
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
