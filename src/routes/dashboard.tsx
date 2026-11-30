@@ -20,6 +20,7 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { CarrierTile } from "@/components/carrier-logo";
 import { SendOrderDialog } from "@/components/send-order-dialog";
 import { EmptyState } from "@/components/empty-state";
+import { Illustration } from "@/components/illustration";
 import { Money } from "@/components/money";
 import {
   buildWhatsAppLink,
@@ -28,7 +29,7 @@ import {
   wilayaLabel,
   type OrderStatus,
 } from "@/lib/coddz";
-import type { Order } from "@/lib/domain";
+import type { Order, Product } from "@/lib/domain";
 import { computeDashboardKpis } from "@/lib/kpi";
 import {
   buildActivities,
@@ -259,13 +260,14 @@ export function AttentionCard({ item }: { item: AttentionItem }) {
   );
 }
 
-function KpiCard({
+export function KpiCard({
   label,
   value,
   trend,
   values,
   color,
   title,
+  showTrend = true,
 }: {
   label: string;
   value: ReactNode;
@@ -273,6 +275,7 @@ function KpiCard({
   values: number[];
   color: string;
   title: string;
+  showTrend?: boolean;
 }) {
   return (
     <article className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
@@ -282,9 +285,171 @@ function KpiCard({
       </div>
       <div className="flex flex-wrap items-end justify-between gap-gutter-sm">
         <span className="font-headline text-headline-md text-on-surface tabular-nums">{value}</span>
-        <TrendBadge value={trend} title={title} />
+        {showTrend && <TrendBadge value={trend} title={title} />}
       </div>
     </article>
+  );
+}
+
+export function WelcomeChecklist({ products, orders }: { products: Product[]; orders: Order[] }) {
+  const { storeId } = useAuth();
+  const { t } = useLanguage();
+
+  const { data: carriers = [] } = useQuery({
+    queryKey: ["store_carriers", storeId],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("store_delivery_companies")
+        .select("company")
+        .eq("store_id", storeId!);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const { data: roles = [] } = useQuery({
+    queryKey: ["user_roles", storeId],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("user_roles")
+        .select("id")
+        .eq("store_id", storeId!);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return localStorage.getItem("welcome_checklist_dismissed") === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const tasks = [
+    { key: "product", label: t.dashboard.taskAddProduct, done: products.length > 0, to: "/products" },
+    { key: "carrier", label: t.dashboard.taskConnectCarrier, done: carriers.length > 0, to: "/integrations" },
+    { key: "order", label: t.dashboard.taskCreateOrder, done: orders.length > 0, to: "/orders" },
+    { key: "team", label: t.dashboard.taskInviteTeam, done: roles.length > 1, to: "/team" },
+  ];
+  const doneCount = tasks.filter((task) => task.done).length;
+  const allDone = doneCount === tasks.length;
+  const showIllustration = orders.length === 0;
+
+  if (dismissed || allDone) return null;
+
+  const dismiss = () => {
+    setDismissed(true);
+    try {
+      localStorage.setItem("welcome_checklist_dismissed", "1");
+    } catch {}
+  };
+
+  return (
+    <section
+      aria-label={t.dashboard.welcomeTasks}
+      className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm"
+    >
+      <div className="flex flex-col gap-gutter-lg sm:flex-row sm:items-start">
+        {showIllustration && (
+          <Illustration
+            name="orders-empty"
+            title={t.orders.emptyTitle}
+            className="h-24 w-32 shrink-0 self-center sm:self-start"
+          />
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-gutter-md">
+            <div className="min-w-0">
+              <p className="font-body text-label-sm text-on-surface-variant">
+                {showIllustration ? t.dashboard.newMerchantTitle : t.dashboard.welcomeTasks}
+              </p>
+              <h2 className="mt-0.5 font-headline text-title-lg text-on-surface">
+                {t.dashboard.welcomeTasks}
+              </h2>
+              <p className="mt-1 font-body text-body-md text-on-surface-variant">
+                {showIllustration
+                  ? t.dashboard.newMerchantHint
+                  : t.dashboard.welcomeHint
+                      .replace("{done}", String(doneCount))
+                      .replace("{total}", String(tasks.length))}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={dismiss}
+              className="shrink-0 rounded-full p-1.5 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low hover:text-on-surface"
+              aria-label={t.common.close}
+            >
+              <span className="material-symbols-outlined text-[20px]">close</span>
+            </button>
+          </div>
+
+          <div className="mt-4 flex items-center gap-gutter-sm">
+            <div
+              dir="ltr"
+              role="progressbar"
+              aria-label={t.dashboard.welcomeTasks}
+              aria-valuenow={doneCount}
+              aria-valuemin={0}
+              aria-valuemax={tasks.length}
+              className="h-2 flex-1 overflow-hidden rounded-full bg-surface-container-low"
+            >
+              <div
+                className="h-full rounded-full bg-accent transition-all duration-state-change"
+                style={{ width: `${(doneCount / tasks.length) * 100}%` }}
+              />
+            </div>
+            <span dir="ltr" className="font-headline text-label-md text-on-surface-variant tabular-nums">
+              {doneCount}/{tasks.length}
+            </span>
+          </div>
+
+          <ul className="mt-4 grid gap-gutter-sm sm:grid-cols-2">
+            {tasks.map((task) => (
+              <li
+                key={task.key}
+                className="flex items-center justify-between gap-gutter-sm rounded-lg bg-surface-container-low px-3 py-2.5"
+              >
+                <span className="flex min-w-0 items-center gap-gutter-sm">
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                      task.done
+                        ? "bg-accent-container text-on-accent-container"
+                        : "bg-surface-container text-on-surface-variant"
+                    }`}
+                  >
+                    {task.done ? (
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <span className="h-2 w-2 rounded-full bg-current" />
+                    )}
+                  </span>
+                  <span
+                    className={`truncate font-body text-body-md ${
+                      task.done ? "text-on-surface-variant line-through" : "text-on-surface"
+                    }`}
+                  >
+                    {task.label}
+                  </span>
+                </span>
+                {!task.done && (
+                  <Link
+                    to={task.to}
+                    className="shrink-0 rounded-md bg-primary px-3 py-1.5 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-success"
+                  >
+                    {t.dashboard.start}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -676,6 +841,7 @@ function DashboardPage() {
   const orders = ordersData?.pages.flat() ?? [];
   const { data: productsData } = useProducts();
   const products = productsData?.pages.flat() ?? [];
+  const hasOrders = orders.length > 0;
 
   const currentRange = useMemo(() => getStatsRange(period, now), [period, now]);
   const previousRange = useMemo(() => getPreviousStatsRange(period, now), [period, now]);
@@ -788,36 +954,36 @@ function DashboardPage() {
     {
       key: "sales",
       label: copy.sales,
-      value: <Money value={currentKpis.revenue} />,
-      trend: percentChange(currentKpis.revenue, previousKpis.revenue),
+      value: <Money value={hasOrders ? currentKpis.revenue : 0} />,
+      trend: hasOrders ? percentChange(currentKpis.revenue, previousKpis.revenue) : 0,
       color: "#2c6e49",
     },
     {
       key: "profit",
       label: copy.netProfit,
-      value: <Money value={currentKpis.netProfit} />,
-      trend: percentChange(currentKpis.netProfit, previousKpis.netProfit),
+      value: <Money value={hasOrders ? currentKpis.netProfit : 0} />,
+      trend: hasOrders ? percentChange(currentKpis.netProfit, previousKpis.netProfit) : 0,
       color: "#52b788",
     },
     {
       key: "confirmRate",
       label: copy.confirmRate,
-      value: <bdi dir="ltr">{currentConfirmRate.toFixed(1)}%</bdi>,
-      trend: percentChange(currentConfirmRate, previousConfirmRate),
+      value: <bdi dir="ltr">{(hasOrders ? currentConfirmRate : 0).toFixed(1)}%</bdi>,
+      trend: hasOrders ? percentChange(currentConfirmRate, previousConfirmRate) : 0,
       color: "#3D7BD6",
     },
     {
       key: "deliveryRate",
       label: t.dashboard.deliveryRate,
-      value: <bdi dir="ltr">{currentKpis.deliveryRate}%</bdi>,
-      trend: percentChange(currentKpis.deliveryRate, previousKpis.deliveryRate),
+      value: <bdi dir="ltr">{hasOrders ? currentKpis.deliveryRate : 0}%</bdi>,
+      trend: hasOrders ? percentChange(currentKpis.deliveryRate, previousKpis.deliveryRate) : 0,
       color: "#2B9CA8",
     },
     {
       key: "returnRate",
       label: t.dashboard.returnRate,
-      value: <bdi dir="ltr">{currentKpis.returnRate}%</bdi>,
-      trend: percentChange(currentKpis.returnRate, previousKpis.returnRate),
+      value: <bdi dir="ltr">{hasOrders ? currentKpis.returnRate : 0}%</bdi>,
+      trend: hasOrders ? percentChange(currentKpis.returnRate, previousKpis.returnRate) : 0,
       color: "#E05B2A",
     },
   ];
@@ -883,6 +1049,8 @@ function DashboardPage() {
       )}
     >
       <div className="flex flex-col gap-gutter-xl">
+        <WelcomeChecklist products={products} orders={orders} />
+
         <section ref={attentionRef} className="flex flex-col gap-gutter-md">
           <h2 className="font-headline text-title-lg text-on-surface">{copy.attentionTitle}</h2>
           <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
@@ -902,6 +1070,7 @@ function DashboardPage() {
               values={valuesFor(kpi.key as DailyPointKey)}
               color={kpi.color}
               title={copy.vsPrevious}
+              showTrend={hasOrders}
             />
           ))}
         </section>

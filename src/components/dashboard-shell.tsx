@@ -7,19 +7,88 @@ import { BRAND_NAME, BRAND_NAME_AR } from "@/lib/coddz";
 import { GlobalSearch } from "@/components/global-search";
 import { BrandMark } from "@/components/brand-logo";
 
-const NAV = [
-  { to: "/dashboard", icon: "dashboard", labelKey: "home", mobile: true },
-  { to: "/orders", icon: "receipt_long", labelKey: "orders", mobile: true },
-  { to: "/confirmation", icon: "task_alt", labelKey: "confirmation", mobile: true },
-  { to: "/delivery", icon: "monitoring", labelKey: "delivery", mobile: true },
-  { to: "/inventory", icon: "inventory_2", labelKey: "inventory", mobile: true },
-  { to: "/analytics", icon: "analytics", labelKey: "analytics" },
-  { to: "/team", icon: "group", labelKey: "team" },
-  { to: "/integrations", icon: "hub", labelKey: "integrations" },
-  { to: "/settings", icon: "settings", labelKey: "settings" },
-] as const;
+type NavLabelKey =
+  | "home"
+  | "orders"
+  | "confirmation"
+  | "customers"
+  | "delivery"
+  | "shipments"
+  | "products"
+  | "inventory"
+  | "analytics"
+  | "expenses"
+  | "team"
+  | "integrations"
+  | "settings";
 
-type NavItem = (typeof NAV)[number];
+type SectionLabelKey =
+  | "sectionOperations"
+  | "sectionShipping"
+  | "sectionProducts"
+  | "sectionAnalysis"
+  | "sectionManagement";
+
+interface NavItem {
+  to: string;
+  icon: string;
+  labelKey: NavLabelKey;
+  mobile?: boolean;
+}
+
+interface NavGroup {
+  key: string;
+  labelKey: SectionLabelKey;
+  items: readonly NavItem[];
+}
+
+export const NAV_GROUPS: readonly NavGroup[] = [
+  {
+    key: "operations",
+    labelKey: "sectionOperations",
+    items: [
+      { to: "/dashboard", icon: "dashboard", labelKey: "home", mobile: true },
+      { to: "/orders", icon: "receipt_long", labelKey: "orders", mobile: true },
+      { to: "/confirmation", icon: "task_alt", labelKey: "confirmation", mobile: true },
+      { to: "/customers", icon: "group", labelKey: "customers" },
+    ],
+  },
+  {
+    key: "shipping",
+    labelKey: "sectionShipping",
+    items: [
+      { to: "/delivery", icon: "monitoring", labelKey: "delivery" },
+      { to: "/shipments", icon: "local_shipping", labelKey: "shipments" },
+    ],
+  },
+  {
+    key: "products",
+    labelKey: "sectionProducts",
+    items: [
+      { to: "/products", icon: "inventory_2", labelKey: "products" },
+      { to: "/inventory", icon: "inventory_2", labelKey: "inventory", mobile: true },
+    ],
+  },
+  {
+    key: "analysis",
+    labelKey: "sectionAnalysis",
+    items: [
+      { to: "/analytics", icon: "analytics", labelKey: "analytics" },
+      { to: "/expenses", icon: "receipt", labelKey: "expenses" },
+    ],
+  },
+  {
+    key: "management",
+    labelKey: "sectionManagement",
+    items: [
+      { to: "/team", icon: "group", labelKey: "team" },
+      { to: "/integrations", icon: "hub", labelKey: "integrations" },
+      { to: "/settings", icon: "settings", labelKey: "settings" },
+    ],
+  },
+];
+
+export const NAV: readonly NavItem[] = NAV_GROUPS.flatMap((group) => [...group.items]);
 
 interface ShellHeaderControls {
   liveBadge: React.ReactNode;
@@ -39,6 +108,7 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader }: Da
   const { user, signOut, storeName, storeWilaya } = useAuth();
   const { status } = useRealtime();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [dark, setDark] = useState(() => {
     try {
@@ -70,25 +140,50 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader }: Da
   const handleSignOut = async () => {
     setUserMenuOpen(false);
     setMenuOpen(false);
+    setMoreOpen(false);
     await signOut();
   };
 
-  const NavLinks = ({ onNavigate }: { onNavigate?: () => void }) => (
-    <nav aria-label={t.nav.home} className="flex flex-col gap-gutter-xs">
-      {NAV.map((item) => (
-        <Link
-          key={item.to}
-          to={item.to}
-          onClick={onNavigate}
-          className="flex items-center gap-gutter-md rounded-md px-3.5 py-2.5 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low"
-          activeProps={{ className: "bg-accent-container text-on-accent-container font-headline text-label-lg" }}
-        >
-          <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
-          <span className="font-body text-body-md">{labelFor(item)}</span>
-        </Link>
-      ))}
-    </nav>
-  );
+  const NavLinks = ({
+    onNavigate,
+    only,
+    label,
+  }: {
+    onNavigate?: () => void;
+    only?: "mobile" | "other";
+    label?: string;
+  }) => {
+    const isVisible = (item: NavItem) =>
+      only === "mobile" ? Boolean(item.mobile) : only === "other" ? !item.mobile : true;
+
+    return (
+      <nav aria-label={label ?? t.nav.home} className="flex flex-col gap-gutter-xs">
+        {NAV_GROUPS.map((group) => {
+          const items = group.items.filter(isVisible);
+          if (!items.length) return null;
+          return (
+            <div key={group.key} className="flex flex-col gap-gutter-xs">
+              <p className="px-3.5 pb-0.5 pt-2 font-body text-label-sm text-on-surface-variant">
+                {t.nav[group.labelKey]}
+              </p>
+              {items.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={onNavigate}
+                  className="flex items-center gap-gutter-md rounded-md px-3.5 py-2.5 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low"
+                  activeProps={{ className: "bg-accent-container text-on-accent-container font-headline text-label-lg" }}
+                >
+                  <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
+                  <span className="font-body text-body-md">{labelFor(item)}</span>
+                </Link>
+              ))}
+            </div>
+          );
+        })}
+      </nav>
+    );
+  };
 
   const LiveBadge = ({ compact = false }: { compact?: boolean }) => (
     <span
@@ -260,8 +355,8 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader }: Da
       </div>
 
       {/* Mobile bottom tab bar */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 mx-auto grid max-w-md grid-cols-4 gap-1 border-t border-outline-variant bg-surface-container-lowest px-2 py-2 lg:hidden">
-        {NAV.filter((item) => "mobile" in item && item.mobile).map((item) => (
+      <nav className="fixed bottom-0 inset-x-0 z-30 mx-auto grid max-w-md grid-cols-5 gap-1 border-t border-outline-variant bg-surface-container-lowest px-2 py-2 lg:hidden">
+        {NAV.filter((item) => item.mobile).map((item) => (
           <Link
             key={item.to}
             to={item.to}
@@ -272,6 +367,16 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader }: Da
             <span className="font-headline text-label-sm">{labelFor(item)}</span>
           </Link>
         ))}
+        <button
+          type="button"
+          onClick={() => setMoreOpen(true)}
+          aria-label={t.nav.more}
+          aria-expanded={moreOpen}
+          className="flex flex-col items-center justify-center gap-1 rounded-md py-1.5 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low"
+        >
+          <span className="material-symbols-outlined text-[22px]">more_horiz</span>
+          <span className="font-headline text-label-sm">{t.nav.more}</span>
+        </button>
       </nav>
 
       {/* Mobile navigation drawer */}
@@ -308,6 +413,40 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader }: Da
             <div className="flex flex-col gap-gutter-md">
               <LanguageSelect />
               <UserCard onNavigate={() => setMenuOpen(false)} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile "more" sheet: every page not pinned to the tab bar */}
+      {moreOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            type="button"
+            aria-label={t.common.close}
+            onClick={() => setMoreOpen(false)}
+            className="absolute inset-0 bg-black/30"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.nav.more}
+            className="absolute inset-x-0 bottom-0 max-h-[82vh] overflow-y-auto rounded-t-2xl border-t border-outline-variant bg-surface-container-lowest px-5 pb-24 pt-3 shadow-xl"
+          >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-outline-variant" />
+            <header className="flex items-center justify-between gap-gutter-sm">
+              <h2 className="font-headline text-title-lg text-on-surface">{t.nav.more}</h2>
+              <button
+                type="button"
+                onClick={() => setMoreOpen(false)}
+                aria-label={t.common.close}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-on-surface-variant"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </header>
+            <div className="mt-3">
+              <NavLinks only="other" label={t.nav.more} onNavigate={() => setMoreOpen(false)} />
             </div>
           </div>
         </div>

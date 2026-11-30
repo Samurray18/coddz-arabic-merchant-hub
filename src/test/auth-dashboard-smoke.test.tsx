@@ -93,8 +93,9 @@ describe("Auth redirect and dashboard render smoke tests", () => {
     const DashboardComponent = DashboardRoute.options.component!;
     const { container } = renderWithProviders(<DashboardComponent />, makeAuth());
     await waitFor(() => {
-      expect(container.textContent).toContain("45");
+      expect(container.textContent).toContain("قائمة الترحيب");
     });
+    expect(container.textContent).toContain("0.0%");
   });
 
   it("redirects signed-in onboarded user from /auth directly to /dashboard once store loads", async () => {

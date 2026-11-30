@@ -69,6 +69,12 @@ export interface TranslationBundle {
     team: string;
     integrations: string;
     settings: string;
+    sectionOperations: string;
+    sectionShipping: string;
+    sectionProducts: string;
+    sectionAnalysis: string;
+    sectionManagement: string;
+    more: string;
     live: string;
     reconnecting: string;
     offline: string;
@@ -214,6 +220,8 @@ export interface TranslationBundle {
     unitsSold: string;
     welcomeTasks: string;
     welcomeHint: string;
+    newMerchantTitle: string;
+    newMerchantHint: string;
     taskAddProduct: string;
     taskConnectCarrier: string;
     taskCreateOrder: string;
@@ -900,6 +908,12 @@ const arBase = {
     team: "الفريق",
     integrations: "الربط",
     settings: "الإعدادات",
+    sectionOperations: "العمليات",
+    sectionShipping: "الشحن",
+    sectionProducts: "المنتجات",
+    sectionAnalysis: "التحليل",
+    sectionManagement: "الإدارة",
+    more: "المزيد",
     live: "مباشر",
     reconnecting: "إعادة الاتصال",
     offline: "غير متصل",
@@ -992,6 +1006,8 @@ const arBase = {
     unitsSold: "طلب",
     welcomeTasks: "قائمة الترحيب",
     welcomeHint: "أكمل هذه المهام للبدء ({done}/{total})",
+    newMerchantTitle: "مرحبًا بك في كود يو",
+    newMerchantHint: "جهّز متجرك، ثم أضف أول طلب لترى أرقامك تتغير هنا.",
     taskAddProduct: "أضف منتجك الأول",
     taskConnectCarrier: "ربط شركة توصيل",
     taskCreateOrder: "أنشئ طلبك الأول",
@@ -1615,6 +1631,12 @@ const frBase = {
     team: "Équipe",
     integrations: "Intégrations",
     settings: "Paramètres",
+    sectionOperations: "Opérations",
+    sectionShipping: "Expédition",
+    sectionProducts: "Produits",
+    sectionAnalysis: "Analyse",
+    sectionManagement: "Gestion",
+    more: "Plus",
     live: "En direct",
     reconnecting: "Reconnexion",
     offline: "Hors ligne",
@@ -1707,6 +1729,8 @@ const frBase = {
     unitsSold: "cmd",
     welcomeTasks: "Liste de démarrage",
     welcomeHint: "Terminez ces tâches pour commencer ({done}/{total})",
+    newMerchantTitle: "Bienvenue sur COD YOU",
+    newMerchantHint: "Configurez votre boutique, puis créez votre première commande pour voir vos chiffres évoluer ici.",
     taskAddProduct: "Ajoutez votre premier produit",
     taskConnectCarrier: "Connecter un transporteur",
     taskCreateOrder: "Créez votre première commande",
@@ -2037,6 +2061,12 @@ const enBase = {
     team: "Team",
     integrations: "Integrations",
     settings: "Settings",
+    sectionOperations: "Operations",
+    sectionShipping: "Shipping",
+    sectionProducts: "Products",
+    sectionAnalysis: "Analysis",
+    sectionManagement: "Management",
+    more: "More",
     live: "Live",
     reconnecting: "Reconnecting",
     offline: "Offline",
@@ -2129,6 +2159,8 @@ const enBase = {
     unitsSold: "orders",
     welcomeTasks: "Getting started",
     welcomeHint: "Complete these tasks to get started ({done}/{total})",
+    newMerchantTitle: "Welcome to COD YOU",
+    newMerchantHint: "Set up your store, then create your first order to see your numbers come alive here.",
     taskAddProduct: "Add your first product",
     taskConnectCarrier: "Connect a carrier",
     taskCreateOrder: "Create your first order",
