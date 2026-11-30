@@ -10,23 +10,31 @@ import { BrandMark } from "@/components/brand-logo";
 const NAV = [
   { to: "/dashboard", icon: "dashboard", labelKey: "home", mobile: true },
   { to: "/orders", icon: "receipt_long", labelKey: "orders", mobile: true },
-  { to: "/customers", icon: "group", labelKey: "customers" },
-  { to: "/products", icon: "inventory_2", labelKey: "products", mobile: true },
-  { to: "/confirmation", icon: "task_alt", labelKey: "confirmation", soon: true, mobile: true },
-  { to: "/delivery", icon: "monitoring", labelKey: "delivery", soon: true },
-  { to: "/shipments", icon: "local_shipping", labelKey: "shipments" },
-  { to: "/inventory", icon: "inventory_2", labelKey: "inventory", soon: true },
-  { to: "/analytics", icon: "analytics", labelKey: "analytics", soon: true },
-  { to: "/expenses", icon: "receipt", labelKey: "expenses" },
-  { to: "/team", icon: "group", labelKey: "team", soon: true },
-  { to: "/integrations", icon: "hub", labelKey: "integrations", soon: true },
-  { to: "/settings", icon: "settings", labelKey: "settings", soon: true },
-
+  { to: "/confirmation", icon: "task_alt", labelKey: "confirmation", mobile: true },
+  { to: "/delivery", icon: "monitoring", labelKey: "delivery", mobile: true },
+  { to: "/inventory", icon: "inventory_2", labelKey: "inventory", mobile: true },
+  { to: "/analytics", icon: "analytics", labelKey: "analytics" },
+  { to: "/team", icon: "group", labelKey: "team" },
+  { to: "/integrations", icon: "hub", labelKey: "integrations" },
+  { to: "/settings", icon: "settings", labelKey: "settings" },
 ] as const;
 
 type NavItem = (typeof NAV)[number];
 
-export function DashboardShell({ children }: { children?: React.ReactNode }) {
+interface ShellHeaderControls {
+  liveBadge: React.ReactNode;
+  themeToggle: React.ReactNode;
+}
+
+interface DashboardShellProps {
+  children?: React.ReactNode;
+  /** Overrides the store label shown at the top of the sidebar. */
+  storeLabel?: string;
+  /** Replaces the desktop header while keeping shared live/theme controls. */
+  renderDesktopHeader?: (controls: ShellHeaderControls) => React.ReactNode;
+}
+
+export function DashboardShell({ children, storeLabel, renderDesktopHeader }: DashboardShellProps) {
   const { t, lang, setLang } = useLanguage();
   const { user, signOut, storeName, storeWilaya } = useAuth();
   const { status } = useRealtime();
@@ -49,7 +57,7 @@ export function DashboardShell({ children }: { children?: React.ReactNode }) {
   }, [dark]);
 
   const brand = lang === "ar" ? BRAND_NAME_AR : BRAND_NAME;
-  const displayName = storeName || t.nav.yourStore;
+  const displayName = storeLabel ?? storeName ?? t.nav.yourStore;
   const displayWilaya = storeWilaya || brand;
 
   const labelFor = (item: NavItem) => t.nav[item.labelKey];
@@ -77,11 +85,6 @@ export function DashboardShell({ children }: { children?: React.ReactNode }) {
         >
           <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
           <span className="font-body text-body-md">{labelFor(item)}</span>
-          {"soon" in item && item.soon && (
-            <span className="ms-auto rounded-full bg-surface-container-low px-2 py-0.5 font-body text-label-sm text-on-surface-variant">
-              {t.nav.comingSoon}
-            </span>
-          )}
         </Link>
       ))}
     </nav>
@@ -94,6 +97,21 @@ export function DashboardShell({ children }: { children?: React.ReactNode }) {
       <span className={`h-2 w-2 rounded-full ${dotClass}`} />
       {liveLabel}
     </span>
+  );
+
+  const ThemeToggle = ({ compact = false }: { compact?: boolean }) => (
+    <button
+      type="button"
+      onClick={() => setDark((d) => !d)}
+      aria-label="theme"
+      className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface transition-colors duration-state-change hover:bg-surface-container-low ${
+        compact ? "" : "shrink-0"
+      }`}
+    >
+      <span className="material-symbols-outlined text-[20px]">
+        {dark ? "light_mode" : "dark_mode"}
+      </span>
+    </button>
   );
 
   const LanguageSelect = () => (
@@ -153,9 +171,11 @@ export function DashboardShell({ children }: { children?: React.ReactNode }) {
               <BrandMark size={40} />
               <div className="flex min-w-0 flex-col">
                 <span className="truncate font-headline text-title-md text-on-surface">{displayName}</span>
-                <span className="truncate font-body text-label-sm text-on-surface-variant">
-                  {brand} • {displayWilaya}
-                </span>
+                {!storeLabel && (
+                  <span className="truncate font-body text-label-sm text-on-surface-variant">
+                    {brand} • {displayWilaya}
+                  </span>
+                )}
               </div>
             </div>
             <NavLinks />
@@ -177,21 +197,16 @@ export function DashboardShell({ children }: { children?: React.ReactNode }) {
               </button>
               <div className="flex min-w-0 flex-col">
                 <span className="truncate font-headline text-title-md text-on-surface">{displayName}</span>
-                <span className="truncate font-body text-label-sm text-on-surface-variant">
-                  {brand} • {displayWilaya}
-                </span>
+                {!storeLabel && (
+                  <span className="truncate font-body text-label-sm text-on-surface-variant">
+                    {brand} • {displayWilaya}
+                  </span>
+                )}
               </div>
             </div>
             <div className="flex items-center gap-gutter-sm">
               <LiveBadge compact />
-              <button
-                type="button"
-                onClick={() => setDark((d) => !d)}
-                aria-label="theme"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
-              >
-                <span className="material-symbols-outlined text-[20px]">{dark ? "light_mode" : "dark_mode"}</span>
-              </button>
+              <ThemeToggle compact />
               <button
                 type="button"
                 onClick={() => void handleSignOut()}
@@ -204,37 +219,41 @@ export function DashboardShell({ children }: { children?: React.ReactNode }) {
           </header>
 
           {/* Desktop header */}
-          <header className="sticky top-0 z-30 hidden items-center justify-between gap-gutter-md border-b border-outline-variant bg-surface px-6 py-4 lg:flex">
-            <div className="min-w-0">
-              <h1 className="truncate font-headline text-headline-lg text-on-surface">{displayName}</h1>
-              <p className="font-body text-body-md text-on-surface-variant">
-                {brand} • {displayWilaya}
-              </p>
-            </div>
-            <div className="flex-1 max-w-md mx-6">
-              <GlobalSearch />
-            </div>
-            <div className="flex items-center gap-gutter-md">
-              <LiveBadge />
-              <button
-                type="button"
-                onClick={() => setDark((d) => !d)}
-                aria-label="theme"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
-              >
-                <span className="material-symbols-outlined text-[20px]">{dark ? "light_mode" : "dark_mode"}</span>
-              </button>
-              <LanguageSelect />
-              <button
-                type="button"
-                onClick={() => void handleSignOut()}
-                className="inline-flex items-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-headline text-label-md text-primary transition-colors duration-state-change hover:bg-surface-container-low"
-              >
-                <span className="material-symbols-outlined text-[18px]">logout</span>
-                {t.nav.signOut}
-              </button>
-            </div>
-          </header>
+          {renderDesktopHeader ? (
+            <header className="sticky top-0 z-30 hidden border-b border-outline-variant bg-surface px-6 py-4 lg:block">
+              {renderDesktopHeader({
+                liveBadge: <LiveBadge />,
+                themeToggle: <ThemeToggle />,
+              })}
+            </header>
+          ) : (
+            <header className="sticky top-0 z-30 hidden items-center justify-between gap-gutter-md border-b border-outline-variant bg-surface px-6 py-4 lg:flex">
+              <div className="min-w-0">
+                <h1 className="truncate font-headline text-headline-lg text-on-surface">{displayName}</h1>
+                {!storeLabel && (
+                  <p className="font-body text-body-md text-on-surface-variant">
+                    {brand} • {displayWilaya}
+                  </p>
+                )}
+              </div>
+              <div className="flex-1 max-w-md mx-6">
+                <GlobalSearch />
+              </div>
+              <div className="flex items-center gap-gutter-md">
+                <LiveBadge />
+                <ThemeToggle />
+                <LanguageSelect />
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-headline text-label-md text-primary transition-colors duration-state-change hover:bg-surface-container-low"
+                >
+                  <span className="material-symbols-outlined text-[18px]">logout</span>
+                  {t.nav.signOut}
+                </button>
+              </div>
+            </header>
+          )}
 
           <main className="flex-1 px-page-margin py-5 pb-24 lg:px-6 lg:py-6 lg:pb-6">{children}</main>
         </div>

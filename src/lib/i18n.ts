@@ -219,6 +219,61 @@ export interface TranslationBundle {
     taskCreateOrder: string;
     taskInviteTeam: string;
     start: string;
+    morning: {
+      storeName: string;
+      greeting: string;
+      today: string;
+      sevenDays: string;
+      thirtyDays: string;
+      periodLabel: string;
+      notifications: string;
+      attentionTitle: string;
+      pendingConfirmation: string;
+      oldestWaiting: string;
+      startConfirmation: string;
+      returnsPending: string;
+      reviewThem: string;
+      lowStock: string;
+      orderStock: string;
+      unverifiedWilaya: string;
+      fixThem: string;
+      allClear: string;
+      sales: string;
+      netProfit: string;
+      confirmRate: string;
+      vsPrevious: string;
+      salesAndProfits: string;
+      salesSeries: string;
+      profitSeries: string;
+      orderFlow: string;
+      statusNew: string;
+      statusConfirmed: string;
+      statusShipped: string;
+      statusDelivered: string;
+      statusReturned: string;
+      statusCanceled: string;
+      pendingOrders: string;
+      minutesAgo: string;
+      hoursAgo: string;
+      sourceWooCommerce: string;
+      sourceApi: string;
+      sourceManual: string;
+      duplicate: string;
+      previousReturns: string;
+      collection: string;
+      collected: string;
+      pendingCod: string;
+      noPendingCod: string;
+      topProducts: string;
+      noSalesYet: string;
+      latestActivity: string;
+      newOrderFrom: string;
+      orderConfirmedBy: string;
+      ordersSentVia: string;
+      noActivity: string;
+      teamActor: string;
+      chartDays: string;
+    };
   };
   orders: {
     title: string;
@@ -942,6 +997,61 @@ const arBase = {
     taskCreateOrder: "أنشئ طلبك الأول",
     taskInviteTeam: "دعوة فريقك",
     start: "ابدأ",
+    morning: {
+      storeName: "متجر النخيل · 16 الجزائر",
+      greeting: "صباح الخير يوسف",
+      today: "اليوم",
+      sevenDays: "7 أيام",
+      thirtyDays: "30 يومًا",
+      periodLabel: "الفترة",
+      notifications: "الإشعارات",
+      attentionTitle: "يحتاج انتباهك الآن",
+      pendingConfirmation: "طلبًا ينتظر التأكيد",
+      oldestWaiting: "الأقدم بانتظار {count} دقيقة",
+      startConfirmation: "ابدأ التأكيد",
+      returnsPending: "مرتجعات بانتظار تأكيدك",
+      reviewThem: "راجعها",
+      lowStock: "منتجات قاربت على النفاد",
+      orderStock: "اطلب مخزونًا",
+      unverifiedWilaya: "طلبات بولاية غير مؤكدة",
+      fixThem: "صحّحها",
+      allClear: "كل شيء تمام",
+      sales: "المبيعات",
+      netProfit: "صافي الربح",
+      confirmRate: "نسبة التأكيد",
+      vsPrevious: "مقارنة بالفترة السابقة",
+      salesAndProfits: "المبيعات والأرباح",
+      salesSeries: "المبيعات",
+      profitSeries: "صافي الربح",
+      orderFlow: "مسار الطلبات",
+      statusNew: "جديد",
+      statusConfirmed: "مؤكد",
+      statusShipped: "تم الإرسال",
+      statusDelivered: "تم التسليم",
+      statusReturned: "مرتجع",
+      statusCanceled: "ملغي",
+      pendingOrders: "طلبات بانتظار التأكيد",
+      minutesAgo: "منذ {count} دقيقة",
+      hoursAgo: "منذ {count} ساعة",
+      sourceWooCommerce: "WooCommerce",
+      sourceApi: "API",
+      sourceManual: "يدوي",
+      duplicate: "مكرر",
+      previousReturns: "مرتجعات سابقة",
+      collection: "التحصيل المالي",
+      collected: "تم التحصيل",
+      pendingCod: "معلق",
+      noPendingCod: "لا توجد مبالغ معلقة",
+      topProducts: "أفضل المنتجات",
+      noSalesYet: "لا توجد مبيعات بعد",
+      latestActivity: "آخر النشاطات",
+      newOrderFrom: "طلب جديد من {source}",
+      orderConfirmedBy: "تم تأكيد الطلب {number} بواسطة {actor}",
+      ordersSentVia: "تم إرسال {count} طلبات عبر {carrier}",
+      noActivity: "لا توجد نشاطات بعد",
+      teamActor: "الفريق",
+      chartDays: "مدة الرسم",
+    },
   },
   orders: {
     title: "إدارة الطلبات",
@@ -1602,6 +1712,61 @@ const frBase = {
     taskCreateOrder: "Créez votre première commande",
     taskInviteTeam: "Invitez votre équipe",
     start: "Commencer",
+    morning: {
+      storeName: "متجر النخيل · 16 الجزائر",
+      greeting: "Bonjour Youssef",
+      today: "Aujourd’hui",
+      sevenDays: "7 jours",
+      thirtyDays: "30 jours",
+      periodLabel: "Période",
+      notifications: "Notifications",
+      attentionTitle: "À traiter maintenant",
+      pendingConfirmation: "commandes en attente de confirmation",
+      oldestWaiting: "La plus ancienne attend depuis {count} min",
+      startConfirmation: "Commencer la confirmation",
+      returnsPending: "retours à confirmer",
+      reviewThem: "Les examiner",
+      lowStock: "produits en stock faible",
+      orderStock: "Commander du stock",
+      unverifiedWilaya: "commandes avec wilaya non vérifiée",
+      fixThem: "Corriger",
+      allClear: "Tout est en ordre",
+      sales: "Chiffre d’affaires",
+      netProfit: "Bénéfice net",
+      confirmRate: "Taux de confirmation",
+      vsPrevious: "vs période précédente",
+      salesAndProfits: "Ventes et bénéfices",
+      salesSeries: "Ventes",
+      profitSeries: "Bénéfice net",
+      orderFlow: "Parcours des commandes",
+      statusNew: "Nouveau",
+      statusConfirmed: "Confirmé",
+      statusShipped: "Expédié",
+      statusDelivered: "Livré",
+      statusReturned: "Retour",
+      statusCanceled: "Annulé",
+      pendingOrders: "Commandes à confirmer",
+      minutesAgo: "Il y a {count} min",
+      hoursAgo: "Il y a {count} h",
+      sourceWooCommerce: "WooCommerce",
+      sourceApi: "API",
+      sourceManual: "Manuel",
+      duplicate: "Doublon",
+      previousReturns: "Retours précédents",
+      collection: "Encaissement",
+      collected: "Encaissé",
+      pendingCod: "En attente",
+      noPendingCod: "Aucun montant en attente",
+      topProducts: "Meilleurs produits",
+      noSalesYet: "Aucune vente pour le moment",
+      latestActivity: "Dernières activités",
+      newOrderFrom: "Nouvelle commande via {source}",
+      orderConfirmedBy: "Commande {number} confirmée par {actor}",
+      ordersSentVia: "{count} commandes envoyées via {carrier}",
+      noActivity: "Aucune activité pour le moment",
+      teamActor: "l’équipe",
+      chartDays: "Période du graphique",
+    },
   },
   orders: {
     title: "Commandes",
@@ -1969,6 +2134,61 @@ const enBase = {
     taskCreateOrder: "Create your first order",
     taskInviteTeam: "Invite your team",
     start: "Start",
+    morning: {
+      storeName: "متجر النخيل · 16 الجزائر",
+      greeting: "Good morning, Youssef",
+      today: "Today",
+      sevenDays: "7 days",
+      thirtyDays: "30 days",
+      periodLabel: "Period",
+      notifications: "Notifications",
+      attentionTitle: "Needs your attention now",
+      pendingConfirmation: "orders awaiting confirmation",
+      oldestWaiting: "Oldest waiting {count} min",
+      startConfirmation: "Start confirming",
+      returnsPending: "returns awaiting your review",
+      reviewThem: "Review them",
+      lowStock: "products running low",
+      orderStock: "Order stock",
+      unverifiedWilaya: "orders with unverified wilaya",
+      fixThem: "Fix them",
+      allClear: "All clear",
+      sales: "Sales",
+      netProfit: "Net profit",
+      confirmRate: "Confirmation rate",
+      vsPrevious: "vs previous period",
+      salesAndProfits: "Sales and profit",
+      salesSeries: "Sales",
+      profitSeries: "Net profit",
+      orderFlow: "Order flow",
+      statusNew: "New",
+      statusConfirmed: "Confirmed",
+      statusShipped: "Shipped",
+      statusDelivered: "Delivered",
+      statusReturned: "Returned",
+      statusCanceled: "Canceled",
+      pendingOrders: "Orders awaiting confirmation",
+      minutesAgo: "{count} min ago",
+      hoursAgo: "{count} h ago",
+      sourceWooCommerce: "WooCommerce",
+      sourceApi: "API",
+      sourceManual: "Manual",
+      duplicate: "Duplicate",
+      previousReturns: "Previous returns",
+      collection: "COD collection",
+      collected: "Collected",
+      pendingCod: "Pending",
+      noPendingCod: "No pending amounts",
+      topProducts: "Top products",
+      noSalesYet: "No sales yet",
+      latestActivity: "Latest activity",
+      newOrderFrom: "New order from {source}",
+      orderConfirmedBy: "Order {number} confirmed by {actor}",
+      ordersSentVia: "{count} orders sent via {carrier}",
+      noActivity: "No activity yet",
+      teamActor: "the team",
+      chartDays: "Chart range",
+    },
   },
   orders: {
     title: "Orders",

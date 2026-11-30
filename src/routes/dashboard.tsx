@@ -1,18 +1,59 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { Check } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
-import { useOrders, useProducts, useUpdateOrderStatus } from "@/hooks/use-data";
-import { useQuery } from "@tanstack/react-query";
+import { useOrders, useProducts } from "@/hooks/use-data";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { CarrierTile } from "@/components/carrier-logo";
+import { SendOrderDialog } from "@/components/send-order-dialog";
 import { EmptyState } from "@/components/empty-state";
-import { buildWhatsAppLink, formatDA, STATUS_BADGE_CLASS, type OrderStatus } from "@/lib/coddz";
-import { Check } from "lucide-react";
 import { Money } from "@/components/money";
+import {
+  buildWhatsAppLink,
+  formatDA,
+  formatDate,
+  wilayaLabel,
+  type OrderStatus,
+} from "@/lib/coddz";
 import type { Order } from "@/lib/domain";
 import { computeDashboardKpis } from "@/lib/kpi";
-import { useState, type ReactNode } from "react";
+import {
+  buildActivities,
+  buildAttentionItems,
+  buildCollection,
+  buildDailySeries,
+  buildTopProducts,
+  confirmRateFromCounts,
+  formatOrderAge,
+  getPreviousStatsRange,
+  getStatsRange,
+  getStatusCounts,
+  orderAgeMinutes,
+  parseOrderDate,
+  percentChange,
+  sourceLabel,
+  type ActivityItem,
+  type AttentionItem,
+  type CarrierPending,
+  type CollectionSummary,
+  type DashboardPeriod,
+  type DailyPoint,
+  type MorningCopy,
+  type TopProductRow,
+} from "@/lib/dashboard-morning";
 
 export const Route = createFileRoute("/dashboard")({
   component: () => (
@@ -23,302 +64,892 @@ export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — COD YOU" }] }),
 });
 
+const TONE_CLASS: Record<AttentionItem["tone"], string> = {
+  amber: "bg-warning-container text-on-warning-container",
+  peach: "bg-[#FFE3C8] text-[#5A2A00]",
+  red: "bg-error-container text-on-error-container",
+  neutral: "bg-surface-container text-on-surface-variant",
+};
+
+const FLOW_COLORS: Record<OrderStatus, string> = {
+  new: "#E5A000",
+  confirmed: "#3D7BD6",
+  shipped: "#2B9CA8",
+  delivered: "#2c6e49",
+  returned: "#E05B2A",
+  canceled: "#8B9490",
+};
+
+function trendText(value: number): string {
+  return `${value > 0 ? "+" : ""}${value.toFixed(1)}%`;
+}
+
+function TrendBadge({ value, title }: { value: number; title: string }) {
+  const positive = value >= 0;
+  return (
+    <span
+      dir="ltr"
+      title={title}
+      className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 font-body text-label-sm tabular-nums ${
+        positive
+          ? "bg-success-container text-on-success-container"
+          : "bg-error-container text-on-error-container"
+      }`}
+    >
+      {trendText(value)}
+    </span>
+  );
+}
+
+export function Sparkline({ values, color }: { values: number[]; color: string }) {
+  const safe = values.length ? values : [0];
+  const min = Math.min(...safe);
+  const max = Math.max(...safe);
+  const span = max - min || 1;
+  const points = safe
+    .map((value, index) => {
+      const x = safe.length === 1 ? 40 : (index / (safe.length - 1)) * 80;
+      const y = 21 - ((value - min) / span) * 17;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+
+  return (
+    <svg viewBox="0 0 80 24" className="h-6 w-20 shrink-0" aria-hidden="true">
+      <polygon points={`0,24 ${points} 80,24`} fill={color} opacity="0.12" />
+      <polyline
+        points={points}
+        fill="none"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function PeriodSelector({
+  value,
+  onChange,
+}: {
+  value: DashboardPeriod;
+  onChange: (period: DashboardPeriod) => void;
+}) {
+  const { t } = useLanguage();
+  const copy = t.dashboard.morning;
+  const options: Array<{ value: DashboardPeriod; label: string }> = [
+    { value: "today", label: copy.today },
+    { value: "7d", label: copy.sevenDays },
+    { value: "30d", label: copy.thirtyDays },
+  ];
+
+  return (
+    <div
+      role="group"
+      aria-label={copy.periodLabel}
+      className="inline-flex shrink-0 items-center rounded-full bg-surface-container-low p-1"
+    >
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={value === option.value}
+          onClick={() => onChange(option.value)}
+          className={`rounded-full px-3 py-1.5 font-body text-label-sm transition-colors duration-state-change ${
+            value === option.value
+              ? "bg-surface-container-lowest font-headline text-label-md text-primary shadow-sm"
+              : "text-on-surface-variant hover:text-on-surface"
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ChartRangeToggle({
+  value,
+  onChange,
+}: {
+  value: 7 | 30;
+  onChange: (days: 7 | 30) => void;
+}) {
+  const { t } = useLanguage();
+  const copy = t.dashboard.morning;
+  return (
+    <div
+      role="group"
+      aria-label={copy.chartDays}
+      className="inline-flex items-center rounded-md border border-outline-variant bg-surface-container-low p-0.5"
+      dir="ltr"
+    >
+      {([7, 30] as const).map((days) => (
+        <button
+          key={days}
+          type="button"
+          aria-pressed={value === days}
+          onClick={() => onChange(days)}
+          className={`rounded px-2.5 py-1 font-body text-label-sm transition-colors duration-state-change ${
+            value === days
+              ? "bg-surface-container-lowest font-headline text-label-md text-primary shadow-sm"
+              : "text-on-surface-variant hover:text-on-surface"
+          }`}
+        >
+          {days === 7 ? copy.sevenDays : copy.thirtyDays}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function AttentionCard({ item }: { item: AttentionItem }) {
+  const { t } = useLanguage();
+  const isZero = item.count === 0;
+
+  return (
+    <article
+      data-tone={item.tone}
+      className={`flex min-h-[132px] flex-col justify-between gap-gutter-sm rounded-xl border p-4 shadow-sm ${
+        isZero
+          ? "border-outline-variant bg-surface-container-low text-on-surface-variant opacity-70"
+          : "border-outline-variant bg-surface-container-lowest"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-gutter-sm">
+        <div className="min-w-0">
+          <p className="font-headline text-headline-md text-on-surface tabular-nums">
+            {isZero ? <Check className="h-6 w-6 text-success" aria-hidden="true" /> : item.count}
+          </p>
+          <p className="mt-0.5 truncate font-body text-label-md text-on-surface-variant">
+            {isZero ? t.dashboard.morning.allClear : item.label}
+          </p>
+          {!isZero && item.detail && (
+            <p className="mt-1 truncate font-body text-label-sm text-on-surface-variant">
+              {item.detail}
+            </p>
+          )}
+        </div>
+        <span
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+            isZero ? "bg-surface-container text-on-surface-variant" : TONE_CLASS[item.tone]
+          }`}
+        >
+          {isZero ? (
+            <Check className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <span className="material-symbols-outlined text-[19px]">{item.icon}</span>
+          )}
+        </span>
+      </div>
+      {isZero ? (
+        <span className="font-body text-label-sm text-on-surface-variant">
+          {t.dashboard.morning.allClear}
+        </span>
+      ) : (
+        <Link
+          to={item.to}
+          className="w-fit font-headline text-label-md text-primary transition-colors hover:text-success"
+        >
+          {item.actionLabel}
+        </Link>
+      )}
+    </article>
+  );
+}
+
 function KpiCard({
   label,
   value,
-  icon,
-  iconClass,
-  hint,
+  trend,
+  values,
+  color,
+  title,
 }: {
   label: string;
   value: ReactNode;
-  icon: string;
-  iconClass: string;
-  hint?: string;
+  trend: number;
+  values: number[];
+  color: string;
+  title: string;
 }) {
   return (
-    <article className="flex h-full flex-col justify-between gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm lg:p-5">
-      <header className="flex items-center justify-between gap-2">
-        <h2 className="font-body text-label-md text-on-surface-variant">{label}</h2>
-        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md lg:h-9 lg:w-9 ${iconClass}`}>
-          <span className="material-symbols-outlined text-[18px] lg:text-[20px]">{icon}</span>
-        </span>
-      </header>
-      <div className="flex flex-col gap-1">
-        <p className="font-headline text-headline-md text-on-surface tabular-nums">{value}</p>
-        {hint && <span className="font-body text-label-sm text-on-surface-variant">{hint}</span>}
+    <article className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
+      <div className="flex items-center justify-between gap-gutter-sm">
+        <h3 className="truncate font-body text-label-md text-on-surface-variant">{label}</h3>
+        <Sparkline values={values} color={color} />
+      </div>
+      <div className="flex flex-wrap items-end justify-between gap-gutter-sm">
+        <span className="font-headline text-headline-md text-on-surface tabular-nums">{value}</span>
+        <TrendBadge value={trend} title={title} />
       </div>
     </article>
   );
 }
 
-function PendingOrderCard({ order }: { order: Order }) {
+function SalesTooltip({
+  active,
+  payload,
+  label,
+  copy,
+}: {
+  active?: boolean;
+  payload?: Array<{ name?: string; value?: number; color?: string }>;
+  label?: string;
+  copy: MorningCopy;
+}) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div
+      dir="ltr"
+      className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 shadow-md"
+    >
+      <p className="font-body text-label-sm text-on-surface-variant">{label}</p>
+      {payload.map((entry) => (
+        <p key={entry.name} className="font-headline text-label-md text-on-surface tabular-nums">
+          <span className="me-2 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: entry.color }} />
+          {entry.name}: {formatDA(Number(entry.value ?? 0))}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function SalesChartCard({ data, copy }: { data: DailyPoint[]; copy: MorningCopy }) {
+  const [days, setDays] = useState<7 | 30>(30);
+  const visible = useMemo(() => data.slice(-days), [data, days]);
+
+  return (
+    <article className="flex h-full flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+      <header className="flex flex-wrap items-start justify-between gap-gutter-md">
+        <div>
+          <h2 className="font-headline text-title-lg text-on-surface">{copy.salesAndProfits}</h2>
+          <p className="font-body text-body-md text-on-surface-variant">{copy.vsPrevious}</p>
+        </div>
+        <ChartRangeToggle value={days} onChange={setDays} />
+      </header>
+      <div dir="ltr" className="h-[260px] w-full" style={{ direction: "ltr" }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={visible} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}>
+            <defs>
+              <linearGradient id="dashboardSalesFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#2c6e49" stopOpacity={0.35} />
+                <stop offset="95%" stopColor="#2c6e49" stopOpacity={0} />
+              </linearGradient>
+              <linearGradient id="dashboardProfitFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#52b788" stopOpacity={0.28} />
+                <stop offset="95%" stopColor="#52b788" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#DBE5DB" />
+            <XAxis
+              dataKey="label"
+              tick={{ fill: "#707971", fontSize: 10 }}
+              axisLine={false}
+              tickLine={false}
+              interval={days === 30 ? 4 : 0}
+            />
+            <YAxis
+              tickFormatter={(value: number) => String(value)}
+              tick={{ fill: "#707971", fontSize: 10 }}
+              width={52}
+              axisLine={false}
+              tickLine={false}
+            />
+            <Tooltip
+              content={<SalesTooltip copy={copy} />}
+              cursor={{ stroke: "#DBE5DB", strokeWidth: 1 }}
+            />
+            <Area
+              type="monotone"
+              dataKey="sales"
+              name={copy.salesSeries}
+              stroke="#2c6e49"
+              strokeWidth={2}
+              fill="url(#dashboardSalesFill)"
+            />
+            <Area
+              type="monotone"
+              dataKey="profit"
+              name={copy.profitSeries}
+              stroke="#52b788"
+              strokeWidth={2}
+              fill="url(#dashboardProfitFill)"
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </article>
+  );
+}
+
+function StatusFlowCard({
+  counts,
+  copy,
+}: {
+  counts: Record<OrderStatus, number>;
+  copy: MorningCopy;
+}) {
+  const items: Array<{ key: OrderStatus; label: string; count: number }> = [
+    { key: "new", label: copy.statusNew, count: counts.new },
+    { key: "confirmed", label: copy.statusConfirmed, count: counts.confirmed },
+    { key: "shipped", label: copy.statusShipped, count: counts.shipped },
+    { key: "delivered", label: copy.statusDelivered, count: counts.delivered },
+    { key: "returned", label: copy.statusReturned, count: counts.returned },
+    { key: "canceled", label: copy.statusCanceled, count: counts.canceled },
+  ];
+  const total = items.reduce((sum, item) => sum + item.count, 0);
+
+  return (
+    <article className="flex h-full flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+      <h2 className="font-headline text-title-lg text-on-surface">{copy.orderFlow}</h2>
+      <div
+        dir="ltr"
+        className="flex h-3 w-full overflow-hidden rounded-full bg-surface-container-low"
+        aria-label={copy.orderFlow}
+      >
+        {total > 0 ? (
+          items.map((item) =>
+            item.count > 0 ? (
+              <span
+                key={item.key}
+                style={{ width: `${(item.count / total) * 100}%`, backgroundColor: FLOW_COLORS[item.key] }}
+                title={`${item.label}: ${item.count}`}
+              />
+            ) : null,
+          )
+        ) : (
+          <span className="w-full bg-surface-container" />
+        )}
+      </div>
+      <ul className="grid grid-cols-2 gap-gutter-sm">
+        {items.map((item) => (
+          <li key={item.key} className="flex items-center justify-between gap-gutter-sm">
+            <span className="flex min-w-0 items-center gap-gutter-sm">
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: FLOW_COLORS[item.key] }}
+              />
+              <span className="truncate font-body text-label-md text-on-surface-variant">
+                {item.label}
+              </span>
+            </span>
+            <span dir="ltr" className="font-headline text-label-md text-on-surface tabular-nums">
+              {item.count}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+export function PendingOrderCard({
+  order,
+  onSend,
+  now,
+}: {
+  order: Order;
+  onSend: (order: Order) => void;
+  now: Date;
+}) {
   const { t, lang } = useLanguage();
-  const updateStatus = useUpdateOrderStatus();
+  const copy = t.dashboard.morning;
+  const age = orderAgeMinutes(order, now);
+  const flags = (order.flags ?? {}) as Record<string, unknown>;
+  const warnings = [
+    flags["duplicate"] === true ? copy.duplicate : null,
+    Number(flags["previous_returns"] ?? 0) > 0 ? copy.previousReturns : null,
+  ].filter(Boolean) as string[];
   const message = t.orders.whatsappTemplate
     .replace("{name}", order.name)
     .replace("{number}", order.number)
     .replace("{product}", order.product)
     .replace("{amount}", formatDA(order.amount, lang))
-    .replace("{wilaya}", order.wilaya);
+    .replace("{wilaya}", wilayaLabel(order.wilaya, lang));
+  const phone = String(order.phone ?? "").trim();
 
   return (
-    <article className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm lg:p-5">
-      <header className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-mono-md text-on-surface tabular-nums">#{order.number || "—"}</span>
-          <span className="font-body text-label-sm text-on-surface-variant">{order.date}</span>
+    <article className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
+      <header className="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div className="flex flex-wrap items-center gap-gutter-sm">
+          <span dir="ltr" className="font-mono text-mono-md text-on-surface tabular-nums">
+            #{order.number || "—"}
+          </span>
+          <span
+            className={`rounded-full px-2 py-0.5 font-body text-label-sm ${
+              age > 30
+                ? "bg-warning-container text-on-warning-container"
+                : "bg-surface-container-low text-on-surface-variant"
+            }`}
+          >
+            {formatOrderAge(age, copy)}
+          </span>
+          <span className="rounded-full bg-primary-container px-2 py-0.5 font-body text-label-sm text-on-primary-container">
+            {sourceLabel(order.source, copy)}
+          </span>
+          {warnings.map((warning) => (
+            <span
+              key={warning}
+              className="rounded-full bg-error-container px-2 py-0.5 font-body text-label-sm text-on-error-container"
+            >
+              {warning}
+            </span>
+          ))}
         </div>
-        <span className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${STATUS_BADGE_CLASS[order.status]}`}>
-          {t.status[order.status]}
+        <span dir="ltr" className="font-body text-label-sm text-on-surface-variant">
+          {order.date}
         </span>
       </header>
-      <div className="flex items-center justify-between gap-2">
+
+      <div className="flex items-start justify-between gap-gutter-md">
         <div className="min-w-0">
           <h3 className="font-headline text-title-md text-on-surface">{order.name}</h3>
-          <p className="font-body text-body-md text-on-surface-variant">
-            {order.wilaya} • {order.product}
-          </p>
+          <bdi dir="ltr" className="font-mono text-mono-md text-on-surface-variant">
+            {phone || "—"}
+          </bdi>
         </div>
-        <span className="shrink-0 font-headline text-title-md text-primary tabular-nums"><Money value={order.amount} /></span>
+        <div className="flex shrink-0 flex-col items-end gap-gutter-xs">
+          <span className="rounded-full bg-surface-container-low px-2.5 py-0.5 font-body text-label-sm text-on-surface-variant">
+            {wilayaLabel(order.wilaya, lang)}
+          </span>
+          <span className="font-headline text-title-md text-primary tabular-nums">
+            <Money value={order.amount} />
+          </span>
+        </div>
       </div>
-      <footer className="flex items-center gap-2 border-t border-outline-variant pt-2">
+
+      {order.product && (
+        <p className="truncate font-body text-body-md text-on-surface-variant">{order.product}</p>
+      )}
+
+      <footer className="flex flex-wrap items-center gap-gutter-sm border-t border-outline-variant pt-gutter-sm">
         <button
           type="button"
-          onClick={() => updateStatus.mutate({ id: order.id, status: "shipped" })}
-          disabled={updateStatus.isPending}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-success disabled:opacity-60"
+          onClick={() => onSend(order)}
+          className="inline-flex flex-1 items-center justify-center gap-1 rounded-md bg-primary px-3 py-2 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-success"
         >
           <span className="material-symbols-outlined text-[16px]">check_circle</span>
           {t.orders.confirmAndSend}
         </button>
+        {phone ? (
+          <a
+            href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+            className="inline-flex items-center justify-center gap-1 rounded-md bg-surface-container-low px-3 py-2 font-headline text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container"
+          >
+            <span className="material-symbols-outlined text-[16px]">call</span>
+            {t.orders.call}
+          </a>
+        ) : (
+          <span className="rounded-md bg-surface-container-low px-3 py-2 font-headline text-label-md text-on-surface-variant opacity-60">
+            {t.orders.call}
+          </span>
+        )}
         <a
-          href={order.phone ? buildWhatsAppLink(order.phone, message) : "#"}
-          className="inline-flex items-center justify-center gap-1 rounded-md bg-surface-container-low px-3 py-2 font-headline text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container"
+          href={phone ? buildWhatsAppLink(phone, message) : "#"}
+          target="_blank"
+          rel="noreferrer"
+          aria-disabled={!phone}
+          className={`inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 font-headline text-label-md transition-colors duration-state-change ${
+            phone
+              ? "bg-accent-container text-on-accent-container hover:bg-primary-container"
+              : "bg-surface-container-low text-on-surface-variant opacity-60"
+          }`}
         >
-          <span className="material-symbols-outlined text-[16px]">call</span>
-          {t.orders.call}
+          <span className="material-symbols-outlined text-[16px]">chat</span>
+          {t.orders.whatsapp}
         </a>
       </footer>
     </article>
   );
 }
 
-function WelcomeChecklist() {
-  const { storeId } = useAuth();
-  const { t } = useLanguage();
-  const { data: productsData } = useProducts();
-  const products = productsData?.pages.flat() ?? [];
-  const { data: ordersData } = useOrders();
-  const orders = ordersData?.pages.flat() ?? [];
-  const { data: carriers = [] } = useQuery({
-    queryKey: ["store_carriers", storeId],
-    enabled: !!storeId,
-    queryFn: async () => {
-      const { data, error } = await (supabase as any)
-        .from("store_delivery_companies")
-        .select("company")
-        .eq("store_id", storeId!);
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
-  const { data: roles = [] } = useQuery({
-    queryKey: ["user_roles", storeId],
-    enabled: !!storeId,
-    queryFn: async () => {
-      const { data, error } = await (supabase as any)
-        .from("user_roles")
-        .select("id")
-        .eq("store_id", storeId!);
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
-
-  const [dismissed, setDismissed] = useState(() => {
-    try {
-      return localStorage.getItem("welcome_checklist_dismissed") === "1";
-    } catch {
-      return false;
-    }
-  });
-
-  const tasks = [
-    { key: "product", label: t.dashboard.taskAddProduct, done: products.length > 0, to: "/products" },
-    { key: "carrier", label: t.dashboard.taskConnectCarrier, done: carriers.length > 0, to: "/integrations" },
-    { key: "order", label: t.dashboard.taskCreateOrder, done: orders.length > 0, to: "/orders" },
-    { key: "team", label: t.dashboard.taskInviteTeam, done: (roles as any[]).length > 1, to: "/team" },
-  ];
-  const doneCount = tasks.filter((t) => t.done).length;
-  const allDone = doneCount === tasks.length;
-
-  if (dismissed || allDone) return null;
-
+function CollectionCard({ summary, copy }: { summary: CollectionSummary; copy: MorningCopy }) {
+  const carriers: CarrierPending[] = summary.carriers.slice(0, 4);
   return (
-    <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+    <article className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+      <h2 className="font-headline text-title-lg text-on-surface">{copy.collection}</h2>
       <div className="flex items-center justify-between gap-gutter-md">
-        <div>
-          <h2 className="font-headline text-title-lg text-on-surface">{t.dashboard.welcomeTasks}</h2>
-          <p className="font-body text-body-md text-on-surface-variant">
-            {t.dashboard.welcomeHint.replace("{done}", String(doneCount)).replace("{total}", String(tasks.length))}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            setDismissed(true);
-            try {
-              localStorage.setItem("welcome_checklist_dismissed", "1");
-            } catch {}
-          }}
-          className="text-on-surface-variant hover:text-on-surface"
-          aria-label={t.common.close}
-        >
-          <span className="material-symbols-outlined text-[20px]">close</span>
-        </button>
+        <span className="font-body text-label-md text-on-surface-variant">{copy.collected}</span>
+        <span className="font-headline text-title-md text-primary tabular-nums">
+          <Money value={summary.collected} />
+        </span>
       </div>
-      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-container-low">
-        <div
-          className="h-full rounded-full bg-accent transition-all"
-          style={{ width: `${(doneCount / tasks.length) * 100}%` }}
-        />
+      <div dir="ltr" className="h-2.5 w-full overflow-hidden rounded-full bg-surface-container-low">
+        <div className="h-full rounded-full bg-primary" style={{ width: `${summary.percent}%` }} />
       </div>
-      <ul className="mt-4 flex flex-col gap-gutter-sm">
-        {tasks.map((task) => (
-          <li key={task.key} className="flex items-center justify-between gap-gutter-md">
-            <div className="flex items-center gap-gutter-sm">
-              <span
-                className={`flex h-6 w-6 items-center justify-center rounded-full ${
-                  task.done ? "bg-accent-container text-on-accent-container" : "bg-surface-container-low text-on-surface-variant"
-                }`}
-              >
-                {task.done ? <Check className="h-4 w-4" /> : <span className="h-2 w-2 rounded-full bg-current" />}
+      <div className="flex items-center justify-between gap-gutter-md">
+        <span className="font-body text-label-md text-on-surface-variant">{copy.pendingCod}</span>
+        <span className="font-headline text-title-md text-on-surface tabular-nums">
+          <Money value={summary.pending} />
+        </span>
+      </div>
+      {carriers.length ? (
+        <ul className="flex flex-col gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+          {carriers.map((entry) => (
+            <li key={entry.carrier} className="flex items-center gap-gutter-sm">
+              <CarrierTile carrier={entry.carrier} size="xs" alt="" />
+              <span className="min-w-0 flex-1 truncate font-body text-body-md text-on-surface">
+                {entry.carrier}
               </span>
-              <span className={`font-body text-body-md ${task.done ? "text-on-surface-variant line-through" : "text-on-surface"}`}>
-                {task.label}
+              <span className="shrink-0 font-headline text-label-md text-on-surface-variant tabular-nums">
+                <Money value={entry.amount} />
               </span>
-            </div>
-            {!task.done && (
-              <Link
-                to={task.to}
-                className="rounded-md bg-primary px-3 py-1.5 font-headline text-label-md text-on-primary transition-colors hover:bg-success"
-              >
-                {t.dashboard.start}
-              </Link>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="border-t border-outline-variant pt-gutter-md font-body text-body-md text-on-surface-variant">
+          {copy.noPendingCod}
+        </p>
+      )}
+    </article>
+  );
+}
+
+function TopProductsCard({ rows, copy }: { rows: TopProductRow[]; copy: MorningCopy }) {
+  return (
+    <article className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+      <h2 className="font-headline text-title-lg text-on-surface">{copy.topProducts}</h2>
+      {rows.length ? (
+        <ul className="flex flex-col gap-gutter-md">
+          {rows.map((row, index) => (
+            <li key={row.name} className="flex flex-col gap-gutter-xs">
+              <div className="flex items-center justify-between gap-gutter-sm">
+                <span className="flex min-w-0 items-center gap-gutter-sm">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-surface-container-low font-body text-label-sm text-on-surface-variant">
+                    {index + 1}
+                  </span>
+                  <span className="truncate font-body text-body-md text-on-surface">{row.name}</span>
+                </span>
+                <span dir="ltr" className="shrink-0 font-headline text-label-md text-on-surface-variant tabular-nums">
+                  {row.units}
+                </span>
+              </div>
+              <div dir="ltr" className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-low">
+                <div className="h-full rounded-full bg-accent" style={{ width: `${row.percent}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="font-body text-body-md text-on-surface-variant">{copy.noSalesYet}</p>
+      )}
+    </article>
+  );
+}
+
+function ActivityTimeline({ activities, copy }: { activities: ActivityItem[]; copy: MorningCopy }) {
+  return (
+    <article className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+      <h2 className="font-headline text-title-lg text-on-surface">{copy.latestActivity}</h2>
+      {activities.length ? (
+        <ol className="flex flex-col gap-gutter-md">
+          {activities.map((activity, index) => (
+            <li key={activity.id} className="relative flex gap-gutter-sm ps-gutter-md">
+              <span className="absolute start-0 top-1.5 h-2 w-2 rounded-full bg-accent" />
+              {index < activities.length - 1 && (
+                <span className="absolute start-[3px] top-4 h-full w-px bg-outline-variant" />
+              )}
+              <p className="font-body text-body-md text-on-surface">{activity.text}</p>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="font-body text-body-md text-on-surface-variant">{copy.noActivity}</p>
+      )}
+    </article>
   );
 }
 
 function DashboardPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { storeId } = useAuth();
+  const copy = t.dashboard.morning;
+  const now = useMemo(() => new Date(), []);
+  const attentionRef = useRef<HTMLElement>(null);
+  const [period, setPeriod] = useState<DashboardPeriod>("today");
+  const [sendOrder, setSendOrder] = useState<Order | null>(null);
+
   const { data: ordersData, isLoading } = useOrders();
   const orders = ordersData?.pages.flat() ?? [];
   const { data: productsData } = useProducts();
   const products = productsData?.pages.flat() ?? [];
 
-  const { data: stats } = useQuery({
-    queryKey: ["dashboard_stats", storeId],
+  const currentRange = useMemo(() => getStatsRange(period, now), [period, now]);
+  const previousRange = useMemo(() => getPreviousStatsRange(period, now), [period, now]);
+
+  const { data: flowStats } = useQuery({
+    queryKey: ["dashboard_stats", storeId, "all"],
     enabled: !!storeId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("get_dashboard_stats", { _store_id: storeId, _from: null, _to: null });
+      const { data, error } = await (supabase as any).rpc("get_dashboard_stats", {
+        _store_id: storeId,
+        _from: null,
+        _to: null,
+      });
       if (error) throw error;
       return Array.isArray(data) ? data[0] : data;
     },
   });
 
-  const kpis = computeDashboardKpis(stats);
-  const revenue = kpis.revenue;
-  const totalOrders = kpis.totalOrders;
-  const awaiting = kpis.awaiting;
-  const inDelivery = kpis.inDelivery;
-  const deliveredCount = kpis.deliveredCount;
-  const returnedCount = kpis.returnedCount;
-  const deliveryRate = kpis.deliveryRate;
-  const returnRate = kpis.returnRate;
-  const collectionPercent = revenue ? Math.round((kpis.deliveredCount / Math.max(totalOrders, 1)) * 100) : 0;
-  const pendingOrders = orders.filter((order) => order.status === "new" || order.status === "confirmed");
+  const { data: currentStats } = useQuery({
+    queryKey: ["dashboard_stats", storeId, "current", currentRange.from, currentRange.to],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("get_dashboard_stats", {
+        _store_id: storeId,
+        _from: currentRange.from,
+        _to: currentRange.to,
+      });
+      if (error) throw error;
+      return Array.isArray(data) ? data[0] : data;
+    },
+  });
+
+  const { data: previousStats } = useQuery({
+    queryKey: ["dashboard_stats", storeId, "previous", previousRange.from, previousRange.to],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("get_dashboard_stats", {
+        _store_id: storeId,
+        _from: previousRange.from,
+        _to: previousRange.to,
+      });
+      if (error) throw error;
+      return Array.isArray(data) ? data[0] : data;
+    },
+  });
+
+  const { data: events = [] } = useQuery({
+    queryKey: ["dashboard_order_events", storeId],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("order_events")
+        .select("id, order_id, type, to_status, user_id, created_at")
+        .eq("store_id", storeId!)
+        .order("created_at", { ascending: false })
+        .limit(8);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const { data: shipments = [] } = useQuery({
+    queryKey: ["dashboard_shipments", storeId],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("shipments")
+        .select("carrier, cod_amount, collected, created_at")
+        .eq("store_id", storeId!)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const { data: profiles = [] } = useQuery({
+    queryKey: ["dashboard_profiles", storeId],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("profiles")
+        .select("id, display_name")
+        .limit(50);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const attentionItems = useMemo(
+    () => buildAttentionItems({ stats: flowStats, orders, products, copy, now }),
+    [flowStats, orders, products, copy, now],
+  );
+  const attentionTotal = attentionItems.reduce((sum, item) => sum + item.count, 0);
+  const flowCounts = getStatusCounts(flowStats);
+  const currentKpis = computeDashboardKpis(currentStats);
+  const previousKpis = computeDashboardKpis(previousStats);
+  const currentConfirmRate = confirmRateFromCounts(getStatusCounts(currentStats));
+  const previousConfirmRate = confirmRateFromCounts(getStatusCounts(previousStats));
+
+  const dailySeries = useMemo(
+    () => buildDailySeries(orders, currentStats, 30, now),
+    [orders, currentStats, now],
+  );
+  const sparkWindow = period === "today" ? 7 : period === "7d" ? 7 : 30;
+  const sparkSeries = dailySeries.slice(-sparkWindow);
+  const valuesFor = (key: DailyPointKey) => sparkSeries.map((point) => point[key]);
+
+  const kpis = [
+    {
+      key: "sales",
+      label: copy.sales,
+      value: <Money value={currentKpis.revenue} />,
+      trend: percentChange(currentKpis.revenue, previousKpis.revenue),
+      color: "#2c6e49",
+    },
+    {
+      key: "profit",
+      label: copy.netProfit,
+      value: <Money value={currentKpis.netProfit} />,
+      trend: percentChange(currentKpis.netProfit, previousKpis.netProfit),
+      color: "#52b788",
+    },
+    {
+      key: "confirmRate",
+      label: copy.confirmRate,
+      value: <bdi dir="ltr">{currentConfirmRate.toFixed(1)}%</bdi>,
+      trend: percentChange(currentConfirmRate, previousConfirmRate),
+      color: "#3D7BD6",
+    },
+    {
+      key: "deliveryRate",
+      label: t.dashboard.deliveryRate,
+      value: <bdi dir="ltr">{currentKpis.deliveryRate}%</bdi>,
+      trend: percentChange(currentKpis.deliveryRate, previousKpis.deliveryRate),
+      color: "#2B9CA8",
+    },
+    {
+      key: "returnRate",
+      label: t.dashboard.returnRate,
+      value: <bdi dir="ltr">{currentKpis.returnRate}%</bdi>,
+      trend: percentChange(currentKpis.returnRate, previousKpis.returnRate),
+      color: "#E05B2A",
+    },
+  ];
+
+  const pendingOrders = useMemo(
+    () =>
+      orders
+        .filter((order) => order.status === "new")
+        .sort((a, b) => parseOrderDate(a, now).getTime() - parseOrderDate(b, now).getTime())
+        .slice(0, 4),
+    [orders, now],
+  );
+  const collection = useMemo(() => buildCollection(orders, shipments), [orders, shipments]);
+  const topProducts = useMemo(() => buildTopProducts(orders, products), [orders, products]);
+  const activities = useMemo(
+    () => buildActivities({ orders, events, shipments, profiles, copy, now }),
+    [orders, events, shipments, profiles, copy, now],
+  );
 
   return (
-    <DashboardShell>
-      <div className="flex flex-col gap-gutter-xl">
-        <WelcomeChecklist />
-        <div className="flex items-center justify-between gap-gutter-md">
-          <div>
-            <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
-              {t.dashboard.title}
+    <DashboardShell
+      storeLabel={copy.storeName}
+      renderDesktopHeader={({ liveBadge, themeToggle }) => (
+        <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div className="min-w-0">
+            <h1 className="truncate font-headline text-headline-lg text-on-surface">
+              {copy.greeting}
             </h1>
-            <p className="font-body text-body-md text-on-surface-variant">{t.dashboard.subtitle}</p>
+            <bdi dir="ltr" className="font-body text-body-md text-on-surface-variant">
+              {formatDate(now, lang)}
+            </bdi>
           </div>
-          <Link
-            to="/orders"
-            hash="new-order"
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md bg-primary px-3.5 py-2.5 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-success"
-          >
-            <span className="material-symbols-outlined text-[18px]">add_circle</span>
-            {t.orders.newOrder}
-          </Link>
+          <div className="flex flex-wrap items-center gap-gutter-md">
+            {liveBadge}
+            <PeriodSelector value={period} onChange={setPeriod} />
+            {themeToggle}
+            <button
+              type="button"
+              aria-label={copy.notifications}
+              onClick={() => attentionRef.current?.scrollIntoView({ behavior: "smooth" })}
+              className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
+            >
+              <span className="material-symbols-outlined text-[20px]">notifications</span>
+              {attentionTotal > 0 && (
+                <span
+                  dir="ltr"
+                  className="absolute -start-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums"
+                >
+                  {attentionTotal}
+                </span>
+              )}
+            </button>
+            <Link
+              to="/orders"
+              hash="new-order"
+              className="inline-flex shrink-0 items-center justify-center gap-1 rounded-md bg-primary px-3.5 py-2.5 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-success"
+            >
+              <span aria-hidden="true">+</span>
+              {t.orders.newOrder}
+            </Link>
+          </div>
         </div>
-
-        <section className="grid grid-cols-2 gap-gutter-md lg:grid-cols-5">
-          <KpiCard label={t.dashboard.revenue} value={<Money value={revenue} />} icon="payments" iconClass="bg-accent-container text-on-accent-container" />
-          <KpiCard label={t.dashboard.awaitingConfirmation} value={`${awaiting}`} icon="call" iconClass="bg-warning-container text-on-warning-container" hint={t.dashboard.todayOrders} />
-          <KpiCard label={t.dashboard.inDelivery} value={`${inDelivery}`} icon="local_shipping" iconClass="bg-primary-container text-on-primary-container" />
-          <KpiCard label={t.dashboard.deliveryRate} value={`${deliveryRate}%`} icon="task_alt" iconClass="bg-success-container text-on-success-container" />
-          <KpiCard label={t.dashboard.returnRate} value={`${returnRate}%`} icon="keyboard_return" iconClass="bg-error-container text-on-error-container" />
+      )}
+    >
+      <div className="flex flex-col gap-gutter-xl">
+        <section ref={attentionRef} className="flex flex-col gap-gutter-md">
+          <h2 className="font-headline text-title-lg text-on-surface">{copy.attentionTitle}</h2>
+          <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
+            {attentionItems.map((item) => (
+              <AttentionCard key={item.key} item={item} />
+            ))}
+          </div>
         </section>
 
-        <section className="grid items-start gap-gutter-xl lg:grid-cols-12">
-          <div className="flex flex-col gap-gutter-md lg:col-span-7">
-            <div className="flex items-center justify-between">
-              <h2 className="font-headline text-title-lg text-on-surface">{t.dashboard.awaitingConfirmation}</h2>
-              <Link to="/orders" className="font-headline text-label-md text-primary">
+        <section className="grid grid-cols-2 gap-gutter-md md:grid-cols-3 xl:grid-cols-5">
+          {kpis.map((kpi) => (
+            <KpiCard
+              key={kpi.key}
+              label={kpi.label}
+              value={kpi.value}
+              trend={kpi.trend}
+              values={valuesFor(kpi.key as DailyPointKey)}
+              color={kpi.color}
+              title={copy.vsPrevious}
+            />
+          ))}
+        </section>
+
+        <section className="grid items-stretch gap-gutter-lg lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <SalesChartCard data={dailySeries} copy={copy} />
+          </div>
+          <div className="lg:col-span-4">
+            <StatusFlowCard counts={flowCounts} copy={copy} />
+          </div>
+        </section>
+
+        <section className="grid items-start gap-gutter-lg lg:grid-cols-12">
+          <div className="flex flex-col gap-gutter-md lg:col-span-8">
+            <div className="flex items-center justify-between gap-gutter-md">
+              <h2 className="font-headline text-title-lg text-on-surface">{copy.pendingOrders}</h2>
+              <Link to="/orders" className="font-headline text-label-md text-primary hover:text-success">
                 {t.dashboard.viewAll}
               </Link>
             </div>
             {isLoading ? (
               <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
-                {t.dashboard.title}...
+                {t.common.loading}
               </div>
-            ) : pendingOrders.length === 0 ? (
-              <EmptyState title={t.orders.emptyTitle} subtitle={t.orders.emptySub} />
+            ) : pendingOrders.length ? (
+              pendingOrders.map((order) => (
+                <PendingOrderCard key={order.id} order={order} onSend={setSendOrder} now={now} />
+              ))
             ) : (
-              pendingOrders.slice(0, 3).map((order) => <PendingOrderCard key={order.id} order={order} />)
+              <EmptyState title={t.orders.emptyTitle} subtitle={t.orders.emptySub} />
             )}
           </div>
 
-          <div className="flex flex-col gap-gutter-md lg:col-span-5">
-            <h2 className="font-headline text-title-lg text-on-surface">{t.dashboard.revenue}</h2>
-            <section className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm lg:p-5">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h3 className="font-headline text-title-md text-on-surface">{t.dashboard.revenue}</h3>
-                  <p className="font-body text-label-md text-on-surface-variant">{t.dashboard.deliveryRate}</p>
-                </div>
-                <span className="shrink-0 font-headline text-headline-md text-primary tabular-nums">
-                  <Money value={revenue} />
-                </span>
-              </div>
-              <div className="h-3 w-full overflow-hidden rounded-full bg-surface-container-low">
-                <div className="h-full rounded-full bg-accent" style={{ width: `${collectionPercent}%` }} />
-              </div>
-              <div className="flex items-center justify-between font-body text-label-sm text-on-surface-variant">
-                <span>{deliveredCount} {t.dashboard.unitsSold}</span>
-                <span className="tabular-nums">{collectionPercent}% {t.dashboard.deliveryRate}</span>
-              </div>
-            </section>
+          <div className="flex flex-col gap-gutter-md lg:col-span-4">
+            <CollectionCard summary={collection} copy={copy} />
+            <TopProductsCard rows={topProducts} copy={copy} />
+            <ActivityTimeline activities={activities} copy={copy} />
           </div>
         </section>
-
-        {!isLoading && orders.length === 0 && products.length === 0 && (
-          <EmptyState title={t.products.emptyTitle} subtitle={t.dashboard.noData} />
-        )}
       </div>
+
+      <SendOrderDialog order={sendOrder} onClose={() => setSendOrder(null)} />
     </DashboardShell>
   );
 }
+
+type DailyPointKey = keyof Pick<
+  DailyPoint,
+  "sales" | "profit" | "confirmRate" | "deliveryRate" | "returnRate"
+>;
