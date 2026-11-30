@@ -344,3 +344,42 @@
 @utility cod-gradient {
   background: var(--gradient-brand);
 }
+/* 3D operation-card loading screen */
+.cards-stage-3d {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.stack-card-3d {
+  position: absolute;
+  width: 240px;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease, box-shadow 0.8s ease;
+  transform-style: preserve-3d;
+}
+
+.stack-card-3d[data-pos="front"] {
+  transform: translate3d(0, 0, 60px) rotateY(0deg) rotateX(4deg) scale(1);
+  opacity: 1;
+  z-index: 30;
+}
+
+.stack-card-3d[data-pos="right"] {
+  transform: translate3d(-155px, 14px, -40px) rotateY(22deg) rotateX(6deg) scale(0.88);
+  opacity: 0.85;
+  z-index: 20;
+}
+
+.stack-card-3d[data-pos="left"] {
+  transform: translate3d(155px, 14px, -40px) rotateY(-22deg) rotateX(6deg) scale(0.88);
+  opacity: 0.85;
+  z-index: 10;
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.6; }
+}
+
+.live-dot {
+  animation: pulseDot 1.6s ease-in-out infinite;
+}

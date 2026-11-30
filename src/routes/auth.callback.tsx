@@ -22,7 +22,7 @@ function AuthCallback() {
   useEffect(() => {
     if (timedOut) return;
     if (!loading && user) {
-      navigate({ to: onboardingCompleted ? "/dashboard" : "/onboarding", replace: true });
+      navigate({ to: "/loading", replace: true });
     }
   }, [loading, user, onboardingCompleted, timedOut, navigate]);
 
