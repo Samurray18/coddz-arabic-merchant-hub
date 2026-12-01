@@ -192,7 +192,7 @@ describe("Auth redirect and dashboard render smoke tests", () => {
       expect(container.textContent).toContain("متجر رمان · 16 - Alger");
       expect(container.textContent).toContain("صباح الخير أمينة");
     });
-    const bell = screen.getByRole("button", { name: /الإشعارات/ });
+    const bell = screen.getAllByRole("button", { name: /الإشعارات/ })[0] as HTMLButtonElement;
     fireEvent.click(bell);
     await waitFor(() => {
       expect(screen.getByText(/تحديد الكل كمقروء/)).toBeInTheDocument();

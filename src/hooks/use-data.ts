@@ -37,6 +37,24 @@ export function isOwnOrder(id: string) {
   return ownOrderIds.has(id);
 }
 
+export function useUserRole() {
+  const { storeId, user } = useAuth();
+  return useQuery({
+    queryKey: ["user_role", storeId, user?.id],
+    enabled: !!storeId && !!user?.id,
+    queryFn: async (): Promise<string> => {
+      const { data, error } = await (supabase as any)
+        .from("user_roles")
+        .select("role")
+        .eq("store_id", storeId!)
+        .eq("user_id", user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      return String((data as any)?.role ?? "agent");
+    },
+  });
+}
+
 export function useProducts() {
   const { storeId } = useAuth();
   return useInfiniteQuery({

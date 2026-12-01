@@ -18,6 +18,7 @@ import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DeliveryRouteImport } from './routes/delivery'
 import { Route as ExpensesRouteImport } from './routes/expenses'
+import { Route as HealthRouteImport } from './routes/health'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as LoadingRouteImport } from './routes/loading'
@@ -75,6 +76,11 @@ const DeliveryRoute = DeliveryRouteImport.update({
 const ExpensesRoute = ExpensesRouteImport.update({
   id: '/expenses',
   path: '/expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HealthRoute = HealthRouteImport.update({
+  id: '/health',
+  path: '/health',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IntegrationsRoute = IntegrationsRouteImport.update({
@@ -153,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/delivery': typeof DeliveryRoute
   '/expenses': typeof ExpensesRoute
+  '/health': typeof HealthRoute
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
   '/loading': typeof LoadingRoute
@@ -177,6 +184,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/delivery': typeof DeliveryRoute
   '/expenses': typeof ExpensesRoute
+  '/health': typeof HealthRoute
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
   '/loading': typeof LoadingRoute
@@ -202,6 +210,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/delivery': typeof DeliveryRoute
   '/expenses': typeof ExpensesRoute
+  '/health': typeof HealthRoute
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
   '/loading': typeof LoadingRoute
@@ -228,6 +237,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/delivery'
     | '/expenses'
+    | '/health'
     | '/integrations'
     | '/inventory'
     | '/loading'
@@ -252,6 +262,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/delivery'
     | '/expenses'
+    | '/health'
     | '/integrations'
     | '/inventory'
     | '/loading'
@@ -276,6 +287,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/delivery'
     | '/expenses'
+    | '/health'
     | '/integrations'
     | '/inventory'
     | '/loading'
@@ -301,6 +313,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   DeliveryRoute: typeof DeliveryRoute
   ExpensesRoute: typeof ExpensesRoute
+  HealthRoute: typeof HealthRoute
   IntegrationsRoute: typeof IntegrationsRoute
   InventoryRoute: typeof InventoryRoute
   LoadingRoute: typeof LoadingRoute
@@ -378,6 +391,13 @@ declare module '@tanstack/react-router' {
       path: '/expenses'
       fullPath: '/expenses'
       preLoaderRoute: typeof ExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/health': {
+      id: '/health'
+      path: '/health'
+      fullPath: '/health'
+      preLoaderRoute: typeof HealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/integrations': {
@@ -494,6 +514,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   DeliveryRoute: DeliveryRoute,
   ExpensesRoute: ExpensesRoute,
+  HealthRoute: HealthRoute,
   IntegrationsRoute: IntegrationsRoute,
   InventoryRoute: InventoryRoute,
   LoadingRoute: LoadingRoute,
