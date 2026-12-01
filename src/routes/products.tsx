@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+﻿import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
-import { useProducts, useSaveProduct, useDeleteProduct } from "@/hooks/use-data";
+import { useProducts, useSaveProduct, useDeleteProduct, useUserRole } from "@/hooks/use-data";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/products")({
       <ProductsPage />
     </RequireAuth>
   ),
-  head: () => ({ meta: [{ title: "Products — COD YOU" }] }),
+  head: () => ({ meta: [{ title: "Products â€” COD YOU" }] }),
 });
 
 const fieldClass =
@@ -30,7 +30,7 @@ const emptyForm = {
   price: "",
   cost: "",
   stock: "",
-  category: "إلكترونيات",
+  category: "Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠØ§Øª",
   sku: "",
   image: "watch",
   variants: "",
@@ -41,6 +41,8 @@ function ProductsPage() {
   const { t } = useLanguage();
   const { storeId } = useAuth();
   const { data: productsData, isLoading } = useProducts();
+  const { data: role } = useUserRole();
+  const canManageProducts = role !== "agent";
   const products = productsData?.pages.flat() ?? [];
   const saveProduct = useSaveProduct();
   const deleteProduct = useDeleteProduct();
@@ -122,7 +124,7 @@ function ProductsPage() {
         price: Number(form.price) || 0,
         cost: Number(form.cost) || 0,
         stock: Number(form.stock) || 0,
-        category: form.category || "إلكترونيات",
+        category: form.category || "Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠØ§Øª",
         sku: form.sku,
         image: form.image,
         variants: form.variants,
@@ -156,14 +158,16 @@ function ProductsPage() {
               <span className="material-symbols-outlined text-[18px]">download</span>
               {t.products.exportCSV}
             </button>
-            <button
-              type="button"
-              onClick={openNew}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-3.5 py-2.5 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-success"
-            >
-              <span className="material-symbols-outlined text-[18px]">add_circle</span>
-              {t.products.addProduct}
-            </button>
+            {canManageProducts && (
+              <button
+                type="button"
+                onClick={openNew}
+                className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-3.5 py-2.5 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-success"
+              >
+                <span className="material-symbols-outlined text-[18px]">add_circle</span>
+                {t.products.addProduct}
+              </button>
+            )}
           </div>
         </div>
 
@@ -225,7 +229,7 @@ function ProductsPage() {
                         {product.name}
                       </h2>
                       <p className="font-body text-label-sm text-on-surface-variant">
-                        {product.sku} · {product.category}
+                        {product.sku} Â· {product.category}
                       </p>
                     </div>
                     <span
@@ -267,10 +271,11 @@ function ProductsPage() {
                   <p className="font-body text-body-md text-on-surface-variant">
                     {t.products.stock}: {product.stock}
                   </p>
-                  <div className="flex items-center gap-gutter-sm border-t border-outline-variant pt-3">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(product)}
+                   {canManageProducts && (
+                     <div className="flex items-center gap-gutter-sm border-t border-outline-variant pt-3">
+                     <button
+                       type="button"
+                       onClick={() => openEdit(product)}
                       className="inline-flex items-center gap-1 rounded-md border border-outline-variant px-3 py-1.5 font-headline text-label-md text-primary transition-colors hover:bg-surface-container-low"
                     >
                       <span className="material-symbols-outlined text-[16px]">edit</span>
@@ -286,8 +291,9 @@ function ProductsPage() {
                       <span className="material-symbols-outlined text-[16px]">delete</span>
                       {t.products.delete}
                     </button>
+                   </div>
+                   )}
                   </div>
-                </div>
               </article>
             ))}
           </div>
@@ -444,10 +450,10 @@ function ProductsPage() {
                   onChange={(event) => setForm({ ...form, category: event.target.value })}
                 >
                   <option value="">{t.products.categoryElectronics}</option>
-                  <option value="إلكترونيات">{t.products.categoryElectronics}</option>
-                  <option value="إكسسوارات">{t.products.categoryAccessories}</option>
-                  <option value="أجهزة منزلية">{t.products.categoryHome}</option>
-                  <option value="ملابس وأحذية">{t.products.categoryClothing}</option>
+                  <option value="Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠØ§Øª">{t.products.categoryElectronics}</option>
+                  <option value="Ø¥ÙƒØ³Ø³ÙˆØ§Ø±Ø§Øª">{t.products.categoryAccessories}</option>
+                  <option value="Ø£Ø¬Ù‡Ø²Ø© Ù…Ù†Ø²Ù„ÙŠØ©">{t.products.categoryHome}</option>
+                  <option value="Ù…Ù„Ø§Ø¨Ø³ ÙˆØ£Ø­Ø°ÙŠØ©">{t.products.categoryClothing}</option>
                 </select>
               </label>
               <label className="flex flex-col gap-1">
