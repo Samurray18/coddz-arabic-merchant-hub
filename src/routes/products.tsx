@@ -203,7 +203,7 @@ function ProductsPage() {
             {t.common.loading}
           </div>
         ) : filtered.length === 0 ? (
-          <EmptyState title={t.products.emptyTitle} subtitle={t.products.emptySub} />
+          <EmptyState title={t.products.emptyTitle} subtitle={t.products.emptySub} illustration="products-empty" />
         ) : (
           <div className="grid gap-gutter-lg sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((product) => (

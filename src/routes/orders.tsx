@@ -409,7 +409,7 @@ function OrdersPage() {
             {t.common.loading}
           </div>
         ) : filtered.length === 0 ? (
-          <EmptyState title={t.orders.emptyTitle} subtitle={t.orders.emptySub} />
+          <EmptyState title={t.orders.emptyTitle} subtitle={t.orders.emptySub} illustration="orders-empty" />
         ) : (
           <>
             {selectedCount > 0 && (

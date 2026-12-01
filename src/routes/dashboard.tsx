@@ -1352,7 +1352,7 @@ function DashboardPage() {
                 <PendingOrderCard key={order.id} order={order} onSend={setSendOrder} now={now} />
               ))
             ) : (
-              <EmptyState title={t.orders.emptyTitle} subtitle={t.orders.emptySub} />
+              <EmptyState title={t.orders.emptyTitle} subtitle={t.orders.emptySub} illustration="orders-empty" />
             )}
           </div>
 

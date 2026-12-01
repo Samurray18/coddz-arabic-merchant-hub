@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { downloadCsv } from "@/lib/csv";
 import { Money } from "@/components/money";
+import { EmptyState } from "@/components/empty-state";
 import { LocalDate } from "@/components/local-date";
 import { CarrierTile } from "@/components/carrier-logo";
 
@@ -155,9 +156,10 @@ function ShipmentsPage() {
             {t.common.loading}
           </div>
         ) : filteredShipments.length === 0 ? (
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
-            {shipments.length === 0 ? t.shipments.noShipments : t.search.noResults}
-          </div>
+          <EmptyState
+            title={shipments.length === 0 ? t.shipments.noShipments : t.search.noResults}
+            illustration="shipments-empty"
+          />
         ) : (
           <div className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
             <table className="w-full border-collapse text-right">
