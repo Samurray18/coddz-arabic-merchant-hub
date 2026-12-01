@@ -20,6 +20,7 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { CarrierTile } from "@/components/carrier-logo";
 import { SendOrderDialog } from "@/components/send-order-dialog";
 import { EmptyState } from "@/components/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Illustration } from "@/components/illustration";
 import { Money } from "@/components/money";
 import {
@@ -1172,6 +1173,23 @@ function DashboardPage() {
     () => buildActivities({ orders, events, shipments, profiles, copy, now }),
     [orders, events, shipments, profiles, copy, now],
   );
+
+  if (!dashboardReady) {
+    return (
+      <DashboardShell storeLabel={headerStoreLabel}>
+        <div className="flex flex-col gap-gutter-xl">
+          <Skeleton className="h-16 w-2/3" />
+          <section className="grid grid-cols-2 gap-gutter-md md:grid-cols-3 xl:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <Skeleton key={index} className="h-28" />
+            ))}
+          </section>
+          <Skeleton className="h-72" />
+          <Skeleton className="h-40" />
+        </div>
+      </DashboardShell>
+    );
+  }
 
   return (
     <DashboardShell storeLabel={headerStoreLabel}>

@@ -137,8 +137,8 @@ describe("Auth redirect and dashboard render smoke tests", () => {
 
     await waitFor(() => {
       expect(container.textContent).toContain("متجر رمان · 16 - Alger");
+      expect(container.textContent).toContain("صباح الخير أمينة");
     });
-    expect(container.textContent).toContain("صباح الخير أمينة");
     expect(container.textContent).not.toContain("متجر النخيل");
     expect(container.textContent).not.toContain("يوسف");
   });
