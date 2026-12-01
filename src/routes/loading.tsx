@@ -8,11 +8,7 @@ export const Route = createFileRoute("/loading")({
   head: () => ({ meta: [{ title: "Loading — COD YOU" }] }),
 });
 
-const CARD_IMAGES = [
-  "https://lh3.googleusercontent.com/aida/ALJJyrCBmG3SPJe4rLDd6yg1O6U0Gk4eB71BTKvxY6tZhRp-gQLt4xihPrPyKUzciJpO8OKcW-Oj0yx5NZOiDqU713oqX6RhR_zjmLEqaPCxLHXUL_O7dTSd2nZgum7xDWTBPf346b0QBlMdH50Wf3SCTX9FFz7XctvwD_9OjH2GWcSeI0tTnG49IaCnzWcOLJNc681uRCZw3Lx60dlcR9pqbVY0NtygH8czY0If8qyIU4l66vZbyBRMnyssISbXrX1C",
-  "https://lh3.googleusercontent.com/aida/ALJJyrDODd0J1Je0-53LYyszYGq3hptJNMw-D6TqoOcsjiNw2j4ft7K4WpPBeeefdI601WDMIxk_1Xq18Dq4epTKg2mqsGu4oGNFN7_1oNgoQDhmLEGgLSHZz73rxBBGq6OGv6rJ2tBF0SOHsWfc7BqKLLzSVw9PHk0b8uEtmBROMDbuqIrY-Yt0_nkr4vx7pXh4tYcggcTAh4drEua_Pi8x-VYQWQ7mR03GSHlr43J2p5yexq0p8y6pKFGY4YAqUkX-Kg",
-  "https://lh3.googleusercontent.com/aida/ALJJyrCh0INWfF8Z-FJ4FW1YkcQD9ZN7zoNZ56ZgJoLIWl5PMOoN9zkdR0Vx_wdGmoLxrjPu_S3rGMRKSoY0DkrR-8k2W9buoMaiwsUp-irsAve0HVmy7hyUlTmQKvfg8xO5-_yNmtIrXfz644j7NhacKelFv8uVgV7b9O-J3nNKuBggOV0nAo46jufNiU4pr8pJM1CV3LBdeaCuZtrGUqvtCpGxE3Fol80edZ28ibaNwtPBEUmvUWgb50k08NKlGZf9",
-];
+const CARD_IMAGES = ["/images/checkout-product.png", "/images/hero-box-phone.png", "/images/empty-state.svg"];
 
 const CARD_TITLES = ["1. تأكيد الطلبات", "2. توصيل 58 ولاية", "3. تحصيل المبالغ"];
 const CARD_SUBTITLES = [
