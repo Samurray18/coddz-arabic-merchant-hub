@@ -51,6 +51,7 @@ export function rowToProduct(row: {
   price?: number | string | null;
   cost?: number | string | null;
   stock?: number | null;
+  low_stock_threshold?: number | null;
 }): Product {
   const p = (row.payload ?? {}) as Record<string, unknown>;
   const name = row.name && String(row.name).trim() ? String(row.name) : String(p["name"] ?? "");
@@ -59,6 +60,12 @@ export function rowToProduct(row: {
   const price = row.price != null && row.price !== "" ? Number(row.price) : Number(p["price"] ?? 0);
   const cost = row.cost != null && row.cost !== "" ? Number(row.cost) : Number(p["cost"] ?? 0);
   const stock = row.stock != null ? Number(row.stock) : Number(p["stock"] ?? 0);
+  const lowStockThreshold =
+    row.low_stock_threshold != null
+      ? Number(row.low_stock_threshold)
+      : p["lowStockThreshold"] != null
+        ? Number(p["lowStockThreshold"])
+        : undefined;
   const result: Product = {
     id: row.id,
     store_id: row.store_id,
@@ -72,7 +79,7 @@ export function rowToProduct(row: {
   };
   if (p["image"]) result.image = String(p["image"]);
   if (p["variants"]) result.variants = String(p["variants"]);
-  if (p["lowStockThreshold"] != null) result.lowStockThreshold = Number(p["lowStockThreshold"]);
+  if (lowStockThreshold != null) result.lowStockThreshold = lowStockThreshold;
   return result;
 }
 

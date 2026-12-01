@@ -147,13 +147,14 @@ function RootComponent() {
     storeId: null,
     storeName: null,
     storeWilaya: null,
+    storePhone: null,
     onboardingCompleted: false,
     onboardingStep: 0,
   });
 
   const refreshStore = async (userId: string | null) => {
     if (!userId) {
-      setAuthState((prev) => ({ ...prev, storeLoaded: true, storeId: null, storeName: null, storeWilaya: null, onboardingCompleted: false, onboardingStep: 0 }));
+      setAuthState((prev) => ({ ...prev, storeLoaded: true, storeId: null, storeName: null, storeWilaya: null, storePhone: null, onboardingCompleted: false, onboardingStep: 0 }));
       return;
     }
     setAuthState((prev) => ({ ...prev, storeLoaded: false }));
@@ -162,7 +163,7 @@ function RootComponent() {
       const user = sessionData.session?.user ?? null;
       const { data } = await supabase
         .from("stores")
-        .select("id, name, wilaya, onboarding_completed, onboarding_step")
+        .select("id, name, wilaya, phone, onboarding_completed, onboarding_step")
         .eq("owner_id", userId)
         .limit(1)
         .maybeSingle();
@@ -170,6 +171,7 @@ function RootComponent() {
         id?: string;
         name?: string | null;
         wilaya?: string | null;
+        phone?: string | null;
         onboarding_completed?: boolean | null;
         onboarding_step?: number | null;
       } | null;
@@ -221,11 +223,12 @@ function RootComponent() {
         storeId,
         storeName: store?.name ?? null,
         storeWilaya: store?.wilaya ?? null,
+        storePhone: store?.phone ?? null,
         onboardingCompleted: store?.onboarding_completed ?? false,
         onboardingStep: store?.onboarding_step ?? 0,
       }));
     } catch {
-      setAuthState((prev) => ({ ...prev, storeLoaded: true, storeId: null, storeName: null, storeWilaya: null, onboardingCompleted: false, onboardingStep: 0 }));
+      setAuthState((prev) => ({ ...prev, storeLoaded: true, storeId: null, storeName: null, storeWilaya: null, storePhone: null, onboardingCompleted: false, onboardingStep: 0 }));
     }
   };
 
@@ -285,6 +288,7 @@ function RootComponent() {
       storeId: null,
       storeName: null,
       storeWilaya: null,
+      storePhone: null,
       onboardingCompleted: false,
       onboardingStep: 0,
     });

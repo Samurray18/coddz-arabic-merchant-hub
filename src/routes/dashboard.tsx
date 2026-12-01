@@ -86,8 +86,16 @@ function trendText(value: number): string {
   return `${value > 0 ? "+" : ""}${value.toFixed(1)}%`;
 }
 
-function TrendBadge({ value, title }: { value: number; title: string }) {
-  const positive = value >= 0;
+function TrendBadge({
+  value,
+  title,
+  goodWhenDown = false,
+}: {
+  value: number;
+  title: string;
+  goodWhenDown?: boolean;
+}) {
+  const positive = goodWhenDown ? value <= 0 : value >= 0;
   return (
     <span
       dir="ltr"
@@ -270,6 +278,7 @@ export function KpiCard({
   title,
   showTrend = true,
   secondary,
+  goodWhenDown = false,
 }: {
   label: string;
   value: ReactNode;
@@ -279,6 +288,7 @@ export function KpiCard({
   title: string;
   showTrend?: boolean;
   secondary?: string | undefined;
+  goodWhenDown?: boolean;
 }) {
   return (
     <article className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
@@ -288,7 +298,7 @@ export function KpiCard({
       </div>
       <div className="flex flex-wrap items-end justify-between gap-gutter-sm">
         <span className="font-headline text-headline-md text-on-surface tabular-nums">{value}</span>
-        {showTrend && <TrendBadge value={trend} title={title} />}
+        {showTrend && <TrendBadge value={trend} title={title} goodWhenDown={goodWhenDown} />}
       </div>
       {secondary && (
         <p className="font-body text-body-md text-on-surface-variant tabular-nums">{secondary}</p>
@@ -1116,7 +1126,15 @@ function DashboardPage() {
   const sparkSeries = dailySeries.slice(-sparkWindow);
   const valuesFor = (key: DailyPointKey) => sparkSeries.map((point) => point[key]);
 
-  const kpis = [
+  const kpis: Array<{
+    key: string;
+    label: string;
+    value: ReactNode;
+    trend: number;
+    color: string;
+    secondary?: string | undefined;
+    goodWhenDown?: boolean;
+  }> = [
     {
       key: "sales",
       label: copy.sales,
@@ -1156,6 +1174,7 @@ function DashboardPage() {
       value: <bdi dir="ltr">{hasOrders ? currentKpis.returnRate : 0}%</bdi>,
       trend: hasOrders ? percentChange(currentKpis.returnRate, previousKpis.returnRate) : 0,
       color: "#E05B2A",
+      goodWhenDown: true,
     },
   ];
 
@@ -1344,6 +1363,7 @@ function DashboardPage() {
               title={copy.vsPrevious}
               showTrend={hasOrders}
               secondary={kpi.secondary}
+              goodWhenDown={kpi.goodWhenDown ?? false}
             />
           ))}
         </section>

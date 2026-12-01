@@ -972,27 +972,23 @@ function OrdersPage() {
                 type="button"
                 onClick={async () => {
                   try {
-                    const { error } = await supabase
-                      .from("orders")
-                      .update({ notes: notesDraft, payload: { ...{}, notes: notesDraft } })
-                      .eq("id", selectedOrder.id)
-                      .eq("store_id", storeId!);
-                    if (error) throw error;
-                    // update payload notes too
+                    // Merge notes into the existing payload instead of replacing it.
                     const { data: cur } = await supabase
                       .from("orders")
                       .select("payload")
                       .eq("id", selectedOrder.id)
+                      .eq("store_id", storeId!)
                       .single();
                     const pl = {
                       ...((cur?.payload as Record<string, unknown>) ?? {}),
                       notes: notesDraft,
                     };
-                    const { error: noteErr } = await supabase
+                    const { error } = await supabase
                       .from("orders")
                       .update({ payload: pl, notes: notesDraft })
-                      .eq("id", selectedOrder.id);
-                    if (noteErr) throw noteErr;
+                      .eq("id", selectedOrder.id)
+                      .eq("store_id", storeId!);
+                    if (error) throw error;
                     qc.invalidateQueries({ queryKey: ["orders", storeId] });
                     toast.success(t.orders.notesSaved);
                   } catch (e: any) {
@@ -1015,7 +1011,7 @@ function OrdersPage() {
                   disabled={updateStatus.isPending}
                   className="rounded-md bg-surface-container-low px-3 py-1.5 font-headline text-label-sm text-on-surface transition-colors hover:bg-surface-container disabled:opacity-60"
                 >
-                  {s}
+                  {t.status[s]}
                 </button>
               ))}
               <button

@@ -55,7 +55,7 @@ function TeamPage() {
   });
 
   const { data: orders = [] } = useQuery({
-    queryKey: ["orders", storeId],
+    queryKey: ["team_orders", storeId],
     enabled: !!storeId,
     queryFn: async () => {
       const { data, error } = await (supabase as any)

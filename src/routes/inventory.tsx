@@ -19,8 +19,8 @@ export const Route = createFileRoute("/inventory")({
 });
 
 function lowThreshold(product: any) {
-  const value = Number(product?.lowStockThreshold ?? 10);
-  return Number.isFinite(value) && value > 0 ? value : 10;
+  const value = Number(product?.lowStockThreshold ?? 5);
+  return Number.isFinite(value) && value > 0 ? value : 5;
 }
 
 function statusFor(stock: number, threshold: number, t: ReturnType<typeof useLanguage>["t"]["inventory"]) {
@@ -32,7 +32,7 @@ function statusFor(stock: number, threshold: number, t: ReturnType<typeof useLan
 function InventoryPage() {
   const { t } = useLanguage();
   const { storeId } = useAuth();
-  const { data: productsData, isLoading: productsLoading } = useProducts();
+  const { data: productsData, isLoading: productsLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useProducts();
   const products = productsData?.pages.flat() ?? [];
   const { data: movements = [], isLoading: movementsLoading } = useStockMovements();
   const adjustStock = useAdjustStock();
@@ -253,6 +253,18 @@ function InventoryPage() {
                     })}
                   </tbody>
                 </table>
+                {hasNextPage && (
+                  <div className="flex justify-center p-4">
+                    <button
+                      type="button"
+                      onClick={() => fetchNextPage()}
+                      disabled={isFetchingNextPage}
+                      className="rounded-md border border-outline-variant bg-surface-container-lowest px-5 py-2.5 font-headline text-label-md text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-60"
+                    >
+                      {isFetchingNextPage ? t.common.loading : t.common.loadMore}
+                    </button>
+                  </div>
+                )}
               </section>
             )}
           </>

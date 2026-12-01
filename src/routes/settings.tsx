@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
@@ -8,6 +8,26 @@ import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { WILAYAS } from "@/lib/coddz";
+
+const PREF_AUTO_CONFIRM = "settings_auto_confirm";
+const PREF_SMS_ON_DELIVERY = "settings_sms_on_delivery";
+const PREF_LOW_STOCK_ALERT = "settings_low_stock_alert";
+
+function readFlag(key: string, fallback: boolean) {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw == null ? fallback : raw === "1";
+  } catch {
+    return fallback;
+  }
+}
+
+function writeFlag(key: string, value: boolean) {
+  try {
+    window.localStorage.setItem(key, value ? "1" : "0");
+  } catch {}
+}
 
 export const Route = createFileRoute("/settings")({
   component: () => (
@@ -40,19 +60,39 @@ function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange
 
 function SettingsPage() {
   const { t, lang } = useLanguage();
-  const { storeId, storeName, storeWilaya, user } = useAuth();
+  const { storeId, storeName, storeWilaya, storePhone, refreshStore } = useAuth();
   const queryClient = useQueryClient();
 
   const [name, setName] = useState(storeName ?? "");
   const [wilaya, setWilaya] = useState(storeWilaya ?? "");
-  const [phone, setPhone] = useState("");
-  const [autoConfirm, setAutoConfirm] = useState(true);
-  const [smsOnDelivery, setSmsOnDelivery] = useState(true);
-  const [lowStockAlert, setLowStockAlert] = useState(true);
+  const [phone, setPhone] = useState(storePhone ?? "");
+  const [autoConfirm, setAutoConfirm] = useState(() => readFlag(PREF_AUTO_CONFIRM, true));
+  const [smsOnDelivery, setSmsOnDelivery] = useState(() => readFlag(PREF_SMS_ON_DELIVERY, true));
+  const [lowStockAlert, setLowStockAlert] = useState(() => readFlag(PREF_LOW_STOCK_ALERT, true));
   const [saving, setSaving] = useState(false);
 
+  // The store loads asynchronously after auth; sync the form once it arrives.
+  useEffect(() => {
+    setName(storeName ?? "");
+    setWilaya(storeWilaya ?? "");
+    setPhone(storePhone ?? "");
+  }, [storeName, storeWilaya, storePhone]);
+
+  const updateAutoConfirm = (value: boolean) => {
+    setAutoConfirm(value);
+    writeFlag(PREF_AUTO_CONFIRM, value);
+  };
+  const updateSmsOnDelivery = (value: boolean) => {
+    setSmsOnDelivery(value);
+    writeFlag(PREF_SMS_ON_DELIVERY, value);
+  };
+  const updateLowStockAlert = (value: boolean) => {
+    setLowStockAlert(value);
+    writeFlag(PREF_LOW_STOCK_ALERT, value);
+  };
+
   const displayName = name || storeName || t.nav.yourStore;
-  const displayPhone = phone || "0551 23 45 67";
+  const displayPhone = phone || storePhone || "—";
   const wilayaLabel = wilaya
     ? WILAYAS.find((item) => item.latin === wilaya || item.ar === wilaya)?.code
       ? `${WILAYAS.find((item) => item.latin === wilaya || item.ar === wilaya)?.code} - ${lang === "ar" ? WILAYAS.find((item) => item.latin === wilaya || item.ar === wilaya)?.ar : wilaya}`
@@ -65,10 +105,11 @@ function SettingsPage() {
     try {
       const { error } = await supabase
         .from("stores")
-        .update({ name: name.trim() || storeName, wilaya: wilaya || storeWilaya } as any)
+        .update({ name: name.trim() || storeName, wilaya: wilaya || storeWilaya, phone: phone.trim() || null } as any)
         .eq("id", storeId);
       if (error) throw error;
       await queryClient.invalidateQueries({ queryKey: ["store", storeId] });
+      await refreshStore();
       toast.success(t.orders.save);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
@@ -168,19 +209,19 @@ function SettingsPage() {
 
             <Toggle
               checked={autoConfirm}
-              onChange={setAutoConfirm}
+              onChange={updateAutoConfirm}
               label={t.settings.autoConfirm}
               hint={t.settings.autoConfirmHint}
             />
             <Toggle
               checked={smsOnDelivery}
-              onChange={setSmsOnDelivery}
+              onChange={updateSmsOnDelivery}
               label={t.settings.smsOnDelivery}
               hint={t.settings.smsOnDeliveryHint}
             />
             <Toggle
               checked={lowStockAlert}
-              onChange={setLowStockAlert}
+              onChange={updateLowStockAlert}
               label={t.settings.lowStockAlert}
               hint={t.settings.lowStockAlertHint}
             />

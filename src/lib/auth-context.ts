@@ -9,6 +9,7 @@ export interface AuthState {
   storeId: string | null;
   storeName: string | null;
   storeWilaya: string | null;
+  storePhone?: string | null;
   onboardingCompleted: boolean;
   onboardingStep: number;
 }

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
-import { useOrders, useExpenses, useAdSpend } from "@/hooks/use-data";
+import { useAllOrders, useExpenses, useAdSpend } from "@/hooks/use-data";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -44,8 +44,8 @@ export const Route = createFileRoute("/analytics")({
 function AnalyticsPage() {
   const { t, lang } = useLanguage();
   const { storeId } = useAuth();
-  const { data: ordersData, isLoading } = useOrders();
-  const orders = ordersData?.pages.flat() ?? [];
+  const { data: ordersData, isLoading } = useAllOrders();
+  const orders = ordersData ?? [];
   const { data: returnEvents = [] } = useQuery({
     queryKey: ["return_events", storeId],
     enabled: !!storeId,

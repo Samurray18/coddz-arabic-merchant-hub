@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth-context";
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { t } = useLanguage();
-  const { user, loading } = useAuth();
+  const { user, loading, storeLoaded, storeId } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -14,7 +14,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
     }
   }, [loading, user, navigate]);
 
-  if (loading || !user) {
+  if (loading || !user || (!storeLoaded && !storeId)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-surface">
         <div className="flex flex-col items-center gap-gutter-md">

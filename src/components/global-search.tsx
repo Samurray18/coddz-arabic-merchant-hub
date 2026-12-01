@@ -15,7 +15,7 @@ export function GlobalSearch() {
   const orders = ordersData?.pages.flat() ?? [];
   const { data: productsData } = useProducts();
   const products = productsData?.pages.flat() ?? [];
-  const { data: customers = [] } = useCustomers();
+  const { data: customers = [] } = useCustomers({ enabled: query.trim().length >= 1 });
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {

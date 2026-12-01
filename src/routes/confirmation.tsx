@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useLanguage } from "@/hooks/use-language";
-import { useOrders, useUpdateOrderStatus, useRecordConfirmation } from "@/hooks/use-data";
+import { useAuth } from "@/lib/auth-context";
+import { supabase } from "@/integrations/supabase/client";
+import { useOrdersByStatus, useUpdateOrderStatus, useRecordConfirmation } from "@/hooks/use-data";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Money } from "@/components/money";
@@ -24,14 +27,32 @@ function ConfirmationPage() {
     postponed: t.confirmation.postponed,
     refused: t.confirmation.refused,
   };
-  const { data: ordersData, isLoading } = useOrders();
-  const orders = ordersData?.pages.flat() ?? [];
+  const { storeId } = useAuth();
+  const { data: pendingData, isLoading } = useOrdersByStatus(["new", "confirmed"]);
+  const pending = pendingData ?? [];
   const updateStatus = useUpdateOrderStatus();
   const recordConfirmation = useRecordConfirmation();
-
-  const pending = orders.filter((o) => o.status === "new" || o.status === "confirmed");
-  const confirmedToday = orders.filter((o) => o.confirmation_status === "answered" || o.status === "confirmed").length;
-  const rate = orders.length ? Math.round((confirmedToday / Math.max(orders.length, 1)) * 1000) / 10 : 0;
+  const { data: confirmedToday = 0 } = useQuery({
+    queryKey: ["orders", storeId, "confirmed_today"],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      const { count, error } = await supabase
+        .from("order_events")
+        .select("order_id", { count: "exact", head: true })
+        .eq("store_id", storeId!)
+        .eq("type", "confirmation")
+        .eq("note", "answered")
+        .gte("created_at", start.toISOString());
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+  const rate =
+    confirmedToday + pending.length > 0
+      ? Math.round((confirmedToday / (confirmedToday + pending.length)) * 1000) / 10
+      : 0;
 
   const handleConfirm = (id: string) => {
     recordConfirmation.mutate(

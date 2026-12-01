@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
-import { useOrders, useShipments, useCreateShipment, useUpdateShipment } from "@/hooks/use-data";
+import { useOrdersByStatus, useShipments, useCreateShipment, useUpdateShipment } from "@/hooks/use-data";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { downloadCsv } from "@/lib/csv";
@@ -35,8 +35,8 @@ function ShipmentsPage() {
   const { storeId } = useAuth();
   const statusLabel = (s: string) => (t.shipments as any)[s] ?? s;
   const { data: shipments = [], isLoading } = useShipments();
-  const { data: ordersData } = useOrders();
-  const orders = ordersData?.pages.flat() ?? [];
+  const { data: ordersData } = useOrdersByStatus(["new", "confirmed"]);
+  const orders = ordersData ?? [];
   const createShipment = useCreateShipment();
   const updateShipment = useUpdateShipment();
 

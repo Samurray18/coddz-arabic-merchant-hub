@@ -102,6 +102,45 @@ export function useOrders() {
 }
 
 /**
+ * Full order set for analytics and other screens that must not be limited to
+ * the first page. Shares the `["orders", storeId]` prefix so existing
+ * invalidations (mutations and realtime) refresh it automatically.
+ */
+export function useAllOrders() {
+  const { storeId } = useAuth();
+  return useQuery({
+    queryKey: ["orders", storeId, "all"],
+    enabled: !!storeId,
+    queryFn: () =>
+      fetchAllOrderPages((offset) =>
+        supabase
+          .from("orders")
+          .select(ORDER_SELECT)
+          .eq("store_id", storeId!)
+          .order("created_at", { ascending: false }),
+      ),
+  });
+}
+
+/** Every order matching one of the given statuses, across all pages. */
+export function useOrdersByStatus(statuses: Order["status"][]) {
+  const { storeId } = useAuth();
+  return useQuery({
+    queryKey: ["orders", storeId, "status", ...statuses],
+    enabled: !!storeId,
+    queryFn: () =>
+      fetchAllOrderPages((offset) =>
+        supabase
+          .from("orders")
+          .select(ORDER_SELECT)
+          .eq("store_id", storeId!)
+          .in("status", statuses)
+          .order("created_at", { ascending: false }),
+      ),
+  });
+}
+
+/**
  * Dashboard charts and lists need every order in the visible window plus all
  * pending orders, even when an established store has more than one page.
  */
@@ -179,17 +218,30 @@ export function useSaveProduct() {
     mutationFn: async (product: Partial<Product> & { id?: string }) => {
       if (!storeId) throw new Error("No store");
       const payload = productToPayload(product);
+      // Products keep real columns in sync with the JSON payload so edits
+      // survive a reload and dashboard/inventory reads stay accurate.
+      const row: Record<string, unknown> = { payload: payload as any };
+      if (product.name !== undefined) row["name"] = product.name;
+      if (product.sku !== undefined) row["sku"] = product.sku || null;
+      if (product.category !== undefined) row["category"] = product.category || null;
+      if (product.price !== undefined) row["price"] = Number(product.price) || 0;
+      if (product.cost !== undefined) row["cost"] = Number(product.cost) || 0;
+      if (product.stock !== undefined) row["stock"] = Number(product.stock) || 0;
+      if (product.lowStockThreshold !== undefined) {
+        row["low_stock_threshold"] = Number(product.lowStockThreshold) || 5;
+      }
+
       if (product.id) {
         const { error } = await supabase
           .from("products")
-          .update({ payload: payload as any })
+          .update(row as any)
           .eq("id", product.id)
           .eq("store_id", storeId);
         if (error) throw error;
       } else {
         const { error } = await supabase
           .from("products")
-          .insert({ payload: payload as any, store_id: storeId });
+          .insert({ ...row, store_id: storeId } as any);
         if (error) throw error;
       }
     },
@@ -372,11 +424,11 @@ export interface CustomerAgg {
   blacklisted: boolean;
 }
 
-export function useCustomers() {
+export function useCustomers(options: { enabled?: boolean } = {}) {
   const { storeId } = useAuth();
   return useQuery({
     queryKey: ["customers", storeId],
-    enabled: !!storeId,
+    enabled: !!storeId && (options.enabled ?? true),
     queryFn: async (): Promise<CustomerAgg[]> => {
       // read all orders in pages of 1000, cap 20000
       const all: any[] = [];

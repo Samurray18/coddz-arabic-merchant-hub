@@ -19,18 +19,30 @@ export const Route = createFileRoute("/products")({
       <ProductsPage />
     </RequireAuth>
   ),
-  head: () => ({ meta: [{ title: "Products â€” COD YOU" }] }),
+  head: () => ({ meta: [{ title: "Products — COD YOU" }] }),
 });
 
 const fieldClass =
   "w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none";
+
+const DEFAULT_CATEGORY = "إلكترونيات";
+const CATEGORY_OPTIONS = [
+  { value: "إلكترونيات", key: "categoryElectronics" },
+  { value: "إكسسوارات", key: "categoryAccessories" },
+  { value: "أجهزة منزلية", key: "categoryHome" },
+  { value: "ملابس وأحذية", key: "categoryClothing" },
+] as const;
+
+function productThreshold(product: Product) {
+  return product.lowStockThreshold ?? 5;
+}
 
 const emptyForm = {
   name: "",
   price: "",
   cost: "",
   stock: "",
-  category: "Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠØ§Øª",
+  category: DEFAULT_CATEGORY,
   sku: "",
   image: "watch",
   variants: "",
@@ -40,7 +52,7 @@ const emptyForm = {
 function ProductsPage() {
   const { t } = useLanguage();
   const { storeId } = useAuth();
-  const { data: productsData, isLoading } = useProducts();
+  const { data: productsData, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useProducts();
   const { data: role } = useUserRole();
   const canManageProducts = role !== "agent";
   const products = productsData?.pages.flat() ?? [];
@@ -124,10 +136,11 @@ function ProductsPage() {
         price: Number(form.price) || 0,
         cost: Number(form.cost) || 0,
         stock: Number(form.stock) || 0,
-        category: form.category || "Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠØ§Øª",
+        category: form.category || DEFAULT_CATEGORY,
         sku: form.sku,
         image: form.image,
         variants: form.variants,
+        lowStockThreshold: form.lowStockThreshold ? Number(form.lowStockThreshold) : 5,
       });
       setEditOpen(false);
       toast.success(t.products.save);
@@ -229,17 +242,17 @@ function ProductsPage() {
                         {product.name}
                       </h2>
                       <p className="font-body text-label-sm text-on-surface-variant">
-                        {product.sku} Â· {product.category}
+                        {product.sku} · {product.category}
                       </p>
                     </div>
                     <span
                       className={`shrink-0 rounded-full px-2.5 py-0.5 font-body text-label-sm ${
-                        product.stock < 10
+                        product.stock <= productThreshold(product)
                           ? "bg-error-container text-on-error-container"
                           : "bg-success-container text-on-success-container"
                       }`}
                     >
-                      {product.stock < 10 ? t.products.lowStock : t.products.inStock}
+                      {product.stock <= productThreshold(product) ? t.products.lowStock : t.products.inStock}
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-2">
@@ -296,6 +309,18 @@ function ProductsPage() {
                   </div>
               </article>
             ))}
+            {hasNextPage && (
+              <div className="flex justify-center sm:col-span-2 xl:col-span-3">
+                <button
+                  type="button"
+                  onClick={() => fetchNextPage()}
+                  disabled={isFetchingNextPage}
+                  className="rounded-md border border-outline-variant bg-surface-container-lowest px-5 py-2.5 font-headline text-label-md text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-60"
+                >
+                  {isFetchingNextPage ? t.common.loading : t.common.loadMore}
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -449,11 +474,11 @@ function ProductsPage() {
                   value={form.category}
                   onChange={(event) => setForm({ ...form, category: event.target.value })}
                 >
-                  <option value="">{t.products.categoryElectronics}</option>
-                  <option value="Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠØ§Øª">{t.products.categoryElectronics}</option>
-                  <option value="Ø¥ÙƒØ³Ø³ÙˆØ§Ø±Ø§Øª">{t.products.categoryAccessories}</option>
-                  <option value="Ø£Ø¬Ù‡Ø²Ø© Ù…Ù†Ø²Ù„ÙŠØ©">{t.products.categoryHome}</option>
-                  <option value="Ù…Ù„Ø§Ø¨Ø³ ÙˆØ£Ø­Ø°ÙŠØ©">{t.products.categoryClothing}</option>
+                  {CATEGORY_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {t.products[option.key]}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label className="flex flex-col gap-1">
@@ -490,7 +515,7 @@ function ProductsPage() {
                   type="number"
                   min="0"
                   className={fieldClass}
-                  placeholder="10"
+                  placeholder="5"
                   value={form.lowStockThreshold ?? ""}
                   onChange={(event) =>
                     setForm({ ...form, lowStockThreshold: event.target.value } as any)
