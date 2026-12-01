@@ -162,7 +162,7 @@ function ShipmentsPage() {
           />
         ) : (
           <div className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
-            <table className="w-full border-collapse text-right">
+            <table className="w-full min-w-[640px] border-collapse text-right">
               <thead className="border-b border-outline-variant bg-surface-container-low">
                 <tr>
                   {[t.shipments.order, t.shipments.carrier, t.shipments.tracking, "COD", t.shipments.status, lang === "ar" ? "التاريخ" : lang === "fr" ? "Date" : "Date", t.shipments.actions].map((h) => (

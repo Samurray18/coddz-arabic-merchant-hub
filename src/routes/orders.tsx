@@ -455,7 +455,7 @@ function OrdersPage() {
               </div>
             )}
             <div className="w-full overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
-              <table className="w-full border-collapse text-right">
+              <table className="w-full min-w-[760px] border-collapse text-right">
                 <thead className="border-b border-outline-variant bg-surface-container-low">
                   <tr>
                     <th
