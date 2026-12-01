@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Area,
@@ -864,10 +864,17 @@ function DashboardPage() {
   const queryClient = useQueryClient();
   const copy = t.dashboard.morning;
   const now = useMemo(() => new Date(), []);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("dashboard_notifications_read");
+      if (raw) setReadNotifications(new Set(JSON.parse(raw)));
+    } catch {}
+  }, []);
   const attentionRef = useRef<HTMLElement>(null);
   const [period, setPeriod] = useState<DashboardPeriod>("today");
   const [sendOrder, setSendOrder] = useState<Order | null>(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [readNotifications, setReadNotifications] = useState<Set<string>>(() => new Set());
 
   const { data: productsData, isLoading: productsLoading, isError: productsError } = useProducts();
   const products = productsData?.pages.flat() ?? [];
@@ -1060,7 +1067,29 @@ function DashboardPage() {
   );
   const inProgressCount = inProgressOrders.length;
   const inProgressAmount = inProgressOrders.reduce((sum, order) => sum + Number(order.amount ?? 0), 0);
+  const returnedShipmentsCount = shipments.filter((shipment: any) => String(shipment.status) === "returned").length;
+  const lowStockCount = products.filter((product) => Number(product.stock ?? 0) <= Number(product.lowStockThreshold ?? 5)).length;
   const flowCounts = getStatusCounts(flowStats);
+  const notificationItems = [
+    { id: "pending-confirmation", label: copy.pendingConfirmation, count: flowCounts.new, to: "/confirmation", tone: "warning" },
+    {
+      id: "returned-shipments",
+      label: lang === "ar" ? "شحنات مرتجعة" : lang === "fr" ? "Expéditions retournées" : "Returned shipments",
+      count: returnedShipmentsCount,
+      to: "/shipments",
+      tone: "error",
+    },
+    { id: "low-stock", label: copy.lowStock, count: lowStockCount, to: "/inventory", tone: "error" },
+  ].filter((item) => item.count > 0);
+  const unreadNotificationCount = notificationItems.filter((item) => !readNotifications.has(item.id)).length;
+  const markNotificationsRead = () => {
+    const next = new Set(readNotifications);
+    notificationItems.forEach((item) => next.add(item.id));
+    setReadNotifications(next);
+    try {
+      localStorage.setItem("dashboard_notifications_read", JSON.stringify([...next]));
+    } catch {}
+  };
   const currentKpis = computeDashboardKpis(currentStats);
   const previousKpis = computeDashboardKpis(previousStats);
   const currentConfirmRate = confirmRateFromCounts(getStatusCounts(currentStats));
@@ -1165,15 +1194,23 @@ function DashboardPage() {
               className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
             >
               <span className="material-symbols-outlined text-[20px]">notifications</span>
-              {attentionTotal > 0 && (
+              {unreadNotificationCount > 0 && (
                 <span
                   dir="ltr"
                   className="absolute -start-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums"
                 >
-                  {attentionTotal}
+                  {unreadNotificationCount}
                 </span>
               )}
             </button>
+            {notificationsOpen && (
+              <button
+                type="button"
+                aria-label={t.common.close}
+                onClick={() => setNotificationsOpen(false)}
+                className="fixed inset-0 z-30 cursor-default bg-transparent"
+              />
+            )}
             {notificationsOpen && (
               <div className="absolute end-0 top-12 z-40 w-80 rounded-xl border border-outline-variant bg-surface-container-lowest p-3 shadow-xl">
                 <div className="mb-2 flex items-center justify-between">
@@ -1187,46 +1224,41 @@ function DashboardPage() {
                     <span className="material-symbols-outlined text-[18px]">close</span>
                   </button>
                 </div>
-                <ul className="flex flex-col gap-gutter-xs">
-                  <li>
-                    <Link
-                      to="/confirmation"
-                      onClick={() => setNotificationsOpen(false)}
-                      className="flex items-center justify-between rounded-md px-3 py-2 hover:bg-surface-container-low"
+                {notificationItems.length ? (
+                  <>
+                    <ul className="flex flex-col gap-gutter-xs">
+                      {notificationItems.map((item) => (
+                        <li key={item.id}>
+                          <Link
+                            to={item.to}
+                            onClick={() => {
+                              setNotificationsOpen(false);
+                              markNotificationsRead();
+                            }}
+                            className="flex items-center justify-between rounded-md px-3 py-2 hover:bg-surface-container-low"
+                          >
+                            <span className="font-body text-body-md text-on-surface">{item.label}</span>
+                            <span
+                              className={`font-headline text-label-md tabular-nums ${
+                                item.tone === "warning" ? "text-warning" : "text-error"
+                              }`}
+                            >
+                              {item.count}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={markNotificationsRead}
+                      className="mt-2 w-full rounded-md border border-outline-variant px-3 py-2 font-headline text-label-md text-primary transition-colors hover:bg-surface-container-low"
                     >
-                      <span className="font-body text-body-md text-on-surface">{copy.pendingConfirmation}</span>
-                      <span className="font-headline text-label-md text-warning tabular-nums">{flowCounts.new}</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/shipments"
-                      onClick={() => setNotificationsOpen(false)}
-                      className="flex items-center justify-between rounded-md px-3 py-2 hover:bg-surface-container-low"
-                    >
-                      <span className="font-body text-body-md text-on-surface">
-                        {lang === "ar" ? "شحنات مرتجعة" : lang === "fr" ? "Expéditions retournées" : "Returned shipments"}
-                      </span>
-                      <span className="font-headline text-label-md text-error tabular-nums">
-                        {shipments.filter((shipment: any) => String(shipment.status) === "returned").length}
-                      </span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/inventory"
-                      onClick={() => setNotificationsOpen(false)}
-                      className="flex items-center justify-between rounded-md px-3 py-2 hover:bg-surface-container-low"
-                    >
-                      <span className="font-body text-body-md text-on-surface">{copy.lowStock}</span>
-                      <span className="font-headline text-label-md text-error tabular-nums">
-                        {products.filter((product) => Number(product.stock ?? 0) <= Number(product.lowStockThreshold ?? 5)).length}
-                      </span>
-                    </Link>
-                  </li>
-                </ul>
-                {attentionTotal === 0 && (
-                  <p className="mt-2 font-body text-body-md text-on-surface-variant">{copy.allClear}</p>
+                      {lang === "ar" ? "تحديد الكل كمقروء" : lang === "fr" ? "Tout marquer comme lu" : "Mark all as read"}
+                    </button>
+                  </>
+                ) : (
+                  <p className="font-body text-body-md text-on-surface-variant">{copy.allClear}</p>
                 )}
               </div>
             )}
