@@ -582,25 +582,18 @@ export function useStockMovements() {
 }
 
 export function useAdjustStock() {
-  const { storeId, user } = useAuth();
+  const { storeId } = useAuth();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: { productId: string; delta: number; reason: string }) => {
-      const t = getStoredT();
       if (!storeId) throw new Error("No store");
-      const { error } = await (supabase as any).rpc("adjust_stock", {
+      const { data, error } = await supabase.rpc("adjust_stock", {
         p_product_id: input.productId,
-        p_delta: input.delta,
+        p_change: input.delta,
+        p_reason: input.reason || "adjustment",
       });
       if (error) throw error;
-      const { error: mvErr } = await (supabase as any).from("stock_movements").insert({
-        store_id: storeId,
-        product_id: input.productId,
-        change: input.delta,
-        reason: input.reason || "adjustment",
-        created_by: user?.id ?? null,
-      });
-      if (mvErr) toast.warning(mvErr.message ?? t.common.movementLogError);
+      return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products", storeId] });
