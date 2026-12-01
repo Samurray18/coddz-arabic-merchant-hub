@@ -35,6 +35,7 @@ import {
   buildActivities,
   buildAttentionItems,
   buildCollection,
+  dateKey,
   buildDailySeries,
   buildTopProducts,
   confirmRateFromCounts,
@@ -268,6 +269,7 @@ export function KpiCard({
   color,
   title,
   showTrend = true,
+  secondary,
 }: {
   label: string;
   value: ReactNode;
@@ -276,6 +278,7 @@ export function KpiCard({
   color: string;
   title: string;
   showTrend?: boolean;
+  secondary?: string | undefined;
 }) {
   return (
     <article className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
@@ -287,6 +290,9 @@ export function KpiCard({
         <span className="font-headline text-headline-md text-on-surface tabular-nums">{value}</span>
         {showTrend && <TrendBadge value={trend} title={title} />}
       </div>
+      {secondary && (
+        <p className="font-body text-body-md text-on-surface-variant tabular-nums">{secondary}</p>
+      )}
     </article>
   );
 }
@@ -940,14 +946,23 @@ function DashboardPage() {
     queryKey: ["dashboard_shipments", storeId],
     enabled: !!storeId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
-        .from("shipments")
-        .select("carrier, cod_amount, collected, created_at")
-        .eq("store_id", storeId!)
-        .order("created_at", { ascending: false })
-        .limit(50);
-      if (error) throw error;
-      return data ?? [];
+      const all: any[] = [];
+      let offset = 0;
+      const pageSize = 500;
+      for (;;) {
+        const { data, error } = await (supabase as any)
+          .from("shipments")
+          .select("carrier, cod_amount, collected, created_at")
+          .eq("store_id", storeId!)
+          .order("created_at", { ascending: false })
+          .range(offset, offset + pageSize - 1);
+        if (error) throw error;
+        const rows = data ?? [];
+        all.push(...rows);
+        if (rows.length < pageSize) break;
+        offset += rows.length;
+      }
+      return all;
     },
   });
 
@@ -1015,6 +1030,20 @@ function DashboardPage() {
     [flowStats, orders, products, copy, now],
   );
   const attentionTotal = attentionItems.reduce((sum, item) => sum + item.count, 0);
+  const inProgressOrders = useMemo(
+    () =>
+      orders.filter((order) => {
+        const key = dateKey(parseOrderDate(order, now));
+        return (
+          key >= currentRange.from &&
+          key <= currentRange.to &&
+          (order.status === "new" || order.status === "confirmed" || order.status === "shipped")
+        );
+      }),
+    [orders, currentRange, now],
+  );
+  const inProgressCount = inProgressOrders.length;
+  const inProgressAmount = inProgressOrders.reduce((sum, order) => sum + Number(order.amount ?? 0), 0);
   const flowCounts = getStatusCounts(flowStats);
   const currentKpis = computeDashboardKpis(currentStats);
   const previousKpis = computeDashboardKpis(previousStats);
@@ -1036,6 +1065,11 @@ function DashboardPage() {
       value: <Money value={hasOrders ? currentKpis.revenue : 0} />,
       trend: hasOrders ? percentChange(currentKpis.revenue, previousKpis.revenue) : 0,
       color: "#2c6e49",
+      secondary: hasOrders
+        ? copy.inProgress
+            .replace("{count}", String(inProgressCount))
+            .replace("{amount}", formatDA(inProgressAmount, lang))
+        : undefined,
     },
     {
       key: "profit",
@@ -1169,6 +1203,7 @@ function DashboardPage() {
               color={kpi.color}
               title={copy.vsPrevious}
               showTrend={hasOrders}
+              secondary={kpi.secondary}
             />
           ))}
         </section>

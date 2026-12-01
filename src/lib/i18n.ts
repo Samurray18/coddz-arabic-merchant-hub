@@ -249,6 +249,7 @@ export interface TranslationBundle {
       fixThem: string;
       allClear: string;
       sales: string;
+      inProgress: string;
       netProfit: string;
       confirmRate: string;
       vsPrevious: string;
@@ -1036,7 +1037,8 @@ const arBase = {
       unverifiedWilaya: "طلبات بولاية غير مؤكدة",
       fixThem: "صحّحها",
       allClear: "كل شيء تمام",
-      sales: "المبيعات",
+      sales: "المبيعات المسلّمة",
+      inProgress: "قيد التنفيذ: {count} طلب · {amount} دج",
       netProfit: "صافي الربح",
       confirmRate: "نسبة التأكيد",
       vsPrevious: "مقارنة بالفترة السابقة",
@@ -1759,7 +1761,8 @@ const frBase = {
       unverifiedWilaya: "commandes avec wilaya non vérifiée",
       fixThem: "Corriger",
       allClear: "Tout est en ordre",
-      sales: "Chiffre d’affaires",
+      sales: "Ventes livrées",
+      inProgress: "En cours : {count} commande · {amount} DA",
       netProfit: "Bénéfice net",
       confirmRate: "Taux de confirmation",
       vsPrevious: "vs période précédente",
@@ -2189,7 +2192,8 @@ const enBase = {
       unverifiedWilaya: "orders with unverified wilaya",
       fixThem: "Fix them",
       allClear: "All clear",
-      sales: "Sales",
+      sales: "Delivered sales",
+      inProgress: "In progress: {count} order · {amount} DA",
       netProfit: "Net profit",
       confirmRate: "Confirmation rate",
       vsPrevious: "vs previous period",

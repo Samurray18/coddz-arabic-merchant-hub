@@ -10,6 +10,8 @@ import {
   PeriodSelector,
 } from "@/routes/dashboard";
 import type { AttentionItem, DashboardPeriod } from "@/lib/dashboard-morning";
+import { buildTopProducts, buildCollection, buildAttentionItems } from "@/lib/dashboard-morning";
+import { getStoredT } from "@/lib/i18n";
 
 function withLanguage(ui: React.ReactNode) {
   return render(<LanguageProvider>{ui}</LanguageProvider>);
@@ -109,5 +111,55 @@ describe("Morning dashboard", () => {
     fireEvent.click(sevenDays);
     expect(sevenDays).toHaveAttribute("aria-pressed", "true");
     expect(thirtyDays).toHaveAttribute("aria-pressed", "false");
+  });
+});
+
+describe("Dashboard exactness with more than 50 orders", () => {
+  function makeOrders(count: number): Order[] {
+    const now = new Date("2026-11-30T12:00:00.000Z");
+    return Array.from({ length: count }, (_, index) => ({
+      id: `order-${index + 1}`,
+      store_id: "store-1",
+      number: String(1000 + index),
+      name: `Customer ${index + 1}`,
+      phone: "0550000000",
+      wilaya: "16",
+      commune: "Alger",
+      product: index < 30 ? "ساعة ذكية" : index < 45 ? "هاتف" : "ملحق",
+      amount: 1000 + index,
+      status: index % 7 === 0 ? "delivered" : index % 5 === 0 ? "shipped" : "new",
+      carrier: index % 2 === 0 ? "yalidine" : "zrexpress",
+      date: "2026-11-30",
+      created_at: new Date(now.getTime() - index * 60_000).toISOString(),
+      source: "manual",
+    }));
+  }
+
+  it("counts top products across all loaded orders", () => {
+    const orders = makeOrders(60);
+    const rows = buildTopProducts(orders, [], 4);
+    const smartWatch = rows.find((row) => row.name === "ساعة ذكية");
+    expect(smartWatch?.units).toBe(30);
+    expect(rows.reduce((sum, row) => sum + row.units, 0)).toBeGreaterThanOrEqual(60);
+  });
+
+  it("aggregates carrier cash across all loaded orders", () => {
+    const orders = makeOrders(60);
+    const summary = buildCollection(orders, []);
+    const total = orders
+      .filter((order) => order.status === "new" || order.status === "confirmed" || order.status === "shipped")
+      .reduce((sum, order) => sum + Number(order.amount ?? 0), 0);
+    expect(summary.pending).toBe(total);
+    expect(summary.carriers.length).toBeGreaterThan(0);
+  });
+
+  it("uses aggregate pending count instead of loaded order length", () => {
+    const orders = makeOrders(60);
+    const stats = {
+      orders_by_status: { new: 70, confirmed: 5, shipped: 10, delivered: 20, returned: 2, canceled: 3 },
+    };
+    const items = buildAttentionItems({ stats, orders, products: [], copy: getStoredT().dashboard.morning, now: new Date("2026-11-30T12:00:00.000Z") });
+    const pending = items.find((item) => item.key === "confirm");
+    expect(pending?.count).toBe(70);
   });
 });
