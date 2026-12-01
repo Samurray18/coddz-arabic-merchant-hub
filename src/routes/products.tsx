@@ -344,10 +344,26 @@ function ProductsPage() {
                     className="hidden"
                     onChange={(e) => {
                       const f = e.target.files?.[0];
-                      if (f) {
-                        const url = URL.createObjectURL(f);
-                        setImagePreview(url);
-                      }
+                      if (!f) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        const src = String(reader.result ?? "");
+                        const img = new Image();
+                        img.onload = () => {
+                          const max = 320;
+                          const scale = Math.min(1, max / Math.max(img.width, img.height));
+                          const canvas = document.createElement("canvas");
+                          canvas.width = Math.max(1, Math.round(img.width * scale));
+                          canvas.height = Math.max(1, Math.round(img.height * scale));
+                          const ctx = canvas.getContext("2d");
+                          ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+                          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+                          setForm((prev) => ({ ...prev, image: dataUrl }));
+                          setImagePreview(dataUrl);
+                        };
+                        img.src = src;
+                      };
+                      reader.readAsDataURL(f);
                     }}
                   />
                 </label>

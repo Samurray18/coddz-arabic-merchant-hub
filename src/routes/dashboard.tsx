@@ -867,6 +867,7 @@ function DashboardPage() {
   const attentionRef = useRef<HTMLElement>(null);
   const [period, setPeriod] = useState<DashboardPeriod>("today");
   const [sendOrder, setSendOrder] = useState<Order | null>(null);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   const { data: productsData, isLoading: productsLoading, isError: productsError } = useProducts();
   const products = productsData?.pages.flat() ?? [];
@@ -1156,22 +1157,80 @@ function DashboardPage() {
         </div>
         <div className="flex flex-wrap items-center gap-gutter-md">
           <PeriodSelector value={period} onChange={setPeriod} />
-          <button
-            type="button"
-            aria-label={copy.notifications}
-            onClick={() => attentionRef.current?.scrollIntoView({ behavior: "smooth" })}
-            className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
-          >
-            <span className="material-symbols-outlined text-[20px]">notifications</span>
-            {attentionTotal > 0 && (
-              <span
-                dir="ltr"
-                className="absolute -start-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums"
-              >
-                {attentionTotal}
-              </span>
+          <div className="relative">
+            <button
+              type="button"
+              aria-label={copy.notifications}
+              onClick={() => setNotificationsOpen((open) => !open)}
+              className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
+            >
+              <span className="material-symbols-outlined text-[20px]">notifications</span>
+              {attentionTotal > 0 && (
+                <span
+                  dir="ltr"
+                  className="absolute -start-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums"
+                >
+                  {attentionTotal}
+                </span>
+              )}
+            </button>
+            {notificationsOpen && (
+              <div className="absolute end-0 top-12 z-40 w-80 rounded-xl border border-outline-variant bg-surface-container-lowest p-3 shadow-xl">
+                <div className="mb-2 flex items-center justify-between">
+                  <h3 className="font-headline text-title-md text-on-surface">{copy.notifications}</h3>
+                  <button
+                    type="button"
+                    aria-label={t.common.close}
+                    onClick={() => setNotificationsOpen(false)}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container-low"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">close</span>
+                  </button>
+                </div>
+                <ul className="flex flex-col gap-gutter-xs">
+                  <li>
+                    <Link
+                      to="/confirmation"
+                      onClick={() => setNotificationsOpen(false)}
+                      className="flex items-center justify-between rounded-md px-3 py-2 hover:bg-surface-container-low"
+                    >
+                      <span className="font-body text-body-md text-on-surface">{copy.pendingConfirmation}</span>
+                      <span className="font-headline text-label-md text-warning tabular-nums">{flowCounts.new}</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/shipments"
+                      onClick={() => setNotificationsOpen(false)}
+                      className="flex items-center justify-between rounded-md px-3 py-2 hover:bg-surface-container-low"
+                    >
+                      <span className="font-body text-body-md text-on-surface">
+                        {lang === "ar" ? "شحنات مرتجعة" : lang === "fr" ? "Expéditions retournées" : "Returned shipments"}
+                      </span>
+                      <span className="font-headline text-label-md text-error tabular-nums">
+                        {shipments.filter((shipment: any) => String(shipment.status) === "returned").length}
+                      </span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/inventory"
+                      onClick={() => setNotificationsOpen(false)}
+                      className="flex items-center justify-between rounded-md px-3 py-2 hover:bg-surface-container-low"
+                    >
+                      <span className="font-body text-body-md text-on-surface">{copy.lowStock}</span>
+                      <span className="font-headline text-label-md text-error tabular-nums">
+                        {products.filter((product) => Number(product.stock ?? 0) <= Number(product.lowStockThreshold ?? 5)).length}
+                      </span>
+                    </Link>
+                  </li>
+                </ul>
+                {attentionTotal === 0 && (
+                  <p className="mt-2 font-body text-body-md text-on-surface-variant">{copy.allClear}</p>
+                )}
+              </div>
             )}
-          </button>
+          </div>
           <Link
             to="/orders"
             hash="new-order"
