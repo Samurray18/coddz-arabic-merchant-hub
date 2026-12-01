@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthContext, type AuthContextValue } from "@/lib/auth-context";
 import { LanguageProvider } from "@/hooks/use-language";
@@ -161,6 +161,41 @@ describe("Auth redirect and dashboard render smoke tests", () => {
     renderWithProviders(<SignupWizard />, makeAuth({ storeLoaded: true, onboardingCompleted: true }));
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith({ to: "/dashboard", replace: true });
+    });
+  });
+
+  it("signing in with email navigates to the loading screen", async () => {
+    const AuthComponent = AuthRoute.options.component!;
+    renderWithProviders(<AuthComponent />, makeAuth({ user: null, storeLoaded: false }));
+    const inputs = Array.from(document.querySelectorAll("input"));
+    const emailInput = inputs[0] as HTMLInputElement;
+    const passwordInput = inputs[1] as HTMLInputElement;
+    fireEvent.change(emailInput, { target: { value: "merchant@example.com" } });
+    fireEvent.change(passwordInput, { target: { value: "secret" } });
+    fireEvent.submit(passwordInput.closest("form")!);
+    await waitFor(() => {
+      expect(navigateMock).toHaveBeenCalledWith({ to: "/loading", replace: true });
+    });
+  });
+
+  it("opens the dashboard notification dropdown", async () => {
+    const DashboardComponent = DashboardRoute.options.component!;
+    const { container } = renderWithProviders(
+      <DashboardComponent />,
+      makeAuth({
+        storeName: "متجر رمان",
+        storeWilaya: "16 - Alger",
+        user: { id: "u1", email: "owner@example.com", user_metadata: { full_name: "أمينة" } } as any,
+      }),
+    );
+    await waitFor(() => {
+      expect(container.textContent).toContain("متجر رمان · 16 - Alger");
+      expect(container.textContent).toContain("صباح الخير أمينة");
+    });
+    const bell = screen.getByRole("button", { name: /الإشعارات/ });
+    fireEvent.click(bell);
+    await waitFor(() => {
+      expect(screen.getByText(/تحديد الكل كمقروء/)).toBeInTheDocument();
     });
   });
 });
