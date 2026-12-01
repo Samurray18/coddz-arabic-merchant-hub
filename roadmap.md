@@ -28,4 +28,6 @@
 # Stock adjustment safety
 - [x] Adapt and apply the uploaded SQL using existing store permissions and atomic stock history
 - [x] Verify negative-stock rejection, quantity synchronization, and single-entry history with regression tests
-- [ ] Verify signed-in inventory adjustment — blocked by external Supabase session access
+- [x] Adapt order shipping/returns while preventing duplicate deductions and limiting restocks to prior deductions
+- [x] Verify aggregated shipping, repeated status changes, exact returns, and restock refusal with regression tests
+- [ ] Verify signed-in inventory and order-status adjustments — blocked by external Supabase session access
