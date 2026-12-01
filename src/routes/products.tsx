@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
 import { useProducts, useSaveProduct, useDeleteProduct } from "@/hooks/use-data";
+import { useAuth } from "@/lib/auth-context";
+import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { EmptyState } from "@/components/empty-state";
@@ -37,6 +39,7 @@ const emptyForm = {
 
 function ProductsPage() {
   const { t } = useLanguage();
+  const { storeId } = useAuth();
   const { data: productsData, isLoading } = useProducts();
   const products = productsData?.pages.flat() ?? [];
   const saveProduct = useSaveProduct();
@@ -342,9 +345,28 @@ function ProductsPage() {
                     type="file"
                     accept="image/*"
                     className="hidden"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const f = e.target.files?.[0];
                       if (!f) return;
+                      const localPreview = URL.createObjectURL(f);
+                      setImagePreview(localPreview);
+                      try {
+                        if (storeId) {
+                          const ext = f.name.split(".").pop() || "jpg";
+                          const path = `${storeId}/products/${Date.now()}.${ext}`;
+                          const { error: upErr } = await supabase.storage
+                            .from("logos")
+                            .upload(path, f, { upsert: true });
+                          if (!upErr) {
+                            const { data: pub } = supabase.storage.from("logos").getPublicUrl(path);
+                            const url = pub.publicUrl;
+                            setForm((prev) => ({ ...prev, image: url }));
+                            setImagePreview(url);
+                            return;
+                          }
+                        }
+                      } catch {}
+                      // Fallback to a resized data URL if storage upload is unavailable.
                       const reader = new FileReader();
                       reader.onload = () => {
                         const src = String(reader.result ?? "");
