@@ -36,7 +36,6 @@ import {
   buildAttentionItems,
   buildCollection,
   dateKey,
-  buildDailySeries,
   buildTopProducts,
   confirmRateFromCounts,
   formatOrderAge,
@@ -927,6 +926,20 @@ function DashboardPage() {
     },
   });
 
+  const { data: dailyRows = [], isError: dailySeriesError } = useQuery({
+    queryKey: ["dashboard_daily_series", storeId, chartRange.from, chartRange.to],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("get_dashboard_daily_series", {
+        _store_id: storeId,
+        _from: chartRange.from,
+        _to: chartRange.to,
+      });
+      if (error) throw error;
+      return Array.isArray(data) ? data : [];
+    },
+  });
+
   const { data: events = [], isError: eventsError } = useQuery({
     queryKey: ["dashboard_order_events", storeId],
     enabled: !!storeId,
@@ -999,6 +1012,7 @@ function DashboardPage() {
     statsError ||
     currentStatsError ||
     previousStatsError ||
+    dailySeriesError ||
     eventsError ||
     shipmentsError ||
     profilesError ||
@@ -1008,6 +1022,7 @@ function DashboardPage() {
     void queryClient.invalidateQueries({ queryKey: ["dashboard_orders", storeId] });
     void queryClient.invalidateQueries({ queryKey: ["products", storeId] });
     void queryClient.invalidateQueries({ queryKey: ["dashboard_stats", storeId] });
+    void queryClient.invalidateQueries({ queryKey: ["dashboard_daily_series", storeId] });
     void queryClient.invalidateQueries({ queryKey: ["dashboard_order_events", storeId] });
     void queryClient.invalidateQueries({ queryKey: ["dashboard_shipments", storeId] });
     void queryClient.invalidateQueries({ queryKey: ["dashboard_profiles", storeId] });
@@ -1051,8 +1066,20 @@ function DashboardPage() {
   const previousConfirmRate = confirmRateFromCounts(getStatusCounts(previousStats));
 
   const dailySeries = useMemo(
-    () => buildDailySeries(orders, currentStats, 30, now),
-    [orders, currentStats, now],
+    () =>
+      (dailyRows ?? []).map((row: any) => {
+        const date = new Date(`${row.day}T00:00:00`);
+        return {
+          key: dateKey(date),
+          label: `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`,
+          sales: Number(row.sales ?? 0),
+          profit: Number(row.profit ?? 0),
+          confirmRate: 0,
+          deliveryRate: 0,
+          returnRate: 0,
+        };
+      }),
+    [dailyRows],
   );
   const sparkWindow = period === "today" ? 7 : period === "7d" ? 7 : 30;
   const sparkSeries = dailySeries.slice(-sparkWindow);
