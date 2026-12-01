@@ -1083,50 +1083,44 @@ function DashboardPage() {
   );
 
   return (
-    <DashboardShell
-      storeLabel={headerStoreLabel}
-      renderDesktopHeader={({ liveBadge, themeToggle }) => (
-        <div className="flex flex-wrap items-center justify-between gap-gutter-md">
-          <div className="min-w-0">
-            <h1 className="truncate font-headline text-headline-lg text-on-surface">
-              {copy.greeting.replace("{name}", merchantName)}
-            </h1>
-            <bdi dir="ltr" className="font-body text-body-md text-on-surface-variant">
-              {formatDate(now, lang)}
-            </bdi>
-          </div>
-          <div className="flex flex-wrap items-center gap-gutter-md">
-            {liveBadge}
-            <PeriodSelector value={period} onChange={setPeriod} />
-            {themeToggle}
-            <button
-              type="button"
-              aria-label={copy.notifications}
-              onClick={() => attentionRef.current?.scrollIntoView({ behavior: "smooth" })}
-              className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
-            >
-              <span className="material-symbols-outlined text-[20px]">notifications</span>
-              {attentionTotal > 0 && (
-                <span
-                  dir="ltr"
-                  className="absolute -start-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums"
-                >
-                  {attentionTotal}
-                </span>
-              )}
-            </button>
-            <Link
-              to="/orders"
-              hash="new-order"
-              className="inline-flex shrink-0 items-center justify-center gap-1 rounded-md bg-primary px-3.5 py-2.5 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-success"
-            >
-              <span aria-hidden="true">+</span>
-              {t.orders.newOrder}
-            </Link>
-          </div>
+    <DashboardShell storeLabel={headerStoreLabel}>
+      <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div className="min-w-0">
+          <h1 className="truncate font-headline text-headline-lg text-on-surface">
+            {copy.greeting.replace("{name}", merchantName)}
+          </h1>
+          <bdi dir="ltr" className="font-body text-body-md text-on-surface-variant">
+            {formatDate(now, lang)}
+          </bdi>
         </div>
-      )}
-    >
+        <div className="flex flex-wrap items-center gap-gutter-md">
+          <PeriodSelector value={period} onChange={setPeriod} />
+          <button
+            type="button"
+            aria-label={copy.notifications}
+            onClick={() => attentionRef.current?.scrollIntoView({ behavior: "smooth" })}
+            className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
+          >
+            <span className="material-symbols-outlined text-[20px]">notifications</span>
+            {attentionTotal > 0 && (
+              <span
+                dir="ltr"
+                className="absolute -start-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums"
+              >
+                {attentionTotal}
+              </span>
+            )}
+          </button>
+          <Link
+            to="/orders"
+            hash="new-order"
+            className="inline-flex shrink-0 items-center justify-center gap-1 rounded-md bg-primary px-3.5 py-2.5 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-success"
+          >
+            <span aria-hidden="true">+</span>
+            {t.orders.newOrder}
+          </Link>
+        </div>
+      </div>
       <div className="flex flex-col gap-gutter-xl">
         {hasDataError && (
           <div
