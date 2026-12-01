@@ -101,9 +101,13 @@ interface DashboardShellProps {
   storeLabel?: string;
   /** Replaces the desktop header while keeping shared live/theme controls. */
   renderDesktopHeader?: (controls: ShellHeaderControls) => React.ReactNode;
+  /** Optional unread notification count for the mobile header bell. */
+  notificationCount?: number;
+  /** Opens the notification center from the mobile header. */
+  onNotificationsOpen?: () => void;
 }
 
-export function DashboardShell({ children, storeLabel, renderDesktopHeader }: DashboardShellProps) {
+export function DashboardShell({ children, storeLabel, renderDesktopHeader, notificationCount = 0, onNotificationsOpen }: DashboardShellProps) {
   const { t, lang, setLang } = useLanguage();
   const { user, signOut, storeName, storeWilaya } = useAuth();
   const { status } = useRealtime();
@@ -300,6 +304,21 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader }: Da
               </div>
             </div>
             <div className="flex items-center gap-gutter-sm">
+              {onNotificationsOpen && (
+                <button
+                  type="button"
+                  onClick={onNotificationsOpen}
+                  aria-label={t.dashboard.morning.notifications}
+                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
+                >
+                  <span className="material-symbols-outlined text-[20px]">notifications</span>
+                  {notificationCount > 0 && (
+                    <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums">
+                      {notificationCount}
+                    </span>
+                  )}
+                </button>
+              )}
               <LiveBadge compact />
               <ThemeToggle compact />
               <button

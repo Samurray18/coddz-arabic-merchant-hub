@@ -1192,7 +1192,11 @@ function DashboardPage() {
   }
 
   return (
-    <DashboardShell storeLabel={headerStoreLabel}>
+    <DashboardShell
+      storeLabel={headerStoreLabel}
+      notificationCount={unreadNotificationCount}
+      onNotificationsOpen={() => setNotificationsOpen(true)}
+    >
       <div className="flex flex-wrap items-center justify-between gap-gutter-md">
         <div className="min-w-0">
           <h1 className="truncate font-headline text-headline-lg text-on-surface">
