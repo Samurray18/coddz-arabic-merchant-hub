@@ -244,6 +244,12 @@ function RootComponent() {
     });
 
     const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN") {
+        const path = typeof window !== "undefined" ? window.location.pathname : "";
+        if (path === "/auth" || path === "/auth/callback") {
+          router.navigate({ to: "/loading", replace: true });
+        }
+      }
       if (
         event === "INITIAL_SESSION" ||
         event === "SIGNED_IN" ||
