@@ -31,10 +31,11 @@ function AuthPage() {
   const brand = lang === "ar" ? BRAND_NAME_AR : BRAND_NAME;
 
   useEffect(() => {
+    if (loading) return;
     if (user && storeLoaded) {
       navigate({ to: onboardingCompleted ? "/dashboard" : "/onboarding", replace: true });
     }
-  }, [user, storeLoaded, onboardingCompleted, navigate]);
+  }, [user, storeLoaded, onboardingCompleted, loading, navigate]);
 
   const handleGoogle = async () => {
     setGoogleLoading(true);
