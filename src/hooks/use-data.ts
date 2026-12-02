@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { rowToProduct, rowToOrder, productToPayload, orderToPayload, type Product, type Order } from "@/lib/domain";
 import { getStoredT } from "@/lib/i18n";
+import { algeriaDateISO, algeriaRangeBounds } from "@/lib/utils";
 import { toast } from "sonner";
 
 const ownOrderIds = new Set<string>();
@@ -150,16 +151,18 @@ export function useDashboardOrders(range: { from: string; to: string } | null) {
   const rangeQuery = useQuery({
     queryKey: ["dashboard_orders", storeId, "range", range?.from, range?.to],
     enabled: !!storeId && !!range,
-    queryFn: () =>
-      fetchAllOrderPages((offset) =>
+    queryFn: () => {
+      const bounds = algeriaRangeBounds(range!);
+      return fetchAllOrderPages((offset) =>
         supabase
           .from("orders")
           .select(ORDER_SELECT)
           .eq("store_id", storeId!)
-          .gte("created_at", `${range!.from}T00:00:00Z`)
-          .lte("created_at", `${range!.to}T23:59:59.999999Z`)
+          .gte("created_at", bounds.from)
+          .lte("created_at", bounds.to)
           .order("created_at", { ascending: false }),
-      ),
+      );
+    },
   });
 
   const pendingQuery = useQuery({
@@ -673,7 +676,7 @@ export function useAddAdSpend() {
         store_id: storeId,
         amount: input.amount,
         platform: input.platform,
-        date: input.date ?? new Date().toISOString().slice(0, 10),
+        date: input.date ?? algeriaDateISO(),
       });
       if (error) throw error;
     },

@@ -1,4 +1,5 @@
 import type { OrderStatus } from "./coddz";
+import { algeriaDateISO } from "./utils";
 
 export interface Product {
   id: string;
@@ -136,7 +137,7 @@ export function rowToOrder(row: {
     tracking_number:
       row.tracking_number ??
       (typeof p["tracking_number"] === "string" ? p["tracking_number"] : null),
-    date: String(p["date"] || dateValue.slice(0, 10) || new Date().toISOString().slice(0, 10)),
+    date: String(p["date"] || dateValue.slice(0, 10) || algeriaDateISO()),
     source: row.source ?? String(p["source"] ?? "manual"),
     flags: (row.flags as any) ?? (p["flags"] as any) ?? null,
     created_at: row.created_at,

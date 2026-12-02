@@ -8,26 +8,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { WILAYAS } from "@/lib/coddz";
-
-const PREF_AUTO_CONFIRM = "settings_auto_confirm";
-const PREF_SMS_ON_DELIVERY = "settings_sms_on_delivery";
-const PREF_LOW_STOCK_ALERT = "settings_low_stock_alert";
-
-function readFlag(key: string, fallback: boolean) {
-  if (typeof window === "undefined") return fallback;
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw == null ? fallback : raw === "1";
-  } catch {
-    return fallback;
-  }
-}
-
-function writeFlag(key: string, value: boolean) {
-  try {
-    window.localStorage.setItem(key, value ? "1" : "0");
-  } catch {}
-}
+import {
+  PREF_AUTO_CONFIRM,
+  PREF_LOW_STOCK_ALERT,
+  PREF_SMS_ON_DELIVERY,
+  readFlag,
+  writeFlag,
+} from "@/lib/preferences";
 
 export const Route = createFileRoute("/settings")({
   component: () => (

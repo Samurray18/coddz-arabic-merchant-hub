@@ -6,32 +6,44 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const fakeTables: Record<string, any[]> = {};
 const shipmentInserts: any[] = [];
+const queryFilters: { table: string; op: string; column: string; value: any }[] = [];
 
 vi.mock("@/integrations/supabase/client", () => {
   const supabase: any = {
     from: (table: string) => {
       const rows: any[] = fakeTables[table] ?? [];
       let statusFilter: string | undefined;
+      let statusesFilter: string[] | undefined;
       let createdFrom: string | undefined;
       let createdTo: string | undefined;
       const filteredRows = () =>
-        rows.filter(
-          (row) =>
-            (!statusFilter || row.status === statusFilter) &&
-            (!createdFrom || String(row.created_at) >= createdFrom) &&
-            (!createdTo || String(row.created_at) <= createdTo),
-        );
+        rows.filter((row) => {
+          if (statusFilter && row.status !== statusFilter) return false;
+          if (statusesFilter && !statusesFilter.includes(row.status)) return false;
+          const created = new Date(String(row.created_at)).getTime();
+          if (createdFrom && created < new Date(createdFrom).getTime()) return false;
+          if (createdTo && created > new Date(createdTo).getTime()) return false;
+          return true;
+        });
       const chain: any = {
         select: () => chain,
         eq: (column: string, value: any) => {
+          queryFilters.push({ table, op: "eq", column, value });
           if (column === "status") statusFilter = String(value);
           return chain;
         },
-        gte: (_column: string, value: string) => {
+        in: (column: string, values: any[]) => {
+          queryFilters.push({ table, op: "in", column, value: values });
+          if (column === "status") statusesFilter = values.map(String);
+          return chain;
+        },
+        gte: (column: string, value: string) => {
+          queryFilters.push({ table, op: "gte", column, value });
           createdFrom = value;
           return chain;
         },
-        lte: (_column: string, value: string) => {
+        lte: (column: string, value: string) => {
+          queryFilters.push({ table, op: "lte", column, value });
           createdTo = value;
           return chain;
         },
@@ -57,7 +69,14 @@ vi.mock("@/integrations/supabase/client", () => {
   return { supabase };
 });
 
-import { useCustomers, useDashboardOrders, useShipments, useCreateShipment } from "@/hooks/use-data";
+import {
+  useAllOrders,
+  useCustomers,
+  useDashboardOrders,
+  useOrdersByStatus,
+  useShipments,
+  useCreateShipment,
+} from "@/hooks/use-data";
 
 function makeAuth(): AuthContextValue {
   return {
@@ -88,6 +107,7 @@ function makeWrapper() {
 describe("useDashboardOrders", () => {
   beforeEach(() => {
     fakeTables["orders"] = [];
+    queryFilters.length = 0;
   });
 
   it("loads all pages in the chart range plus pending orders outside it", async () => {
@@ -121,6 +141,101 @@ describe("useDashboardOrders", () => {
     expect(result.current.data).toHaveLength(121);
     expect(result.current.data.filter((order) => order.status === "new")).toHaveLength(61);
     expect(result.current.data.some((order) => order.id === "old-pending")).toBe(true);
+  });
+
+  it("uses Algeria day boundaries so local midnight is included", async () => {
+    fakeTables["orders"] = [
+      // 00:30 on 1 November in Algeria (still 31 October in UTC).
+      {
+        id: "start-of-range",
+        store_id: "s1",
+        payload: { number: "start" },
+        created_at: "2026-10-31T23:30:00Z",
+        total: 100,
+        status: "delivered",
+      },
+      // 00:30 on 1 December in Algeria, outside the November range.
+      {
+        id: "after-range",
+        store_id: "s1",
+        payload: { number: "after" },
+        created_at: "2026-11-30T23:30:00Z",
+        total: 100,
+        status: "delivered",
+      },
+      {
+        id: "inside",
+        store_id: "s1",
+        payload: { number: "inside" },
+        created_at: "2026-11-15T10:00:00Z",
+        total: 100,
+        status: "delivered",
+      },
+    ];
+
+    const { result } = renderHook(
+      () => useDashboardOrders({ from: "2026-11-01", to: "2026-11-30" }),
+      { wrapper: makeWrapper() },
+    );
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data.map((order) => order.id).sort()).toEqual(["inside", "start-of-range"]);
+    const gte = queryFilters.find((filter) => filter.table === "orders" && filter.op === "gte");
+    const lte = queryFilters.find((filter) => filter.table === "orders" && filter.op === "lte");
+    expect(gte?.value).toBe("2026-11-01T00:00:00+01:00");
+    expect(lte?.value).toBe("2026-11-30T23:59:59.999999+01:00");
+  });
+});
+
+describe("useAllOrders", () => {
+  beforeEach(() => {
+    fakeTables["orders"] = [];
+    queryFilters.length = 0;
+  });
+
+  it("loads every order across pages", async () => {
+    fakeTables["orders"] = Array.from({ length: 130 }, (_, index) => ({
+      id: `order-${index}`,
+      store_id: "s1",
+      payload: { number: String(index) },
+      created_at: "2026-11-15T10:00:00Z",
+      total: 100,
+      status: "delivered",
+    }));
+
+    const { result } = renderHook(() => useAllOrders(), { wrapper: makeWrapper() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data).toHaveLength(130);
+    expect(result.current.data?.[0]?.id).toBe("order-0");
+  });
+});
+
+describe("useOrdersByStatus", () => {
+  beforeEach(() => {
+    fakeTables["orders"] = [];
+    queryFilters.length = 0;
+  });
+
+  it("loads every matching status across pages", async () => {
+    fakeTables["orders"] = Array.from({ length: 120 }, (_, index) => ({
+      id: `order-${index}`,
+      store_id: "s1",
+      payload: { number: String(index) },
+      created_at: "2026-11-15T10:00:00Z",
+      total: 100,
+      status: index % 2 === 0 ? "shipped" : "new",
+    }));
+
+    const { result } = renderHook(() => useOrdersByStatus(["shipped", "delivered"]), {
+      wrapper: makeWrapper(),
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data).toHaveLength(60);
+    expect(result.current.data?.every((order) => order.status === "shipped")).toBe(true);
+    const statusFilter = queryFilters.find((filter) => filter.table === "orders" && filter.op === "in");
+    expect(statusFilter?.value).toEqual(["shipped", "delivered"]);
   });
 });
 

@@ -3,6 +3,7 @@ import commerceAsset from "@/assets/commerce.asset.json";
 import earbudsAsset from "@/assets/earbuds.asset.json";
 import shoesAsset from "@/assets/shoes.asset.json";
 import watchAsset from "@/assets/watch.asset.json";
+import { algeriaDateISO } from "@/lib/utils";
 
 export const BRAND_NAME = "COD YOU";
 export const BRAND_NAME_AR = "كود يو";
@@ -227,7 +228,7 @@ export function formatDate(value: string | Date | null | undefined, lang: Lang3 
   try {
     return new Intl.DateTimeFormat(locale, { year: "numeric", month: "2-digit", day: "2-digit", numberingSystem: "latn" }).format(d);
   } catch {
-    return d.toISOString().slice(0, 10);
+    return algeriaDateISO(d);
   }
 }
 

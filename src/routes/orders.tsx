@@ -27,6 +27,7 @@ import {
   type OrderStatus,
 } from "@/lib/coddz";
 import { downloadCsv } from "@/lib/csv";
+import { algeriaDateISO } from "@/lib/utils";
 
 export const Route = createFileRoute("/orders")({
   component: () => (
@@ -275,7 +276,7 @@ function OrdersPage() {
         o.date,
       ]),
     ];
-    downloadCsv(`orders-${selectedOrders.length}-${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    downloadCsv(`orders-${selectedOrders.length}-${algeriaDateISO()}.csv`, rows);
   };
 
   const handleCreate = async () => {
@@ -299,7 +300,7 @@ function OrdersPage() {
         carrier: form.carrier,
         status: "new",
         notes: form.notes,
-        date: new Date().toISOString().slice(0, 10),
+        date: algeriaDateISO(),
       });
       setCreateOpen(false);
       setForm({ ...emptyForm });
