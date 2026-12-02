@@ -1116,7 +1116,7 @@ function DashboardPage() {
     { id: "pending-confirmation", label: copy.pendingConfirmation, count: flowCounts.new, to: "/confirmation", tone: "warning" },
     {
       id: "returned-shipments",
-      label: lang === "ar" ? "شحنات مرتجعة" : lang === "fr" ? "Expéditions retournées" : "Returned shipments",
+      label: copy.returnedShipments,
       count: returnedShipmentsCount,
       to: "/shipments",
       tone: "error",
@@ -1338,7 +1338,7 @@ function DashboardPage() {
                       onClick={markNotificationsRead}
                       className="mt-2 w-full rounded-md border border-outline-variant px-3 py-2 font-headline text-label-md text-primary transition-colors hover:bg-surface-container-low"
                     >
-                      {lang === "ar" ? "تحديد الكل كمقروء" : lang === "fr" ? "Tout marquer comme lu" : "Mark all as read"}
+                      {copy.markAllRead}
                     </button>
                   </>
                 ) : (

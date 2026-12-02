@@ -31,7 +31,7 @@ const STATUS_CLASS: Record<string, string> = {
 };
 
 function ShipmentsPage() {
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
   const { storeId } = useAuth();
   const statusLabel = (s: string) => (t.shipments as any)[s] ?? s;
   const { data: shipments = [], isLoading } = useShipments();
@@ -130,11 +130,11 @@ function ShipmentsPage() {
         <div className="flex flex-wrap items-center gap-gutter-sm">
           {([
             ["all", t.orders.allStatuses],
-            ["stuck", lang === "ar" ? "عالقة" : lang === "fr" ? "Bloquées" : "Stuck"],
+            ["stuck", t.shipments.stuck],
             ["pending", statusLabel("pending")],
             ["delivered", statusLabel("delivered")],
             ["returned", statusLabel("returned")],
-            ["collected", lang === "ar" ? "تم التحصيل" : lang === "fr" ? "COD encaissé" : "COD collected"],
+            ["collected", t.shipments.codCollected],
           ] as const).map(([key, label]) => (
             <button
               key={key}
@@ -165,7 +165,7 @@ function ShipmentsPage() {
             <table className="w-full min-w-[640px] border-collapse text-right">
               <thead className="border-b border-outline-variant bg-surface-container-low">
                 <tr>
-                  {[t.shipments.order, t.shipments.carrier, t.shipments.tracking, "COD", t.shipments.status, lang === "ar" ? "التاريخ" : lang === "fr" ? "Date" : "Date", t.shipments.actions].map((h) => (
+                  {[t.shipments.order, t.shipments.carrier, t.shipments.tracking, "COD", t.shipments.status, t.shipments.date, t.shipments.actions].map((h) => (
                     <th key={h} className="px-4 py-3.5 font-body text-label-md text-on-surface-variant">{h}</th>
                   ))}
                 </tr>
@@ -184,7 +184,7 @@ function ShipmentsPage() {
                     <td className="px-4 py-3.5 font-headline text-label-lg tabular-nums text-on-surface">
                       <div className="flex flex-col gap-1">
                         <Money value={Number(s.cod_amount)} />
-                        {s.collected && <span className="w-fit rounded-full bg-accent-container px-2 py-0.5 font-body text-label-sm text-on-accent-container">{lang === "ar" ? "تم التحصيل" : lang === "fr" ? "Encaissé" : "Collected"}</span>}
+                        {s.collected && <span className="w-fit rounded-full bg-accent-container px-2 py-0.5 font-body text-label-sm text-on-accent-container">{t.shipments.collected}</span>}
                       </div>
                     </td>
                     <td className="px-4 py-3.5">
@@ -192,7 +192,7 @@ function ShipmentsPage() {
                         <span className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${STATUS_CLASS[s.status] ?? "bg-surface-container-low text-on-surface-variant"}`}>
                           {statusLabel(s.status)}
                         </span>
-                        {isStuck(s) && <span className="rounded-full bg-warning-container px-2 py-0.5 font-body text-label-sm text-on-warning-container">{lang === "ar" ? "عالقة" : lang === "fr" ? "Bloquée" : "Stuck"}</span>}
+                        {isStuck(s) && <span className="rounded-full bg-warning-container px-2 py-0.5 font-body text-label-sm text-on-warning-container">{t.shipments.stuck}</span>}
                       </div>
                     </td>
                     <td className="px-4 py-3.5 font-body text-label-sm text-on-surface-variant"><LocalDate value={s.created_at} /></td>

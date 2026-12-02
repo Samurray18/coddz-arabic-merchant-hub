@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { BrandMark } from "@/components/brand-logo";
 
@@ -9,24 +10,11 @@ export const Route = createFileRoute("/loading")({
 });
 
 const CARD_IMAGES = ["/images/checkout-product.png", "/images/hero-box-phone.png", "/images/empty-state.svg"];
-
-const CARD_TITLES = ["1. تأكيد الطلبات", "2. توصيل 58 ولاية", "3. تحصيل المبالغ"];
-const CARD_SUBTITLES = [
-  "تصفية سريعة بالمكالمات",
-  "تتبع فوري لشركات الشحن",
-  "تسويات مالية دقيقة بالدينار",
-];
-const CARD_ALTS = ["تأكيد الطلب", "توصيل 58 ولاية", "تحصيل المبلغ"];
-
-const STATUS_MSGS = [
-  "جلب طلبات التأكيد الجديدة...",
-  "ربط المسارات عبر 58 ولاية...",
-  "حساب تسويات الدفع عند الاستلام...",
-];
 const PROGRESS_WIDTHS = ["33%", "66%", "100%"];
 const POSITIONS = ["front", "right", "left"];
 
 function LoadingScreen() {
+  const { t, lang } = useLanguage();
   const { user, storeLoaded, storeName, storeWilaya, onboardingCompleted, loading } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
@@ -55,7 +43,7 @@ function LoadingScreen() {
 
   return (
     <main
-      dir="rtl"
+      dir={lang === "ar" ? "rtl" : "ltr"}
       className="min-h-screen w-full bg-surface relative flex flex-col items-center justify-center gap-6 px-6 py-12 overflow-hidden"
     >
       <div className="absolute w-[620px] h-[620px] rounded-full bg-accent/10 blur-3xl pointer-events-none" />
@@ -64,7 +52,7 @@ function LoadingScreen() {
         <div className="w-10 h-10 rounded-lg bg-surface border border-outline-variant flex items-center justify-center p-1.5">
           <BrandMark size={40} />
         </div>
-        <div className="flex flex-col text-right">
+        <div className={`flex flex-col ${lang === "ar" ? "text-right" : "text-left"}`}>
           <div className="flex items-center gap-2">
             <span className="font-mono text-title-md text-on-surface font-semibold" dir="ltr">
               COD YOU
@@ -83,18 +71,18 @@ function LoadingScreen() {
             data-pos={POSITIONS[(i - step + 3) % 3]}
           >
             <div className="w-full h-36 rounded-lg bg-surface overflow-hidden flex items-center justify-center">
-              <img src={src} alt={CARD_ALTS[i]} className="w-full h-full object-cover" />
+              <img src={src} alt={t.loading.cardAlts[i]} className="w-full h-full object-cover" />
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="font-headline text-title-md text-on-surface">{CARD_TITLES[i]}</span>
-              <span className="font-body text-label-md text-on-surface-variant">{CARD_SUBTITLES[i]}</span>
+              <span className="font-headline text-title-md text-on-surface">{t.loading.cardTitles[i]}</span>
+              <span className="font-body text-label-md text-on-surface-variant">{t.loading.cardSubtitles[i]}</span>
             </div>
           </article>
         ))}
       </section>
 
       <div className="relative z-10 w-full max-w-[460px] rounded-xl bg-surface-container-lowest border border-outline-variant px-6 py-4 shadow-sm flex flex-col gap-3 text-center">
-        <h1 className="font-headline text-title-lg text-on-surface">جاري تحميل بيئة العمل الذكية</h1>
+        <h1 className="font-headline text-title-lg text-on-surface">{t.loading.title}</h1>
         <div className="w-full h-2 rounded-full bg-surface-container-low overflow-hidden">
           <div
             className="h-full rounded-full bg-gradient-to-l from-primary via-accent to-primary transition-all duration-700"
@@ -102,7 +90,7 @@ function LoadingScreen() {
           />
         </div>
         <div className="flex items-center justify-between font-body text-label-md text-on-surface-variant">
-          <span>{STATUS_MSGS[step]}</span>
+          <span>{t.loading.statusMessages[step]}</span>
           <span className="font-mono text-primary font-semibold" dir="ltr">
             COD • 3D
           </span>

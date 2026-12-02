@@ -358,14 +358,14 @@ function AnalyticsPage() {
           <article className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
             <h2 className="font-headline text-title-lg text-on-surface">{t.analytics.netProfit}</h2>
             <p className="font-body text-body-md text-on-surface-variant">
-              {lang === "ar" ? "تفصيل الربح بناءً على بيانات المتجر" : lang === "fr" ? "Détail du profit basé sur les données du magasin" : "Profit breakdown based on store data"}
+              {t.analytics.profitBreakdown}
             </p>
             <div className="mt-4 flex flex-col gap-3">
               {[
                 { label: t.analytics.revenueLabel, value: statsRevenue, tone: "text-on-surface" },
-                { label: lang === "ar" ? "تكلفة المنتجات" : lang === "fr" ? "Coût produits" : "Product costs", value: statsProductCosts, tone: "text-on-surface-variant" },
+                { label: t.analytics.productCosts, value: statsProductCosts, tone: "text-on-surface-variant" },
                 { label: t.analytics.expensesLabel, value: statsExpenses, tone: "text-on-surface-variant" },
-                { label: lang === "ar" ? "إعلانات" : lang === "fr" ? "Publicités" : "Ad spend", value: statsAdSpend, tone: "text-on-surface-variant" },
+                { label: t.analytics.adSpend, value: statsAdSpend, tone: "text-on-surface-variant" },
                 { label: t.analytics.netProfit, value: statsNetProfit, tone: statsNetProfit >= 0 ? "text-primary" : "text-error" },
               ].map((row) => (
                 <div key={row.label} className="flex items-center justify-between gap-3 border-b border-outline-variant/60 pb-2 last:border-0 last:pb-0">
@@ -377,9 +377,9 @@ function AnalyticsPage() {
           </article>
 
           <article className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
-            <h2 className="font-headline text-title-lg text-on-surface">{lang === "ar" ? "أفضل المنتجات" : lang === "fr" ? "Meilleurs produits" : "Top products"}</h2>
+            <h2 className="font-headline text-title-lg text-on-surface">{t.analytics.topProducts}</h2>
             <p className="font-body text-body-md text-on-surface-variant">
-              {lang === "ar" ? "حسب الإيرادات وعدد الطلبات" : lang === "fr" ? "Par revenus et nombre de commandes" : "By revenue and order count"}
+              {t.analytics.topProductsSub}
             </p>
             {topProducts.length === 0 ? (
               <p className="mt-4 font-body text-body-md text-on-surface-variant">{t.analytics.noData}</p>
@@ -390,7 +390,7 @@ function AnalyticsPage() {
                     <div className="min-w-0">
                       <p className="truncate font-body text-body-md text-on-surface">{product.name}</p>
                       <p className="font-body text-label-sm text-on-surface-variant">
-                        {product.count} {t.analytics.ordersLabel.toLowerCase()} • {product.delivered} {lang === "ar" ? "تم التوصيل" : lang === "fr" ? "livrées" : "delivered"}
+                        {product.count} {t.analytics.ordersLabel.toLowerCase()} • {product.delivered} {t.analytics.deliveredLabel}
                       </p>
                     </div>
                     <span className="shrink-0 font-headline text-label-lg tabular-nums text-primary"><Money value={product.revenue} /></span>

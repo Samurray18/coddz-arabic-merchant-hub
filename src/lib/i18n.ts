@@ -284,6 +284,8 @@ export interface TranslationBundle {
       noActivity: string;
       teamActor: string;
       chartDays: string;
+      returnedShipments: string;
+      markAllRead: string;
     };
     dailySummary: {
       button: string;
@@ -495,6 +497,10 @@ export interface TranslationBundle {
     return: string;
     chooseOrder: string;
     created: string;
+    stuck: string;
+    codCollected: string;
+    date: string;
+    collected: string;
   };
   expenses: {
     title: string;
@@ -566,6 +572,19 @@ export interface TranslationBundle {
     ordersLabel: string;
     returnsCount: string;
     noReturns: string;
+    profitBreakdown: string;
+    productCosts: string;
+    adSpend: string;
+    topProducts: string;
+    topProductsSub: string;
+    deliveredLabel: string;
+  };
+  loading: {
+    title: string;
+    cardTitles: string[];
+    cardSubtitles: string[];
+    cardAlts: string[];
+    statusMessages: string[];
   };
   customers: {
     title: string;
@@ -1122,6 +1141,8 @@ const arBase = {
       noActivity: "لا توجد نشاطات بعد",
       teamActor: "الفريق",
       chartDays: "مدة الرسم",
+      returnedShipments: "شحنات مرتجعة",
+      markAllRead: "تحديد الكل كمقروء",
     },
     dailySummary: {
       button: "ملخص اليوم",
@@ -1333,6 +1354,10 @@ const arBase = {
     return: "إرجاع",
     chooseOrder: "اختر طلبًا",
     created: "تم إنشاء الشحنة",
+    stuck: "عالقة",
+    codCollected: "تم التحصيل",
+    date: "التاريخ",
+    collected: "تم التحصيل",
   },
   expenses: {
     title: "المصاريف والحملات",
@@ -1396,6 +1421,27 @@ const arBase = {
     ordersLabel: "الطلبات",
     returnsCount: "عدد المرتجعات: {count}",
     noReturns: "لا توجد مرتجعات",
+    profitBreakdown: "تفصيل الربح بناءً على بيانات المتجر",
+    productCosts: "تكلفة المنتجات",
+    adSpend: "إعلانات",
+    topProducts: "أفضل المنتجات",
+    topProductsSub: "حسب الإيرادات وعدد الطلبات",
+    deliveredLabel: "تم التوصيل",
+  },
+  loading: {
+    title: "جاري تحميل بيئة العمل الذكية",
+    cardTitles: ["1. تأكيد الطلبات", "2. توصيل 58 ولاية", "3. تحصيل المبالغ"],
+    cardSubtitles: [
+      "تصفية سريعة بالمكالمات",
+      "تتبع فوري لشركات الشحن",
+      "تسويات مالية دقيقة بالدينار",
+    ],
+    cardAlts: ["تأكيد الطلب", "توصيل 58 ولاية", "تحصيل المبلغ"],
+    statusMessages: [
+      "جلب طلبات التأكيد الجديدة...",
+      "ربط المسارات عبر 58 ولاية...",
+      "حساب تسويات الدفع عند الاستلام...",
+    ],
   },
   customers: {
     title: "الزبائن",
@@ -1895,6 +1941,8 @@ const frBase = {
       noActivity: "Aucune activité pour le moment",
       teamActor: "l’équipe",
       chartDays: "Période du graphique",
+      returnedShipments: "Expéditions retournées",
+      markAllRead: "Tout marquer comme lu",
     },
     dailySummary: {
       button: "Résumé du jour",
@@ -2053,10 +2101,25 @@ const frBase = {
     csvStock: "Stock",
   },
   delivery: { title: "Livraison", subtitle: "Performance par transporteur", avg: "Moyenne", connected: "Connecté", ready: "Prêt", noShipments: "Aucune expédition", successRate: "Taux de colis livrés avec succès", noData: "Aucune expédition pour le moment. Envoyez vos commandes aux transporteurs pour voir les statistiques.", shipmentRate: "{count} expéditions • {rate}% livrées", connect: "Connecter", reconnect: "Mettre à jour", connectTitle: "Connecter ZR Express", connectHint: "Saisissez les identifiants de votre compte ZR Express. Ils sont stockés côté serveur.", apiKey: "Clé API", tenantId: "Identifiant locataire (UUID)", connectSave: "Enregistrer", connecting: "Connexion...", connectSuccess: "ZR Express connecté.", connectFailed: "Connexion à ZR Express impossible. Veuillez réessayer.", connectUnauthorized: "Votre session a expiré. Veuillez vous reconnecter puis réessayer.", connectNetwork: "Impossible d’atteindre le service de connexion. Vérifiez votre connexion puis réessayez.", invalidTenant: "Identifiant locataire invalide. UUID attendu.", apiKeyRequired: "La clé API est requise.", close: "Fermer" },
-  shipments: { title: "Expéditions", subtitle: "Suivez vos expéditions", new: "Nouvelle", order: "Commande", carrier: "Transporteur", tracking: "Suivi", cod: "COD", status: "Statut", actions: "Actions", create: "Créer", selectOrder: "Choisir", trackingNumber: "N° de suivi", codAmount: "Montant COD", createBtn: "Créer", cancel: "Annuler", noShipments: "Aucune", pending: "En attente", shipped: "Expédié", inTransit: "En transit", delivered: "Livré", returned: "Retourné", canceled: "Annulé", ship: "Expédier", deliver: "Livrer", return: "Retourner", chooseOrder: "Choisir", created: "Expédition créée" },
+  shipments: { title: "Expéditions", subtitle: "Suivez vos expéditions", new: "Nouvelle", order: "Commande", carrier: "Transporteur", tracking: "Suivi", cod: "COD", status: "Statut", actions: "Actions", create: "Créer", selectOrder: "Choisir", trackingNumber: "N° de suivi", codAmount: "Montant COD", createBtn: "Créer", cancel: "Annuler", noShipments: "Aucune", pending: "En attente", shipped: "Expédié", inTransit: "En transit", delivered: "Livré", returned: "Retourné", canceled: "Annulé", ship: "Expédier", deliver: "Livrer", return: "Retourner", chooseOrder: "Choisir", created: "Expédition créée", stuck: "Bloquées", codCollected: "COD encaissé", date: "Date", collected: "Encaissé" },
   expenses: { title: "Dépenses et campagnes", subtitle: "Suivez vos dépenses", totalExpenses: "Total dépenses", totalAds: "Total pubs", addExpense: "Ajouter dépense", amount: "Montant", note: "Note", add: "Ajouter", category: "Catégorie", date: "Date", noExpenses: "Aucune", addCampaign: "Ajouter campagne", platform: "Plateforme", noCampaigns: "Aucune" },
   confirmation: { title: "Confirmation", pendingCalls: "En attente", confirmedToday: "Confirmées", confirmRate: "Taux", noPending: "Aucune en attente", confirm: "Confirmer", postpone: "Reporter", noAnswer: "Pas de réponse", refuse: "Refuser", attempt: "Tentative", answered: "Confirmée", postponed: "Reportée", refused: "Refusée", orderConfirmed: "Commande confirmée", postponeRecorded: "Reporté", noAnswerRecorded: "Enregistré : pas de réponse", orderRefused: "Commande refusée", ordersCount: "{count} commandes", via: "via" },
-  analytics: { title: "Statistiques", netRevenue: "Revenus nets", deliveryRate: "Taux livraison", returnRate: "Taux retour", avgOrder: "Panier moyen", netProfit: "Bénéfice net", monthlySales: "Ventes mensuelles", last6Months: "6 mois", topWilayas: "Top wilayas", returns: "Retours", noData: "Aucune donnée", months: ["Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre"], comparedLastMonth: "par rapport au mois dernier", improvement: "d’amélioration", belowAverage: "Sous la moyenne générale", acrossWilayas: "Dans {count} wilayas", revenueLabel: "Revenus", expensesLabel: "Dépenses", monthlySalesSub: "Total des encaissements COD (en milliers de DA)", salesLabel: "Ventes (DA)", topWilayasSub: "Répartition des commandes confirmées et taux de livraison", ordersLabel: "Commandes", returnsCount: "Nombre de retours : {count}", noReturns: "Aucun retour" },
+  analytics: { title: "Statistiques", netRevenue: "Revenus nets", deliveryRate: "Taux livraison", returnRate: "Taux retour", avgOrder: "Panier moyen", netProfit: "Bénéfice net", monthlySales: "Ventes mensuelles", last6Months: "6 mois", topWilayas: "Top wilayas", returns: "Retours", noData: "Aucune donnée", months: ["Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre"], comparedLastMonth: "par rapport au mois dernier", improvement: "d’amélioration", belowAverage: "Sous la moyenne générale", acrossWilayas: "Dans {count} wilayas", revenueLabel: "Revenus", expensesLabel: "Dépenses", monthlySalesSub: "Total des encaissements COD (en milliers de DA)", salesLabel: "Ventes (DA)", topWilayasSub: "Répartition des commandes confirmées et taux de livraison", ordersLabel: "Commandes", returnsCount: "Nombre de retours : {count}", noReturns: "Aucun retour", profitBreakdown: "Détail du profit basé sur les données du magasin", productCosts: "Coût produits", adSpend: "Publicités", topProducts: "Meilleurs produits", topProductsSub: "Par revenus et nombre de commandes", deliveredLabel: "livrées" },
+  loading: {
+    title: "Chargement de votre espace de travail intelligent",
+    cardTitles: ["1. Confirmer les commandes", "2. Livrer dans 58 wilayas", "3. Encaisser les paiements"],
+    cardSubtitles: [
+      "Tri rapide par appels",
+      "Suivi en temps réel des transporteurs",
+      "Règlements précis en dinars",
+    ],
+    cardAlts: ["Confirmation de commande", "Livraison dans 58 wilayas", "Encaissement"],
+    statusMessages: [
+      "Récupération des nouvelles commandes à confirmer...",
+      "Connexion des itinéraires à travers 58 wilayas...",
+      "Calcul des règlements COD...",
+    ],
+  },
   customers: {
     title: "Clients",
     subtitle: "Vos clients et leurs commandes",
@@ -2348,6 +2411,8 @@ const enBase = {
       noActivity: "No activity yet",
       teamActor: "the team",
       chartDays: "Chart range",
+      returnedShipments: "Returned shipments",
+      markAllRead: "Mark all as read",
     },
     dailySummary: {
       button: "Daily summary",
@@ -2506,10 +2571,25 @@ const enBase = {
     csvStock: "Stock",
   },
   delivery: { title: "Delivery", subtitle: "Delivery performance by carrier", avg: "Average", connected: "Connected", ready: "Ready", noShipments: "No shipments", successRate: "Successful delivery rate", noData: "No shipments yet. Send your orders to carriers to see statistics.", shipmentRate: "{count} shipments • {rate}% delivered", connect: "Connect", reconnect: "Update connection", connectTitle: "Connect ZR Express", connectHint: "Enter the credentials from your ZR Express account. They are stored securely on the server.", apiKey: "API key", tenantId: "Tenant UUID", connectSave: "Save connection", connecting: "Connecting...", connectSuccess: "ZR Express connected.", connectFailed: "Could not connect to ZR Express. Please try again.", connectUnauthorized: "Your session has expired. Please sign in again and retry.", connectNetwork: "Could not reach the connection service. Check your connection and retry.", invalidTenant: "Invalid tenant UUID.", apiKeyRequired: "API key is required.", close: "Close" },
-  shipments: { title: "Shipments", subtitle: "Track your shipments and carriers", new: "New shipment", order: "Order", carrier: "Carrier", tracking: "Tracking", cod: "COD", status: "Status", actions: "Actions", create: "Create", selectOrder: "Select order", trackingNumber: "Tracking number", codAmount: "COD amount", createBtn: "Create", cancel: "Cancel", noShipments: "No shipments", pending: "Pending", shipped: "Shipped", inTransit: "In transit", delivered: "Delivered", returned: "Returned", canceled: "Canceled", ship: "Ship", deliver: "Deliver", return: "Return", chooseOrder: "Choose order", created: "Shipment created" },
+  shipments: { title: "Shipments", subtitle: "Track your shipments and carriers", new: "New shipment", order: "Order", carrier: "Carrier", tracking: "Tracking", cod: "COD", status: "Status", actions: "Actions", create: "Create", selectOrder: "Select order", trackingNumber: "Tracking number", codAmount: "COD amount", createBtn: "Create", cancel: "Cancel", noShipments: "No shipments", pending: "Pending", shipped: "Shipped", inTransit: "In transit", delivered: "Delivered", returned: "Returned", canceled: "Canceled", ship: "Ship", deliver: "Deliver", return: "Return", chooseOrder: "Choose order", created: "Shipment created", stuck: "Stuck", codCollected: "COD collected", date: "Date", collected: "Collected" },
   expenses: { title: "Expenses & campaigns", subtitle: "Track your expenses and ads", totalExpenses: "Total expenses", totalAds: "Total ads", addExpense: "Add expense", amount: "Amount", note: "Note", add: "Add", category: "Category", date: "Date", noExpenses: "No expenses", addCampaign: "Add campaign", platform: "Platform", noCampaigns: "No campaigns" },
   confirmation: { title: "Confirmation", pendingCalls: "Pending calls", confirmedToday: "Confirmed today", confirmRate: "Confirmation rate", noPending: "No pending orders", confirm: "Confirm", postpone: "Postpone", noAnswer: "No answer", refuse: "Refuse", attempt: "Attempt", answered: "Confirmed", postponed: "Postponed", refused: "Refused", orderConfirmed: "Order confirmed", postponeRecorded: "Postponed", noAnswerRecorded: "Recorded: no answer", orderRefused: "Order refused", ordersCount: "{count} orders", via: "via" },
-  analytics: { title: "Analytics", netRevenue: "Net revenue (month)", deliveryRate: "Delivery rate", returnRate: "Return rate", avgOrder: "Avg order value", netProfit: "Net profit", monthlySales: "Monthly sales", last6Months: "Last 6 months", topWilayas: "Top wilayas", returns: "Returns", noData: "No data", months: ["June", "July", "August", "September", "October", "November"], comparedLastMonth: "compared with last month", improvement: "improvement", belowAverage: "Below overall average", acrossWilayas: "Across {count} wilayas", revenueLabel: "Revenue", expensesLabel: "Expenses", monthlySalesSub: "Total COD collected (thousands of DA)", salesLabel: "Sales (DA)", topWilayasSub: "Confirmed orders and delivery success rate", ordersLabel: "Orders", returnsCount: "Returns: {count}", noReturns: "No returns" },
+  analytics: { title: "Analytics", netRevenue: "Net revenue (month)", deliveryRate: "Delivery rate", returnRate: "Return rate", avgOrder: "Avg order value", netProfit: "Net profit", monthlySales: "Monthly sales", last6Months: "Last 6 months", topWilayas: "Top wilayas", returns: "Returns", noData: "No data", months: ["June", "July", "August", "September", "October", "November"], comparedLastMonth: "compared with last month", improvement: "improvement", belowAverage: "Below overall average", acrossWilayas: "Across {count} wilayas", revenueLabel: "Revenue", expensesLabel: "Expenses", monthlySalesSub: "Total COD collected (thousands of DA)", salesLabel: "Sales (DA)", topWilayasSub: "Confirmed orders and delivery success rate", ordersLabel: "Orders", returnsCount: "Returns: {count}", noReturns: "No returns", profitBreakdown: "Profit breakdown based on store data", productCosts: "Product costs", adSpend: "Ad spend", topProducts: "Top products", topProductsSub: "By revenue and order count", deliveredLabel: "delivered" },
+  loading: {
+    title: "Loading your smart workspace",
+    cardTitles: ["1. Confirm orders", "2. Deliver to 58 wilayas", "3. Collect payments"],
+    cardSubtitles: [
+      "Fast call-based triage",
+      "Real-time carrier tracking",
+      "Accurate settlements in dinars",
+    ],
+    cardAlts: ["Order confirmation", "Delivery to 58 wilayas", "Payment collection"],
+    statusMessages: [
+      "Fetching new orders to confirm...",
+      "Mapping routes across 58 wilayas...",
+      "Calculating cash-on-delivery settlements...",
+    ],
+  },
   customers: {
     title: "Customers",
     subtitle: "Your customers and their orders",

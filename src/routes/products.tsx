@@ -93,6 +93,12 @@ function ProductsPage() {
   const categories = Array.from(
     new Set(products.map((product) => product.category).filter(Boolean)),
   );
+
+  // Categories are stored in Arabic as stable identifiers; only the label is localized.
+  const categoryLabel = (value: string) => {
+    const option = CATEGORY_OPTIONS.find((item) => item.value === value);
+    return option ? t.products[option.key] : value;
+  };
   const filtered = products.filter((product) => {
     if (category !== "all" && product.category !== category) return false;
     if (search && !`${product.name} ${product.sku}`.toLowerCase().includes(search.toLowerCase()))
@@ -209,7 +215,7 @@ function ProductsPage() {
             <option value="all">{t.products.allCategories}</option>
             {categories.map((item) => (
               <option key={item} value={item}>
-                {item}
+                {categoryLabel(item)}
               </option>
             ))}
           </select>
@@ -242,7 +248,7 @@ function ProductsPage() {
                         {product.name}
                       </h2>
                       <p className="font-body text-label-sm text-on-surface-variant">
-                        {product.sku} · {product.category}
+                        {product.sku} · {categoryLabel(product.category)}
                       </p>
                     </div>
                     <span
