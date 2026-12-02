@@ -24,3 +24,10 @@
 - [x] Adapt uploaded design to Arabic RTL signup confirmation HTML with dynamic verification links and hosted PNG logo
 - [ ] Restore the two Stitch illustrations — awaiting direct image uploads because their URLs require Google sign-in
 - [ ] Activate template and verify real confirmation delivery — awaiting Supabase SMTP setup confirmation and hosted Auth template access
+
+# Stock adjustment safety
+- [x] Adapt and apply the uploaded SQL using existing store permissions and atomic stock history
+- [x] Verify negative-stock rejection, quantity synchronization, and single-entry history with regression tests
+- [x] Adapt order shipping/returns while preventing duplicate deductions and limiting restocks to prior deductions
+- [x] Verify aggregated shipping, repeated status changes, exact returns, and restock refusal with regression tests
+- [ ] Verify signed-in inventory and order-status adjustments — blocked by external Supabase session access
