@@ -7,7 +7,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { WILAYAS } from "@/lib/coddz";
+import { WILAYAS, formatDA } from "@/lib/coddz";
+import { useWhatsAppTemplates } from "@/hooks/use-whatsapp-templates";
+import {
+  renderWhatsAppTemplate,
+  resetWhatsAppTemplate,
+  WHATSAPP_TEMPLATE_KINDS,
+  WHATSAPP_TEMPLATE_PLACEHOLDERS,
+  writeWhatsAppTemplate,
+  type WhatsAppTemplateKind,
+} from "@/lib/whatsapp-templates";
 import {
   PREF_AUTO_CONFIRM,
   PREF_LOW_STOCK_ALERT,
@@ -58,12 +67,38 @@ function SettingsPage() {
   const [lowStockAlert, setLowStockAlert] = useState(() => readFlag(PREF_LOW_STOCK_ALERT, true));
   const [saving, setSaving] = useState(false);
 
+  const { templates, refresh: refreshTemplates } = useWhatsAppTemplates(storeId);
+  const [templateKind, setTemplateKind] = useState<WhatsAppTemplateKind>("confirmation");
+  const [templateDraft, setTemplateDraft] = useState("");
+
+  const templateDefaults: Record<WhatsAppTemplateKind, string> = {
+    confirmation: t.orders.whatsappTemplate,
+    shipped: t.orders.whatsappShippedTemplate,
+    delivered: t.orders.whatsappDeliveredTemplate,
+  };
+  const templateLabels: Record<WhatsAppTemplateKind, string> = {
+    confirmation: t.settings.whatsappConfirmation,
+    shipped: t.settings.whatsappShipped,
+    delivered: t.settings.whatsappDelivered,
+  };
+
   // The store loads asynchronously after auth; sync the form once it arrives.
   useEffect(() => {
     setName(storeName ?? "");
     setWilaya(storeWilaya ?? "");
     setPhone(storePhone ?? "");
   }, [storeName, storeWilaya, storePhone]);
+
+  // Keep the editor aligned with the selected template and any saved overrides.
+  useEffect(() => {
+    setTemplateDraft(templates[templateKind] ?? templateDefaults[templateKind]);
+  }, [
+    templateKind,
+    templates,
+    t.orders.whatsappTemplate,
+    t.orders.whatsappShippedTemplate,
+    t.orders.whatsappDeliveredTemplate,
+  ]);
 
   const updateAutoConfirm = (value: boolean) => {
     setAutoConfirm(value);
@@ -77,6 +112,41 @@ function SettingsPage() {
     setLowStockAlert(value);
     writeFlag(PREF_LOW_STOCK_ALERT, value);
   };
+
+  const selectTemplateKind = (kind: WhatsAppTemplateKind) => {
+    setTemplateKind(kind);
+    setTemplateDraft(templates[kind] ?? templateDefaults[kind]);
+  };
+
+  const insertPlaceholder = (placeholder: string) => {
+    setTemplateDraft((current) => `${current}${placeholder}`);
+  };
+
+  const saveTemplate = () => {
+    const hasContent = templateDraft.trim().length > 0;
+    writeWhatsAppTemplate(storeId, templateKind, templateDraft);
+    refreshTemplates();
+    toast.success(hasContent ? t.settings.templateSaved : t.settings.templateResetDone);
+  };
+
+  const resetTemplate = () => {
+    resetWhatsAppTemplate(storeId, templateKind);
+    refreshTemplates();
+    setTemplateDraft(templateDefaults[templateKind]);
+    toast.success(t.settings.templateResetDone);
+  };
+
+  const preview = renderWhatsAppTemplate(
+    templateDraft.trim() || templateDefaults[templateKind],
+    {
+      name: lang === "ar" ? "أمين" : "Amine",
+      number: "1042",
+      product: t.settings.templateSampleProduct,
+      amount: formatDA(4500, lang),
+      wilaya: lang === "ar" ? "الجزائر" : "Alger",
+      store: storeName || t.nav.yourStore,
+    },
+  );
 
   const displayName = name || storeName || t.nav.yourStore;
   const displayPhone = phone || storePhone || "—";
@@ -213,6 +283,112 @@ function SettingsPage() {
               hint={t.settings.lowStockAlertHint}
             />
           </article>
+        </section>
+
+        <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
+          <div className="flex flex-col gap-1">
+            <h3 className="font-headline text-title-lg text-on-surface">
+              {t.settings.whatsappTemplates}
+            </h3>
+            <p className="font-body text-body-md text-on-surface-variant">
+              {t.settings.whatsappTemplatesHint}
+            </p>
+            <p className="font-body text-label-sm text-on-surface-variant">
+              {t.settings.templateStorageHint}
+            </p>
+          </div>
+
+          <div
+            className="mt-4 flex flex-wrap items-center gap-gutter-sm"
+            role="tablist"
+            aria-label={t.settings.whatsappTemplates}
+          >
+            {WHATSAPP_TEMPLATE_KINDS.map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                role="tab"
+                aria-selected={templateKind === kind}
+                onClick={() => selectTemplateKind(kind)}
+                className={
+                  templateKind === kind
+                    ? "rounded-full bg-primary px-4 py-2 font-headline text-label-md text-on-primary"
+                    : "rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2 font-body text-label-md text-on-surface-variant hover:bg-surface-container-low"
+                }
+              >
+                {templateLabels[kind]}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-gutter-lg lg:grid-cols-2">
+            <div className="flex flex-col gap-gutter-md">
+              <label className="flex flex-col gap-1.5">
+                <span className="font-headline text-label-md text-on-surface">
+                  {templateLabels[templateKind]}
+                </span>
+                <textarea
+                  rows={6}
+                  value={templateDraft}
+                  onChange={(event) => setTemplateDraft(event.target.value)}
+                  dir={lang === "ar" ? "rtl" : "ltr"}
+                  className={`${fieldClass} resize-y`}
+                />
+              </label>
+
+              <div className="flex flex-col gap-1.5">
+                <span className="font-headline text-label-md text-on-surface">
+                  {t.settings.templatePlaceholders}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {WHATSAPP_TEMPLATE_PLACEHOLDERS.map((placeholder) => (
+                    <button
+                      key={placeholder}
+                      type="button"
+                      dir="ltr"
+                      onClick={() => insertPlaceholder(placeholder)}
+                      className="rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-1 font-mono text-mono-sm text-on-surface-variant transition-colors hover:bg-surface-container"
+                    >
+                      {placeholder}
+                    </button>
+                  ))}
+                </div>
+                <p className="font-body text-label-sm text-on-surface-variant">
+                  {t.settings.templateDefaultHint}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="font-headline text-label-md text-on-surface">
+                {t.settings.templatePreview}
+              </span>
+              <div
+                dir={lang === "ar" ? "rtl" : "ltr"}
+                className="min-h-32 whitespace-pre-line rounded-lg border border-dashed border-outline-variant bg-surface-container-low p-3 font-body text-body-md text-on-surface"
+              >
+                {preview}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-variant pt-4">
+            <button
+              type="button"
+              onClick={resetTemplate}
+              className="rounded-md bg-surface-container-low px-4 py-2.5 font-headline text-label-md text-on-surface transition-colors hover:bg-surface-container"
+            >
+              {t.settings.templateReset}
+            </button>
+            <button
+              type="button"
+              onClick={saveTemplate}
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-5 py-2.5 font-headline text-label-md text-on-primary transition-colors hover:bg-success"
+            >
+              <span className="material-symbols-outlined text-[18px]">save</span>
+              {t.settings.templateSave}
+            </button>
+          </div>
         </section>
 
         <section className="flex items-center justify-between gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">

@@ -14,6 +14,7 @@ import { Check } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { useDashboardOrders, useProducts } from "@/hooks/use-data";
+import { useWhatsAppTemplates } from "@/hooks/use-whatsapp-templates";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
@@ -33,6 +34,7 @@ import {
 } from "@/lib/coddz";
 import type { Order, Product } from "@/lib/domain";
 import { computeDashboardKpis } from "@/lib/kpi";
+import { renderWhatsAppTemplate, type WhatsAppTemplates } from "@/lib/whatsapp-templates";
 import {
   buildActivities,
   buildAttentionItems,
@@ -656,10 +658,14 @@ export function PendingOrderCard({
   order,
   onSend,
   now,
+  storeName,
+  whatsappTemplates,
 }: {
   order: Order;
   onSend: (order: Order) => void;
   now: Date;
+  storeName: string;
+  whatsappTemplates: WhatsAppTemplates;
 }) {
   const { t, lang } = useLanguage();
   const copy = t.dashboard.morning;
@@ -669,12 +675,17 @@ export function PendingOrderCard({
     flags["duplicate"] === true ? copy.duplicate : null,
     Number(flags["previous_returns"] ?? 0) > 0 ? copy.previousReturns : null,
   ].filter(Boolean) as string[];
-  const message = t.orders.whatsappTemplate
-    .replace("{name}", order.name)
-    .replace("{number}", order.number)
-    .replace("{product}", order.product)
-    .replace("{amount}", formatDA(order.amount, lang))
-    .replace("{wilaya}", wilayaLabel(order.wilaya, lang));
+  const message = renderWhatsAppTemplate(
+    whatsappTemplates.confirmation ?? t.orders.whatsappTemplate,
+    {
+      name: order.name,
+      number: order.number,
+      product: order.product,
+      amount: formatDA(order.amount, lang),
+      wilaya: wilayaLabel(order.wilaya, lang),
+      store: storeName ?? "",
+    },
+  );
   const phone = String(order.phone ?? "").trim();
 
   return (
@@ -888,6 +899,7 @@ function DashboardPage() {
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [readNotifications, setReadNotifications] = useState<Set<string>>(() => new Set());
+  const { templates: whatsappTemplates } = useWhatsAppTemplates(storeId);
 
   const { data: productsData, isLoading: productsLoading, isError: productsError } = useProducts();
   const products = productsData?.pages.flat() ?? [];
@@ -1422,7 +1434,14 @@ function DashboardPage() {
               </div>
             ) : pendingOrders.length ? (
               pendingOrders.map((order) => (
-                <PendingOrderCard key={order.id} order={order} onSend={setSendOrder} now={now} />
+                <PendingOrderCard
+                  key={order.id}
+                  order={order}
+                  onSend={setSendOrder}
+                  now={now}
+                  storeName={storeName ?? ""}
+                  whatsappTemplates={whatsappTemplates}
+                />
               ))
             ) : (
               <EmptyState title={t.orders.emptyTitle} subtitle={t.orders.emptySub} illustration="orders-empty" />

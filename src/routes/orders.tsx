@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useOrders, useSaveOrder, useUpdateOrderStatus, useRecordReturn } from "@/hooks/use-data";
+import { useWhatsAppTemplates } from "@/hooks/use-whatsapp-templates";
 import { Money } from "@/components/money";
 import { LocalDate } from "@/components/local-date";
 import { RequireAuth } from "@/components/require-auth";
@@ -28,6 +29,11 @@ import {
 } from "@/lib/coddz";
 import { downloadCsv } from "@/lib/csv";
 import { algeriaDateISO } from "@/lib/utils";
+import {
+  renderWhatsAppTemplate,
+  templateKindForStatus,
+  type WhatsAppTemplateKind,
+} from "@/lib/whatsapp-templates";
 
 export const Route = createFileRoute("/orders")({
   component: () => (
@@ -53,7 +59,7 @@ const emptyForm = {
 
 function OrdersPage() {
   const { t, lang } = useLanguage();
-  const { storeId, user } = useAuth();
+  const { storeId, storeName, user } = useAuth();
   const {
     data: ordersData,
     isLoading,
@@ -74,6 +80,7 @@ function OrdersPage() {
   const [form, setForm] = useState({ ...emptyForm });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sendOrderId, setSendOrderId] = useState<string | null>(null);
+  const { templates: whatsappTemplates } = useWhatsAppTemplates(storeId);
 
   const exportCSV = () => {
     const rows = [
@@ -310,19 +317,23 @@ function OrdersPage() {
     }
   };
 
-  const whatsappMessage = (
-    name: string,
-    number: string,
-    product: string,
-    amount: number,
-    wilaya: string,
-  ) =>
-    t.orders.whatsappTemplate
-      .replace("{name}", name)
-      .replace("{number}", number)
-      .replace("{product}", product)
-      .replace("{amount}", formatDA(amount, lang))
-      .replace("{wilaya}", wilaya);
+  const whatsappDefaults: Record<WhatsAppTemplateKind, string> = {
+    confirmation: t.orders.whatsappTemplate,
+    shipped: t.orders.whatsappShippedTemplate,
+    delivered: t.orders.whatsappDeliveredTemplate,
+  };
+
+  const whatsappMessage = (order: Order) => {
+    const kind = templateKindForStatus(order.status);
+    return renderWhatsAppTemplate(whatsappTemplates[kind] ?? whatsappDefaults[kind], {
+      name: order.name,
+      number: order.number,
+      product: order.product,
+      amount: formatDA(order.amount, lang),
+      wilaya: wilayaLabel(order.wilaya, lang),
+      store: storeName ?? "",
+    });
+  };
 
   return (
     <DashboardShell>
@@ -613,13 +624,7 @@ function OrdersPage() {
                             <a
                               href={buildWhatsAppLink(
                                 order.phone,
-                                whatsappMessage(
-                                  order.name,
-                                  order.number,
-                                  order.product,
-                                  order.amount,
-                                  order.wilaya,
-                                ),
+                                whatsappMessage(order),
                               )}
                               className="inline-flex items-center gap-1 rounded-md bg-surface-container-low px-2.5 py-1.5 font-body text-label-sm text-on-surface transition-colors hover:bg-surface-container"
                             >
@@ -857,13 +862,7 @@ function OrdersPage() {
                   <a
                     href={buildWhatsAppLink(
                       selectedOrder.phone,
-                      whatsappMessage(
-                        selectedOrder.name,
-                        selectedOrder.number,
-                        selectedOrder.product,
-                        selectedOrder.amount,
-                        selectedOrder.wilaya,
-                      ),
+                      whatsappMessage(selectedOrder),
                     )}
                     className="inline-flex items-center gap-1 rounded-md bg-accent-container px-3 py-1.5 font-headline text-label-md text-on-accent-container"
                   >

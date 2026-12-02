@@ -341,6 +341,8 @@ export interface TranslationBundle {
     emptySub: string;
     invalidPhone: string;
     whatsappTemplate: string;
+    whatsappShippedTemplate: string;
+    whatsappDeliveredTemplate: string;
     productDetails: string;
     productsSection: string;
     total: string;
@@ -663,6 +665,20 @@ export interface TranslationBundle {
     notifications: string;
     defaultWilayaValue: string;
     pauseStoreDescription: string;
+    whatsappTemplates: string;
+    whatsappTemplatesHint: string;
+    whatsappConfirmation: string;
+    whatsappShipped: string;
+    whatsappDelivered: string;
+    templatePlaceholders: string;
+    templatePreview: string;
+    templateSave: string;
+    templateSaved: string;
+    templateReset: string;
+    templateResetDone: string;
+    templateDefaultHint: string;
+    templateStorageHint: string;
+    templateSampleProduct: string;
   };
   inventory: {
     title: string;
@@ -1161,6 +1177,8 @@ const arBase = {
     emptySub: "جرّب تغيير الفلاتر أو أضف أول طلب لمتجرك الآن.",
     invalidPhone: "أدخل رقم هاتف جزائري صحيح (05 / 06 / 07 أو +213)",
     whatsappTemplate: "مرحباً {name}، نؤكد معك طلبك رقم {number} ({product}) بمبلغ {amount} إلى ولاية {wilaya}.",
+    whatsappShippedTemplate: "مرحباً {name}، طلبك رقم {number} ({product}) في الطريق إليك في {wilaya}. المبلغ عند الاستلام: {amount}. شكراً لثقتك في {store}.",
+    whatsappDeliveredTemplate: "مرحباً {name}، تم تسليم طلبك رقم {number} بنجاح. شكراً لتعاملك مع {store}!",
     orderNumber: "رقم الطلب",
     exportCSV: "تصدير CSV",
     productDetails: "تفاصيل المنتج",
@@ -1464,6 +1482,20 @@ const arBase = {
     accountMgmt: "إدارة الحساب والبيانات",
     accountMgmtSub: "تعطيل استقبال الطلبات مؤقتًا أو إغلاق المتجر",
     pauseStore: "إيقاف المتجر مؤقتًا",
+    whatsappTemplates: "قوالب رسائل واتساب",
+    whatsappTemplatesHint: "خصّص الرسائل التي ترسلها للعملاء. استخدم المتغيرات لإدراج بيانات الطلب تلقائيًا.",
+    whatsappConfirmation: "تأكيد الطلب",
+    whatsappShipped: "تحديث الشحن",
+    whatsappDelivered: "تأكيد التسليم",
+    templatePlaceholders: "المتغيرات",
+    templatePreview: "معاينة",
+    templateSave: "حفظ القالب",
+    templateSaved: "تم حفظ القالب",
+    templateReset: "استعادة الافتراضي",
+    templateResetDone: "تمت استعادة القالب الافتراضي",
+    templateDefaultHint: "اتركه فارغًا لاستخدام القالب الافتراضي.",
+    templateStorageHint: "تُحفظ القوالب على هذا الجهاز لهذا المتجر.",
+    templateSampleProduct: "منتج تجريبي",
   },
   inventory: {
     title: "المخزون",
@@ -1918,6 +1950,8 @@ const frBase = {
     emptySub: "Modifiez vos filtres ou créez une nouvelle commande.",
     invalidPhone: "Numéro algérien invalide (05 / 06 / 07 ou +213)",
     whatsappTemplate: "Bonjour {name}, nous confirmons votre commande {number} ({product}) de {amount} vers {wilaya}.",
+    whatsappShippedTemplate: "Bonjour {name}, votre commande {number} ({product}) est en route vers {wilaya}. Montant à la livraison : {amount}. Merci de votre confiance en {store}.",
+    whatsappDeliveredTemplate: "Bonjour {name}, votre commande {number} a bien été livrée. Merci d’avoir choisi {store} !",
     orderNumber: "Numéro de commande",
     exportCSV: "Exporter CSV",
     productDetails: "Détails du produit",
@@ -2058,7 +2092,7 @@ const frBase = {
     csvLastOrder: "Dernière commande",
   },
   team: { title: "Équipe", totalMembers: "Membres", activeAgents: "Agents actifs", pendingInvites: "Invitations", invite: "Inviter", all: "Tous", phone: "Téléphone", phoneConfirm: "Confirmation", shipping: "Préparation", inviteSent: "Invitation enregistrée.", inviteMember: "Inviter", inviteDialogTitle: "Inviter un membre", inviteDialogSub: "Ajoutez l’e-mail et choisissez le rôle.", inviteEmail: "E-mail", inviteEmailPlaceholder: "name@example.com", inviteRole: "Rôle", inviteSubmit: "Enregistrer", invalidEmail: "Entrez un e-mail valide.", inviteExists: "Une invitation est déjà en attente pour cet e-mail.", inviteCreated: "Invitation créée", invitePendingNote: "Elle reste dans les invitations en attente jusqu’à son annulation.", inviteCanceled: "Invitation annulée", cancelInvite: "Annuler l’invitation", noMembers: "Aucun membre dans ce filtre.", storeManager: "Gérant", agent: "Agent", stockKeeper: "Stock", active: "Actif", pending: "En attente" },
-  settings: { title: "Paramètres", subtitle: "Personnalisez", storeIdentity: "Boutique", verified: "Vérifié", saveChanges: "Enregistrer", basicData: "Données", storeName: "Nom", defaultWilaya: "Wilaya", supportPhone: "Téléphone", preferences: "Préférences", autoConfirm: "Confirmation auto", autoConfirmHint: "Ignorer l'appel", smsOnDelivery: "SMS livraison", smsOnDeliveryHint: "Envoyer le suivi", lowStockAlert: "Alerte stock", lowStockAlertHint: "Notifier", accountMgmt: "Compte", accountMgmtSub: "Désactiver", pauseStore: "Mettre en pause" },
+  settings: { title: "Paramètres", subtitle: "Personnalisez", storeIdentity: "Boutique", verified: "Vérifié", saveChanges: "Enregistrer", basicData: "Données", storeName: "Nom", defaultWilaya: "Wilaya", supportPhone: "Téléphone", preferences: "Préférences", autoConfirm: "Confirmation auto", autoConfirmHint: "Ignorer l'appel", smsOnDelivery: "SMS livraison", smsOnDeliveryHint: "Envoyer le suivi", lowStockAlert: "Alerte stock", lowStockAlertHint: "Notifier", accountMgmt: "Compte", accountMgmtSub: "Désactiver", pauseStore: "Mettre en pause", whatsappTemplates: "Modèles WhatsApp", whatsappTemplatesHint: "Personnalisez les messages envoyés aux clients. Utilisez les variables pour insérer les données de la commande.", whatsappConfirmation: "Confirmation de commande", whatsappShipped: "Mise à jour d’expédition", whatsappDelivered: "Confirmation de livraison", templatePlaceholders: "Variables", templatePreview: "Aperçu", templateSave: "Enregistrer le modèle", templateSaved: "Modèle enregistré", templateReset: "Restaurer par défaut", templateResetDone: "Modèle par défaut restauré", templateDefaultHint: "Laissez vide pour utiliser le modèle par défaut.", templateStorageHint: "Les modèles sont enregistrés sur cet appareil pour cette boutique.", templateSampleProduct: "Produit démo" },
   inventory: { title: "Stock", subtitle: "Gérez le stock", totalProducts: "Produits", lowStock: "Stock faible", stockValue: "Valeur", searchPlaceholder: "Rechercher...", all: "Tous", low: "Faible", out: "Rupture", addProduct: "Ajouter", sku: "SKU", product: "Produit", category: "Catégorie", available: "Disponible", price: "Prix", status: "Statut", actions: "Actions", inStock: "En stock", lowStockLabel: "Stock faible", outOfStock: "Rupture", products: "Produits", movements: "Mouvements", noProducts: "Aucun", noMovements: "Aucun", adjustStock: "Ajuster", change: "Changement", reason: "Raison", time: "Heure", adjustTitle: "Ajuster", invalidQty: "Quantité invalide", stockAdjusted: "Ajusté", error: "Erreur" },
   integrations: { title: "Intégrations", subtitle: "Connectez", notAuthorized: "Non autorisé", notAuthorizedSub: "Réservé", api: "API", shopify: "Shopify", woocommerce: "WooCommerce", logs: "Logs", endpoint: "Endpoint", copy: "Copier", apiKeys: "Clés", createKey: "Créer", name: "Nom", prefix: "Préfixe", created: "Créé", lastUsed: "Dernière utilisation", status: "Statut", actions: "Actions", revoked: "Révoquée", active: "Actif", revoke: "Révoquer", noKeys: "Aucune", keyName: "Nom", keyNameRequired: "Nom requis", keyCreated: "Créée", keyWarning: "Copiez maintenant", close: "Fermer", create: "Créer", cancel: "Annuler", error: "Erreur", docs: "Docs", docsIntro: "POST avec x-api-key", fields: "Champs", field: "Champ", type: "Type", required: "Requis", description: "Description", yes: "Oui", no: "Non", customerName: "Client", phone: "Tél algérien", phoneDesc: "Tél algérien", wilaya: "Wilaya", wilayaDesc: "Wilaya", commune: "Commune", address: "Adresse", deliveryType: "Type livraison", deliveryPrice: "Frais", notes: "Notes", items: "Produits", externalId: "ID externe", webhookUrl: "URL webhook", state: "Statut", activeStatus: "Actif", paused: "Pause", signingSecret: "Secret", pasteSecret: "Collez", saveSecret: "Enregistrer", secretSaved: "Enregistré", secretRequired: "Secret requis", setupSteps: "Étapes", step1Shopify: "Shopify settings", step2Shopify: "Créer webhook", step3Shopify: "Format JSON", step4Shopify: "Copier secret", step1Woo: "Woo settings", step2Woo: "Ajouter webhook", step3Woo: "Delivery URL", step4Woo: "Secret", intakeLogs: "Logs", noLogs: "Aucun", source: "Source", logStatus: "Statut", logError: "Erreur", logTime: "Heure", details: "Détails", payload: "Payload", accepted: "Accepté", rejected: "Rejeté", duplicate: "Doublon" },
   onboarding: { title: "Configuration", storeInfo: "Infos boutique", storeName: "Nom", storeNameRequired: "Nom requis", selectWilaya: "Choisir wilaya", searchWilaya: "Rechercher...", deliveryCompanies: "Transporteurs", optional: "Optionnel", saveError: "Erreur", phone: "Téléphone", invalidPhone: "Invalide", businessType: "Type", selectBusinessType: "Choisir", salesChannels: "Canaux", monthlyOrders: "Commandes/mois", selectMonthlyOrders: "Choisir", team: "Équipe", solo: "Seul", withTeam: "Avec équipe", agentsCount: "Agents", logo: "Logo", chooseImage: "Choisir", defaultDelivery: "Livraison par défaut", homeDelivery: "Domicile", deskDelivery: "Bureau", preparing: "Préparation", preparingSub: "Patientez...", steps: ["Préparation", "Produits", "Livraison", "Tableau"] },
@@ -2369,6 +2403,8 @@ const enBase = {
     emptySub: "Adjust your filters or add a new order to get started.",
     invalidPhone: "Enter a valid Algerian phone (05 / 06 / 07 or +213)",
     whatsappTemplate: "Hello {name}, confirming your order {number} ({product}) for {amount} to {wilaya}.",
+    whatsappShippedTemplate: "Hello {name}, your order {number} ({product}) is on its way to {wilaya}. Amount on delivery: {amount}. Thank you for choosing {store}.",
+    whatsappDeliveredTemplate: "Hello {name}, your order {number} has been delivered. Thank you for choosing {store}!",
     orderNumber: "Order number",
     exportCSV: "Export CSV",
     productDetails: "Product details",
@@ -2509,7 +2545,7 @@ const enBase = {
     csvLastOrder: "Last order",
   },
   team: { title: "Team", totalMembers: "Total members", activeAgents: "Active agents", pendingInvites: "Pending invites", invite: "Invite member", all: "All", phone: "Phone", phoneConfirm: "Phone confirmation", shipping: "Shipping prep", inviteSent: "Invitation saved to pending invites.", inviteMember: "Invite member", inviteDialogTitle: "Invite a team member", inviteDialogSub: "Add the email address and choose a role.", inviteEmail: "Email", inviteEmailPlaceholder: "name@example.com", inviteRole: "Role", inviteSubmit: "Save invite", invalidEmail: "Enter a valid email address.", inviteExists: "An invitation is already pending for this email.", inviteCreated: "Invitation created", invitePendingNote: "It stays under pending invites until you cancel it.", inviteCanceled: "Invitation canceled", cancelInvite: "Cancel invite", noMembers: "No members in this filter.", storeManager: "Store manager", agent: "Agent", stockKeeper: "Stock keeper", active: "Active", pending: "Pending" },
-  settings: { title: "Settings", subtitle: "Customize your store", storeIdentity: "Your store", verified: "Verified", saveChanges: "Save changes", basicData: "Basic data", storeName: "Store name", defaultWilaya: "Default wilaya", supportPhone: "Support phone", preferences: "Confirmation & delivery preferences", autoConfirm: "Auto-confirm trusted customers", autoConfirmHint: "Skip call for 100% delivery customers", smsOnDelivery: "SMS on delivery", smsOnDeliveryHint: "Send tracking via SMS", lowStockAlert: "Low stock alert", lowStockAlertHint: "Notify under 10 units", accountMgmt: "Account management", accountMgmtSub: "Temporarily disable or close", pauseStore: "Pause store" },
+  settings: { title: "Settings", subtitle: "Customize your store", storeIdentity: "Your store", verified: "Verified", saveChanges: "Save changes", basicData: "Basic data", storeName: "Store name", defaultWilaya: "Default wilaya", supportPhone: "Support phone", preferences: "Confirmation & delivery preferences", autoConfirm: "Auto-confirm trusted customers", autoConfirmHint: "Skip call for 100% delivery customers", smsOnDelivery: "SMS on delivery", smsOnDeliveryHint: "Send tracking via SMS", lowStockAlert: "Low stock alert", lowStockAlertHint: "Notify under 10 units", accountMgmt: "Account management", accountMgmtSub: "Temporarily disable or close", pauseStore: "Pause store", whatsappTemplates: "WhatsApp templates", whatsappTemplatesHint: "Customize the messages you send to customers. Use variables to insert order details automatically.", whatsappConfirmation: "Order confirmation", whatsappShipped: "Shipping update", whatsappDelivered: "Delivery confirmation", templatePlaceholders: "Variables", templatePreview: "Preview", templateSave: "Save template", templateSaved: "Template saved", templateReset: "Reset to default", templateResetDone: "Default template restored", templateDefaultHint: "Leave empty to use the default template.", templateStorageHint: "Templates are saved on this device for this store.", templateSampleProduct: "Sample product" },
   inventory: { title: "Inventory", subtitle: "Manage stock and movements", totalProducts: "Total products", lowStock: "Low stock", stockValue: "Stock value", searchPlaceholder: "Search by name or SKU...", all: "All", low: "Low", out: "Out of stock", addProduct: "Add product", sku: "SKU", product: "Product", category: "Category", available: "Available", price: "Selling price", status: "Status", actions: "Actions", inStock: "In stock", lowStockLabel: "Low stock", outOfStock: "Out of stock", products: "Products", movements: "Movements", noProducts: "No products", noMovements: "No movements", adjustStock: "Adjust stock", change: "Change", reason: "Reason", time: "Time", adjustTitle: "Adjust stock", invalidQty: "Invalid quantity", stockAdjusted: "Stock adjusted", error: "Error" },
   integrations: { title: "Integrations", subtitle: "Connect your store to sales channels", notAuthorized: "Not authorized", notAuthorizedSub: "Managers only", api: "API", shopify: "Shopify", woocommerce: "WooCommerce", logs: "Logs", endpoint: "Endpoint", copy: "Copy", apiKeys: "API keys", createKey: "Create key", name: "Name", prefix: "Prefix", created: "Created", lastUsed: "Last used", status: "Status", actions: "Actions", revoked: "Revoked", active: "Active", revoke: "Revoke", noKeys: "No keys", keyName: "Key name", keyNameRequired: "Name required", keyCreated: "Key created", keyWarning: "Copy this key now. It won't be shown again.", close: "Close", create: "Create", cancel: "Cancel", error: "Error", docs: "Docs", docsIntro: "POST to endpoint with x-api-key header.", fields: "Fields", field: "Field", type: "Type", required: "Required", description: "Description", yes: "Yes", no: "No", customerName: "Customer name", phone: "Algerian phone", phoneDesc: "Algerian phone", wilaya: "Wilaya (name or code)", wilayaDesc: "Wilaya (name or code)", commune: "Commune", address: "Address", deliveryType: "Delivery type (default home)", deliveryPrice: "Delivery price", notes: "Notes", items: "Items", externalId: "External ID", webhookUrl: "Webhook URL", state: "Status", activeStatus: "Active", paused: "Paused", signingSecret: "Signing secret", pasteSecret: "Paste secret here", saveSecret: "Save secret", secretSaved: "Secret saved", secretRequired: "Secret required", setupSteps: "Setup steps", step1Shopify: "In Shopify, go to Settings → Notifications → Webhooks.", step2Shopify: "Create webhook: Event = Order creation.", step3Shopify: "Format = JSON, URL = webhook URL above.", step4Shopify: "Copy signing secret and paste here, then activate.", step1Woo: "In WooCommerce, go to Settings → Advanced → Webhooks.", step2Woo: "Add webhook: Topic = Order created.", step3Woo: "Delivery URL = webhook URL above.", step4Woo: "Secret = any text, copy here and activate.", intakeLogs: "Intake logs", noLogs: "No logs", source: "Source", logStatus: "Status", logError: "Error", logTime: "Time", details: "Details", payload: "Payload", accepted: "Accepted", rejected: "Rejected", duplicate: "Duplicate" },
   onboarding: { title: "Onboarding", storeInfo: "Store info", storeName: "Store name", storeNameRequired: "Name required", selectWilaya: "Select wilaya", searchWilaya: "Search wilaya...", deliveryCompanies: "Carriers (optional)", optional: "Optional", saveError: "Save error", phone: "Phone (WhatsApp)", invalidPhone: "Invalid phone", businessType: "Business type", selectBusinessType: "Select type", salesChannels: "Sales channels (multi)", monthlyOrders: "Monthly orders", selectMonthlyOrders: "Select range", team: "Team", solo: "Solo", withTeam: "With team", agentsCount: "Agents count", logo: "Logo (optional)", chooseImage: "Choose image", defaultDelivery: "Default delivery", homeDelivery: "Home", deskDelivery: "Desk", preparing: "Preparing your workspace", preparingSub: "Please wait...", steps: ["Prepare", "Products", "Delivery", "Dashboard"] },

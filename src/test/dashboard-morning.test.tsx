@@ -61,7 +61,15 @@ describe("Morning dashboard", () => {
     const order = makeOrder(now);
     const onSend = vi.fn();
 
-    withLanguage(<PendingOrderCard order={order} onSend={onSend} now={now} />);
+    withLanguage(
+      <PendingOrderCard
+        order={order}
+        onSend={onSend}
+        now={now}
+        storeName="Test Store"
+        whatsappTemplates={{}}
+      />,
+    );
 
     expect(screen.getByText("0550000000")).toHaveClass("font-mono");
     expect(screen.getByText("WooCommerce")).toBeInTheDocument();
