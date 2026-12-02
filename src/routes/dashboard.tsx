@@ -19,6 +19,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { CarrierTile } from "@/components/carrier-logo";
 import { SendOrderDialog } from "@/components/send-order-dialog";
+import { DailySummaryDialog } from "@/components/daily-summary";
 import { EmptyState } from "@/components/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Illustration } from "@/components/illustration";
@@ -884,6 +885,7 @@ function DashboardPage() {
   const attentionRef = useRef<HTMLElement>(null);
   const [period, setPeriod] = useState<DashboardPeriod>("today");
   const [sendOrder, setSendOrder] = useState<Order | null>(null);
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [readNotifications, setReadNotifications] = useState<Set<string>>(() => new Set());
 
@@ -891,6 +893,7 @@ function DashboardPage() {
   const products = productsData?.pages.flat() ?? [];
 
   const currentRange = useMemo(() => getStatsRange(period, now), [period, now]);
+  const todayRange = useMemo(() => getStatsRange("today", now), [now]);
   const previousRange = useMemo(() => getPreviousStatsRange(period, now), [period, now]);
   const chartRange = useMemo(() => getStatsRange("30d", now), [now]);
   const {
@@ -925,6 +928,22 @@ function DashboardPage() {
         _store_id: storeId,
         _from: currentRange.from,
         _to: currentRange.to,
+      });
+      if (error) throw error;
+      return Array.isArray(data) ? data[0] : data;
+    },
+  });
+
+  // The daily summary always shows today, even when the dashboard period is 7d/30d.
+  // Reusing the current-period query key lets React Query dedupe when period === "today".
+  const { data: todayStats, isLoading: todayStatsLoading } = useQuery({
+    queryKey: ["dashboard_stats", storeId, "current", todayRange.from, todayRange.to],
+    enabled: !!storeId && summaryOpen && period !== "today",
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("get_dashboard_stats", {
+        _store_id: storeId,
+        _from: todayRange.from,
+        _to: todayRange.to,
       });
       if (error) throw error;
       return Array.isArray(data) ? data[0] : data;
@@ -1103,6 +1122,8 @@ function DashboardPage() {
   };
   const currentKpis = computeDashboardKpis(currentStats);
   const previousKpis = computeDashboardKpis(previousStats);
+  const summaryStats = period === "today" ? currentStats : todayStats;
+  const summaryLoading = period !== "today" && todayStatsLoading;
   const currentConfirmRate = confirmRateFromCounts(getStatusCounts(currentStats));
   const previousConfirmRate = confirmRateFromCounts(getStatusCounts(previousStats));
 
@@ -1226,6 +1247,16 @@ function DashboardPage() {
           </bdi>
         </div>
         <div className="flex flex-wrap items-center gap-gutter-md">
+          <button
+            type="button"
+            onClick={() => setSummaryOpen(true)}
+            aria-label={t.dashboard.dailySummary.button}
+            title={t.dashboard.dailySummary.button}
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest px-3 font-headline text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
+          >
+            <span className="material-symbols-outlined text-[18px]">summarize</span>
+            <span className="hidden sm:inline">{t.dashboard.dailySummary.button}</span>
+          </button>
           <PeriodSelector value={period} onChange={setPeriod} />
           <div className="relative">
             <button
@@ -1407,6 +1438,16 @@ function DashboardPage() {
       </div>
 
       <SendOrderDialog order={sendOrder} onClose={() => setSendOrder(null)} />
+      <DailySummaryDialog
+        open={summaryOpen}
+        onClose={() => setSummaryOpen(false)}
+        storeName={storeName || t.nav.yourStore}
+        date={now}
+        lang={lang}
+        stats={summaryStats}
+        loading={summaryLoading}
+        copy={t.dashboard.dailySummary}
+      />
     </DashboardShell>
   );
 }

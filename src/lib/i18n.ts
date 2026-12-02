@@ -285,6 +285,26 @@ export interface TranslationBundle {
       teamActor: string;
       chartDays: string;
     };
+    dailySummary: {
+      button: string;
+      title: string;
+      subtitle: string;
+      orders: string;
+      confirmed: string;
+      delivered: string;
+      returned: string;
+      revenue: string;
+      netProfit: string;
+      confirmRate: string;
+      shareWhatsApp: string;
+      copy: string;
+      copied: string;
+      copyFailed: string;
+      loading: string;
+      empty: string;
+      footer: string;
+      close: string;
+    };
   };
   orders: {
     title: string;
@@ -1087,6 +1107,26 @@ const arBase = {
       teamActor: "الفريق",
       chartDays: "مدة الرسم",
     },
+    dailySummary: {
+      button: "ملخص اليوم",
+      title: "ملخص اليوم",
+      subtitle: "أرقام اليوم جاهزة للمشاركة مع فريقك أو شريكك.",
+      orders: "الطلبات",
+      confirmed: "المؤكدة",
+      delivered: "المسلّمة",
+      returned: "المرتجعة",
+      revenue: "المبيعات",
+      netProfit: "صافي الربح",
+      confirmRate: "نسبة التأكيد",
+      shareWhatsApp: "مشاركة عبر واتساب",
+      copy: "نسخ الملخص",
+      copied: "تم نسخ الملخص",
+      copyFailed: "تعذّر نسخ الملخص",
+      loading: "جارٍ تحميل أرقام اليوم...",
+      empty: "لا توجد طلبات اليوم بعد.",
+      footer: "أُرسل من COD YOU",
+      close: "إغلاق",
+    },
   },
   orders: {
     title: "إدارة الطلبات",
@@ -1824,6 +1864,26 @@ const frBase = {
       teamActor: "l’équipe",
       chartDays: "Période du graphique",
     },
+    dailySummary: {
+      button: "Résumé du jour",
+      title: "Résumé du jour",
+      subtitle: "Les chiffres du jour, prêts à partager avec votre équipe.",
+      orders: "Commandes",
+      confirmed: "Confirmées",
+      delivered: "Livrées",
+      returned: "Retours",
+      revenue: "Ventes",
+      netProfit: "Bénéfice net",
+      confirmRate: "Taux de confirmation",
+      shareWhatsApp: "Partager sur WhatsApp",
+      copy: "Copier le résumé",
+      copied: "Résumé copié",
+      copyFailed: "Impossible de copier le résumé",
+      loading: "Chargement des chiffres du jour...",
+      empty: "Aucune commande aujourd’hui.",
+      footer: "Envoyé depuis COD YOU",
+      close: "Fermer",
+    },
   },
   orders: {
     title: "Commandes",
@@ -2254,6 +2314,26 @@ const enBase = {
       noActivity: "No activity yet",
       teamActor: "the team",
       chartDays: "Chart range",
+    },
+    dailySummary: {
+      button: "Daily summary",
+      title: "Daily summary",
+      subtitle: "Today's numbers, ready to share with your team.",
+      orders: "Orders",
+      confirmed: "Confirmed",
+      delivered: "Delivered",
+      returned: "Returns",
+      revenue: "Revenue",
+      netProfit: "Net profit",
+      confirmRate: "Confirmation rate",
+      shareWhatsApp: "Share on WhatsApp",
+      copy: "Copy summary",
+      copied: "Summary copied",
+      copyFailed: "Could not copy summary",
+      loading: "Loading today's numbers...",
+      empty: "No orders today yet.",
+      footer: "Sent from COD YOU",
+      close: "Close",
     },
   },
   orders: {
