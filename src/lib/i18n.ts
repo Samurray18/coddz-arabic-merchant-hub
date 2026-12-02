@@ -591,6 +591,19 @@ export interface TranslationBundle {
     shipping: string;
     inviteSent: string;
     inviteMember: string;
+    inviteDialogTitle: string;
+    inviteDialogSub: string;
+    inviteEmail: string;
+    inviteEmailPlaceholder: string;
+    inviteRole: string;
+    inviteSubmit: string;
+    invalidEmail: string;
+    inviteExists: string;
+    inviteCreated: string;
+    invitePendingNote: string;
+    inviteCanceled: string;
+    cancelInvite: string;
+    noMembers: string;
     storeManager: string;
     agent: string;
     stockKeeper: string;
@@ -1370,8 +1383,21 @@ const arBase = {
     phone: "التأكيد الهاتفي",
     phoneConfirm: "التأكيد الهاتفي",
     shipping: "تجهيز الشحنات",
-    inviteSent: "سيتم إرسال دعوة بالبريد الإلكتروني.",
+    inviteSent: "تم حفظ الدعوة في قائمة الانتظار.",
     inviteMember: "دعوة عضو جديد",
+    inviteDialogTitle: "دعوة عضو إلى الفريق",
+    inviteDialogSub: "أضف البريد الإلكتروني وحدد دور العضو.",
+    inviteEmail: "البريد الإلكتروني",
+    inviteEmailPlaceholder: "name@example.com",
+    inviteRole: "الدور",
+    inviteSubmit: "حفظ الدعوة",
+    invalidEmail: "أدخل بريدًا إلكترونيًا صحيحًا.",
+    inviteExists: "توجد دعوة معلقة لهذا البريد بالفعل.",
+    inviteCreated: "تم إنشاء الدعوة",
+    invitePendingNote: "ستبقى ضمن الدعوات المعلقة حتى تلغيها.",
+    inviteCanceled: "تم إلغاء الدعوة",
+    cancelInvite: "إلغاء الدعوة",
+    noMembers: "لا يوجد أعضاء في هذا التصنيف.",
     storeManager: "مدير المتجر",
     agent: "تأكيد الطلبات",
     stockKeeper: "تجهيز الشحنات",
@@ -1971,7 +1997,7 @@ const frBase = {
     csvReturns: "Retours",
     csvLastOrder: "Dernière commande",
   },
-  team: { title: "Équipe", totalMembers: "Membres", activeAgents: "Agents actifs", pendingInvites: "Invitations", invite: "Inviter", all: "Tous", phone: "Téléphone", phoneConfirm: "Confirmation", shipping: "Préparation", inviteSent: "Invitation envoyée.", inviteMember: "Inviter", storeManager: "Gérant", agent: "Agent", stockKeeper: "Stock", active: "Actif", pending: "En attente" },
+  team: { title: "Équipe", totalMembers: "Membres", activeAgents: "Agents actifs", pendingInvites: "Invitations", invite: "Inviter", all: "Tous", phone: "Téléphone", phoneConfirm: "Confirmation", shipping: "Préparation", inviteSent: "Invitation enregistrée.", inviteMember: "Inviter", inviteDialogTitle: "Inviter un membre", inviteDialogSub: "Ajoutez l’e-mail et choisissez le rôle.", inviteEmail: "E-mail", inviteEmailPlaceholder: "name@example.com", inviteRole: "Rôle", inviteSubmit: "Enregistrer", invalidEmail: "Entrez un e-mail valide.", inviteExists: "Une invitation est déjà en attente pour cet e-mail.", inviteCreated: "Invitation créée", invitePendingNote: "Elle reste dans les invitations en attente jusqu’à son annulation.", inviteCanceled: "Invitation annulée", cancelInvite: "Annuler l’invitation", noMembers: "Aucun membre dans ce filtre.", storeManager: "Gérant", agent: "Agent", stockKeeper: "Stock", active: "Actif", pending: "En attente" },
   settings: { title: "Paramètres", subtitle: "Personnalisez", storeIdentity: "Boutique", verified: "Vérifié", saveChanges: "Enregistrer", basicData: "Données", storeName: "Nom", defaultWilaya: "Wilaya", supportPhone: "Téléphone", preferences: "Préférences", autoConfirm: "Confirmation auto", autoConfirmHint: "Ignorer l'appel", smsOnDelivery: "SMS livraison", smsOnDeliveryHint: "Envoyer le suivi", lowStockAlert: "Alerte stock", lowStockAlertHint: "Notifier", accountMgmt: "Compte", accountMgmtSub: "Désactiver", pauseStore: "Mettre en pause" },
   inventory: { title: "Stock", subtitle: "Gérez le stock", totalProducts: "Produits", lowStock: "Stock faible", stockValue: "Valeur", searchPlaceholder: "Rechercher...", all: "Tous", low: "Faible", out: "Rupture", addProduct: "Ajouter", sku: "SKU", product: "Produit", category: "Catégorie", available: "Disponible", price: "Prix", status: "Statut", actions: "Actions", inStock: "En stock", lowStockLabel: "Stock faible", outOfStock: "Rupture", products: "Produits", movements: "Mouvements", noProducts: "Aucun", noMovements: "Aucun", adjustStock: "Ajuster", change: "Changement", reason: "Raison", time: "Heure", adjustTitle: "Ajuster", invalidQty: "Quantité invalide", stockAdjusted: "Ajusté", error: "Erreur" },
   integrations: { title: "Intégrations", subtitle: "Connectez", notAuthorized: "Non autorisé", notAuthorizedSub: "Réservé", api: "API", shopify: "Shopify", woocommerce: "WooCommerce", logs: "Logs", endpoint: "Endpoint", copy: "Copier", apiKeys: "Clés", createKey: "Créer", name: "Nom", prefix: "Préfixe", created: "Créé", lastUsed: "Dernière utilisation", status: "Statut", actions: "Actions", revoked: "Révoquée", active: "Actif", revoke: "Révoquer", noKeys: "Aucune", keyName: "Nom", keyNameRequired: "Nom requis", keyCreated: "Créée", keyWarning: "Copiez maintenant", close: "Fermer", create: "Créer", cancel: "Annuler", error: "Erreur", docs: "Docs", docsIntro: "POST avec x-api-key", fields: "Champs", field: "Champ", type: "Type", required: "Requis", description: "Description", yes: "Oui", no: "Non", customerName: "Client", phone: "Tél algérien", phoneDesc: "Tél algérien", wilaya: "Wilaya", wilayaDesc: "Wilaya", commune: "Commune", address: "Adresse", deliveryType: "Type livraison", deliveryPrice: "Frais", notes: "Notes", items: "Produits", externalId: "ID externe", webhookUrl: "URL webhook", state: "Statut", activeStatus: "Actif", paused: "Pause", signingSecret: "Secret", pasteSecret: "Collez", saveSecret: "Enregistrer", secretSaved: "Enregistré", secretRequired: "Secret requis", setupSteps: "Étapes", step1Shopify: "Shopify settings", step2Shopify: "Créer webhook", step3Shopify: "Format JSON", step4Shopify: "Copier secret", step1Woo: "Woo settings", step2Woo: "Ajouter webhook", step3Woo: "Delivery URL", step4Woo: "Secret", intakeLogs: "Logs", noLogs: "Aucun", source: "Source", logStatus: "Statut", logError: "Erreur", logTime: "Heure", details: "Détails", payload: "Payload", accepted: "Accepté", rejected: "Rejeté", duplicate: "Doublon" },
@@ -2402,7 +2428,7 @@ const enBase = {
     csvReturns: "Returns",
     csvLastOrder: "Last order",
   },
-  team: { title: "Team", totalMembers: "Total members", activeAgents: "Active agents", pendingInvites: "Pending invites", invite: "Invite member", all: "All", phone: "Phone", phoneConfirm: "Phone confirmation", shipping: "Shipping prep", inviteSent: "An invitation will be sent by email.", inviteMember: "Invite member", storeManager: "Store manager", agent: "Agent", stockKeeper: "Stock keeper", active: "Active", pending: "Pending" },
+  team: { title: "Team", totalMembers: "Total members", activeAgents: "Active agents", pendingInvites: "Pending invites", invite: "Invite member", all: "All", phone: "Phone", phoneConfirm: "Phone confirmation", shipping: "Shipping prep", inviteSent: "Invitation saved to pending invites.", inviteMember: "Invite member", inviteDialogTitle: "Invite a team member", inviteDialogSub: "Add the email address and choose a role.", inviteEmail: "Email", inviteEmailPlaceholder: "name@example.com", inviteRole: "Role", inviteSubmit: "Save invite", invalidEmail: "Enter a valid email address.", inviteExists: "An invitation is already pending for this email.", inviteCreated: "Invitation created", invitePendingNote: "It stays under pending invites until you cancel it.", inviteCanceled: "Invitation canceled", cancelInvite: "Cancel invite", noMembers: "No members in this filter.", storeManager: "Store manager", agent: "Agent", stockKeeper: "Stock keeper", active: "Active", pending: "Pending" },
   settings: { title: "Settings", subtitle: "Customize your store", storeIdentity: "Your store", verified: "Verified", saveChanges: "Save changes", basicData: "Basic data", storeName: "Store name", defaultWilaya: "Default wilaya", supportPhone: "Support phone", preferences: "Confirmation & delivery preferences", autoConfirm: "Auto-confirm trusted customers", autoConfirmHint: "Skip call for 100% delivery customers", smsOnDelivery: "SMS on delivery", smsOnDeliveryHint: "Send tracking via SMS", lowStockAlert: "Low stock alert", lowStockAlertHint: "Notify under 10 units", accountMgmt: "Account management", accountMgmtSub: "Temporarily disable or close", pauseStore: "Pause store" },
   inventory: { title: "Inventory", subtitle: "Manage stock and movements", totalProducts: "Total products", lowStock: "Low stock", stockValue: "Stock value", searchPlaceholder: "Search by name or SKU...", all: "All", low: "Low", out: "Out of stock", addProduct: "Add product", sku: "SKU", product: "Product", category: "Category", available: "Available", price: "Selling price", status: "Status", actions: "Actions", inStock: "In stock", lowStockLabel: "Low stock", outOfStock: "Out of stock", products: "Products", movements: "Movements", noProducts: "No products", noMovements: "No movements", adjustStock: "Adjust stock", change: "Change", reason: "Reason", time: "Time", adjustTitle: "Adjust stock", invalidQty: "Invalid quantity", stockAdjusted: "Stock adjusted", error: "Error" },
   integrations: { title: "Integrations", subtitle: "Connect your store to sales channels", notAuthorized: "Not authorized", notAuthorizedSub: "Managers only", api: "API", shopify: "Shopify", woocommerce: "WooCommerce", logs: "Logs", endpoint: "Endpoint", copy: "Copy", apiKeys: "API keys", createKey: "Create key", name: "Name", prefix: "Prefix", created: "Created", lastUsed: "Last used", status: "Status", actions: "Actions", revoked: "Revoked", active: "Active", revoke: "Revoke", noKeys: "No keys", keyName: "Key name", keyNameRequired: "Name required", keyCreated: "Key created", keyWarning: "Copy this key now. It won't be shown again.", close: "Close", create: "Create", cancel: "Cancel", error: "Error", docs: "Docs", docsIntro: "POST to endpoint with x-api-key header.", fields: "Fields", field: "Field", type: "Type", required: "Required", description: "Description", yes: "Yes", no: "No", customerName: "Customer name", phone: "Algerian phone", phoneDesc: "Algerian phone", wilaya: "Wilaya (name or code)", wilayaDesc: "Wilaya (name or code)", commune: "Commune", address: "Address", deliveryType: "Delivery type (default home)", deliveryPrice: "Delivery price", notes: "Notes", items: "Items", externalId: "External ID", webhookUrl: "Webhook URL", state: "Status", activeStatus: "Active", paused: "Paused", signingSecret: "Signing secret", pasteSecret: "Paste secret here", saveSecret: "Save secret", secretSaved: "Secret saved", secretRequired: "Secret required", setupSteps: "Setup steps", step1Shopify: "In Shopify, go to Settings → Notifications → Webhooks.", step2Shopify: "Create webhook: Event = Order creation.", step3Shopify: "Format = JSON, URL = webhook URL above.", step4Shopify: "Copy signing secret and paste here, then activate.", step1Woo: "In WooCommerce, go to Settings → Advanced → Webhooks.", step2Woo: "Add webhook: Topic = Order created.", step3Woo: "Delivery URL = webhook URL above.", step4Woo: "Secret = any text, copy here and activate.", intakeLogs: "Intake logs", noLogs: "No logs", source: "Source", logStatus: "Status", logError: "Error", logTime: "Time", details: "Details", payload: "Payload", accepted: "Accepted", rejected: "Rejected", duplicate: "Duplicate" },

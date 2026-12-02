@@ -6,6 +6,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const fakeTables: Record<string, any[]> = {};
 const shipmentInserts: any[] = [];
+const teamInviteInserts: any[] = [];
+const deleteFilters: { table: string; column: string; value: any }[] = [];
 const queryFilters: { table: string; op: string; column: string; value: any }[] = [];
 
 vi.mock("@/integrations/supabase/client", () => {
@@ -54,11 +56,25 @@ vi.mock("@/integrations/supabase/client", () => {
         maybeSingle: () => Promise.resolve({ data: table === "user_roles" ? { role: "owner" } : null, error: null }),
         single: () => Promise.resolve({ data: { id: "created-1" }, error: null }),
         insert: (row: any) => {
-          shipmentInserts.push(row);
-          return { select: () => ({ single: () => Promise.resolve({ data: { id: "created-1" }, error: null }) }) };
+          if (table === "team_invites") teamInviteInserts.push(row);
+          else shipmentInserts.push(row);
+          const response = Promise.resolve({ data: { id: "created-1" }, error: null });
+          return {
+            select: () => ({ single: () => response }),
+            then: (res: any, rej: any) => response.then(res, rej),
+          };
         },
         update: () => ({ eq: () => ({ eq: () => Promise.resolve({ error: null }) }) }),
-        delete: () => ({ eq: () => ({ eq: () => Promise.resolve({ error: null }) }) }),
+        delete: () => {
+          const builder: any = {
+            eq: (column: string, value: any) => {
+              deleteFilters.push({ table, column, value });
+              return builder;
+            },
+            then: (res: any, rej: any) => Promise.resolve({ error: null }).then(res, rej),
+          };
+          return builder;
+        },
       };
       chain.then = (res: any, rej: any) => Promise.resolve({ data: rows, error: null }).then(res, rej);
       return chain;
@@ -71,11 +87,14 @@ vi.mock("@/integrations/supabase/client", () => {
 
 import {
   useAllOrders,
+  useCancelTeamInvite,
+  useCreateTeamInvite,
   useCustomers,
   useDashboardOrders,
   useOrdersByStatus,
   useShipments,
   useCreateShipment,
+  useTeamInvites,
 } from "@/hooks/use-data";
 
 function makeAuth(): AuthContextValue {
@@ -314,5 +333,57 @@ describe("useCreateShipment", () => {
       cod_amount: 500,
       status: "pending",
     });
+  });
+});
+
+describe("team invite hooks", () => {
+  beforeEach(() => {
+    fakeTables["team_invites"] = [];
+    teamInviteInserts.length = 0;
+    deleteFilters.length = 0;
+    queryFilters.length = 0;
+  });
+
+  it("loads invites for the store", async () => {
+    fakeTables["team_invites"] = [
+      {
+        id: "i1",
+        store_id: "s1",
+        email: "agent@example.com",
+        role: "agent",
+        status: "pending",
+        created_at: "2026-01-01T10:00:00Z",
+        updated_at: "2026-01-01T10:00:00Z",
+      },
+    ];
+
+    const { result } = renderHook(() => useTeamInvites(), { wrapper: makeWrapper() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data).toHaveLength(1);
+    expect(result.current.data?.[0]?.email).toBe("agent@example.com");
+  });
+
+  it("creates a pending invite with a normalized email", async () => {
+    const { result } = renderHook(() => useCreateTeamInvite(), { wrapper: makeWrapper() });
+    await act(async () => {
+      await result.current.mutateAsync({ email: "  New.Agent@Example.COM ", role: "agent" });
+    });
+
+    expect(teamInviteInserts).toEqual([
+      { store_id: "s1", email: "new.agent@example.com", role: "agent", status: "pending" },
+    ]);
+  });
+
+  it("cancels a pending invite scoped to the store", async () => {
+    const { result } = renderHook(() => useCancelTeamInvite(), { wrapper: makeWrapper() });
+    await act(async () => {
+      await result.current.mutateAsync("inv-1");
+    });
+
+    expect(deleteFilters).toEqual([
+      { table: "team_invites", column: "id", value: "inv-1" },
+      { table: "team_invites", column: "store_id", value: "s1" },
+    ]);
   });
 });

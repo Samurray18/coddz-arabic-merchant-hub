@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth-context";
 import { rowToProduct, rowToOrder, productToPayload, orderToPayload, type Product, type Order } from "@/lib/domain";
 import { getStoredT } from "@/lib/i18n";
 import { algeriaDateISO, algeriaRangeBounds } from "@/lib/utils";
+import { normalizeInviteEmail, type TeamInvite, type TeamInviteRole } from "@/lib/team";
 import { toast } from "sonner";
 
 const ownOrderIds = new Set<string>();
@@ -52,6 +53,62 @@ export function useUserRole() {
         .maybeSingle();
       if (error) throw error;
       return String((data as any)?.role ?? "agent");
+    },
+  });
+}
+
+export function useTeamInvites() {
+  const { storeId } = useAuth();
+  return useQuery({
+    queryKey: ["team_invites", storeId],
+    enabled: !!storeId,
+    queryFn: async (): Promise<TeamInvite[]> => {
+      const { data, error } = await supabase
+        .from("team_invites")
+        .select("*")
+        .eq("store_id", storeId!)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as TeamInvite[];
+    },
+  });
+}
+
+export function useCreateTeamInvite() {
+  const { storeId } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { email: string; role: TeamInviteRole }) => {
+      if (!storeId) throw new Error("No store");
+      const { error } = await supabase.from("team_invites").insert({
+        store_id: storeId,
+        email: normalizeInviteEmail(input.email),
+        role: input.role,
+        status: "pending",
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["team_invites", storeId] });
+    },
+  });
+}
+
+export function useCancelTeamInvite() {
+  const { storeId } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (inviteId: string) => {
+      if (!storeId) throw new Error("No store");
+      const { error } = await supabase
+        .from("team_invites")
+        .delete()
+        .eq("id", inviteId)
+        .eq("store_id", storeId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["team_invites", storeId] });
     },
   });
 }
