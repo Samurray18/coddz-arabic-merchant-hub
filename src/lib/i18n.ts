@@ -3254,8 +3254,13 @@ export const LANGUAGE_STORAGE_KEY = "coddz_lang";
 
 export function getStoredLang(): Lang {
   if (typeof window === "undefined") return "ar";
-  const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  return stored === "ar" || stored === "fr" || stored === "en" ? stored : "ar";
+  try {
+    const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    return stored === "ar" || stored === "fr" || stored === "en" ? stored : "ar";
+  } catch {
+    // Storage can be unavailable in private or sandboxed contexts.
+    return "ar";
+  }
 }
 
 export function getStoredT(): TranslationBundle {
