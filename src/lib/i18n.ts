@@ -965,6 +965,101 @@ export interface TranslationBundle {
     valueProfitsTitle: string;
     valueProfitsDesc: string;
   };
+  signup: {
+    stepAccount: string;
+    stepStore: string;
+    stepWilaya: string;
+    stepCarriers: string;
+    stepLaunch: string;
+    progressAria: string;
+    haveAccount: string;
+    signIn: string;
+    google: string;
+    orPersonal: string;
+    fullName: string;
+    phone: string;
+    nameRequired: string;
+    nextStore: string;
+    step1Eyebrow: string;
+    step1Title: string;
+    step1Desc: string;
+    step2Eyebrow: string;
+    step2Title: string;
+    step2Desc: string;
+    storeLogo: string;
+    storeLogoHint: string;
+    uploadLogo: string;
+    storeDomain: string;
+    domainSuggestions: string;
+    productCategory: string;
+    categoryElectronics: string;
+    categoryFashion: string;
+    categoryBeauty: string;
+    categoryHome: string;
+    previous: string;
+    nextWilaya: string;
+    step3Eyebrow: string;
+    step3Title: string;
+    step3Desc: string;
+    wilaya: string;
+    municipality: string;
+    pickupAddress: string;
+    morningWindow: string;
+    eveningWindow: string;
+    nextCarriers: string;
+    step4Eyebrow: string;
+    step4Title: string;
+    pickupWarehouse: string;
+    pickupOffice: string;
+    nextLaunch: string;
+    step5Eyebrow: string;
+    step5Title: string;
+    step5Desc: string;
+    summaryPickup: string;
+    summaryCarriers: string;
+    summaryNoCarriers: string;
+    summaryConfirmation: string;
+    confirmationEnabled: string;
+    editCarriers: string;
+    launch: string;
+    launching: string;
+    securityFooter: string;
+    valueFastTitle: string;
+    valueFastDesc: string;
+    valuePickupTitle: string;
+    valuePickupDesc: string;
+    valueFreeTitle: string;
+    valueFreeDesc: string;
+    aside1Pill: string;
+    aside1Title: string;
+    aside1Desc: string;
+    aside2Pill: string;
+    aside2Title: string;
+    aside2Desc: string;
+    aside3Pill: string;
+    aside3Title: string;
+    aside3Desc: string;
+    aside4Pill: string;
+    aside4Title: string;
+    aside4Desc: string;
+    aside5Pill: string;
+    aside5Title: string;
+    aside5Desc: string;
+    illus1Alt: string;
+    illus2Alt: string;
+    illus3Alt: string;
+    illus4Alt: string;
+    illus5Alt: string;
+    carrierYalidineDesc: string;
+    carrierZrDesc: string;
+    carrierDhdDesc: string;
+    carrierNoestDesc: string;
+    carrierMaystroDesc: string;
+    carrierEcotrackDesc: string;
+    carrierGuepexDesc: string;
+    carrierProcolisDesc: string;
+    logoPreviewAlt: string;
+  };
 }
 
 const arBase = {
@@ -2918,6 +3013,109 @@ const arExtras = {
     businessOrderLimit: "طلبات غير محدودة",
     businessFeatures: ["كل ميزات Pro", "API وWebhooks", "صلاحيات متقدمة", "دعم أولوية"],
   },
+  signup: {
+    stepAccount: "الحساب",
+    stepStore: "المتجر",
+    stepWilaya: "الولاية",
+    stepCarriers: "شركات التوصيل",
+    stepLaunch: "الإطلاق",
+    progressAria: "خطوات بناء المتجر",
+    haveAccount: "لديك حساب بالفعل؟",
+    signIn: "تسجيل الدخول",
+    google: "التسجيل السريع باستخدام Google",
+    orPersonal: "أو عبر بياناتك الشخصية",
+    fullName: "الاسم الكامل",
+    phone: "رقم الهاتف (الجزائر)",
+    nameRequired: "يرجى إدخال الاسم الكامل",
+    nextStore: "التالي: معلومات المتجر",
+    step1Eyebrow: "الخطوة 1 من 5 • الحساب الشخصي",
+    step1Title: "أنشئ حساب التاجر وابدأ البيع في دقائق",
+    step1Desc:
+      "سجّل بحساب Google أو بالبريد الإلكتروني لإعداد متجرك وربط شركات التوصيل الجزائرية.",
+    step2Eyebrow: "الخطوة 2 من 5 • هوية المتجر",
+    step2Title: "أخبرنا عن متجرك الإلكتروني",
+    step2Desc:
+      "سيظهر اسم المتجر ورابطه على بوليصات الشحن وصفحة تأكيد الطلب لعملائك.",
+    storeLogo: "شعار المتجر (Logo)",
+    storeLogoHint: "PNG أو JPG أو SVG · يظهر في صفحة الطلب والفاتورة",
+    uploadLogo: "رفع الشعار",
+    storeDomain: "رابط المتجر على COD YOU",
+    domainSuggestions: "اقتراحات متاحة:",
+    productCategory: "مجال المنتجات",
+    categoryElectronics: "إلكترونيات",
+    categoryFashion: "أزياء",
+    categoryBeauty: "تجميل",
+    categoryHome: "المنزل",
+    previous: "السابق",
+    nextWilaya: "التالي: الولاية ونقطة الاستلام",
+    step3Eyebrow: "الخطوة 3 من 5 • موقع الانطلاق",
+    step3Title: "حدد الولاية وعنوان استلام الطرود",
+    step3Desc:
+      "نعتمد على هذا العنوان لاحتساب تسعيرة التوصيل عبر 58 ولاية وجدولة مرور المندوبين.",
+    wilaya: "الولاية",
+    municipality: "البلدية",
+    pickupAddress: "عنوان المستودع أو نقطة الاستلام (Pickup)",
+    morningWindow: "فترة صباحية",
+    eveningWindow: "فترة مسائية",
+    nextCarriers: "التالي: اختيار شركات التوصيل",
+    step4Eyebrow: "الخطوة 4 من 5 • شركات التوصيل والاستلام",
+    step4Title: "اختر شركات التوصيل وطريقة الاستلام (Pickup)",
+    pickupWarehouse: "استلام من المستودع",
+    pickupOffice: "إيداع بالمكتب",
+    nextLaunch: "التالي: مراجعة وإطلاق المتجر",
+    step5Eyebrow: "الخطوة 5 من 5 • جاهز للانطلاق",
+    step5Title: "متجرك جاهز لاستقبال طلبات الدفع عند الاستلام!",
+    step5Desc:
+      "تم تجهيز لوحة التحكم الخاصة بك، وربط شركات التوصيل المختارة مع جدولة الاستلام من مستودعك.",
+    summaryPickup: "موقع الاستلام (Pickup)",
+    summaryCarriers: "شركات التوصيل المفعّلة",
+    summaryNoCarriers: "لم يتم اختيار شركات بعد",
+    summaryConfirmation: "تأكيد الطلبات",
+    confirmationEnabled: "مفعّل · تأكيد هاتفي ذكي",
+    editCarriers: "تعديل الشركات",
+    launch: "إطلاق المتجر والانتقال للوحة التحكم",
+    launching: "جارٍ إطلاق المتجر...",
+    securityFooter: "ربط آمن عبر API مع جميع شركات التوصيل",
+    valueFastTitle: "إعداد سريع",
+    valueFastDesc: "5 خطوات بدون تعقيد.",
+    valuePickupTitle: "استلام من الباب",
+    valuePickupDesc: "Yalidine و ZR وغيرها.",
+    valueFreeTitle: "تجربة مجانية",
+    valueFreeDesc: "بدون بطاقة بنكية.",
+    aside1Pill: "الخطوة 1: إنشاء حساب التاجر",
+    aside1Title: "حساب موحد لإدارة مبيعاتك وشحناتك",
+    aside1Desc:
+      "ابدأ بتسجيل سريع ومجاني، ثم خصّص متجرك وشركات التوصيل في أقل من دقيقتين.",
+    aside2Pill: "الخطوة 2: هوية المتجر",
+    aside2Title: "تخصيص متجرك وصفحات الدفع عند الاستلام",
+    aside2Desc: "اسم متجرك ورابطه يظهران بثقة أمام المشتري الجزائري في كل طلبية.",
+    aside3Pill: "الخطوة 3: الولاية ونقطة الانطلاق",
+    aside3Title: "تغطية شاملة عبر 58 ولاية جزائرية",
+    aside3Desc:
+      "تحديد مستودعك يضمن تسعيرة دقيقة وجدولة فورية لمرور مندوبي الشحن.",
+    aside4Pill: "الخطوة 4: شركات التوصيل والاستلام",
+    aside4Title: "اربط حساباتك مع أفضل شركات الشحن",
+    aside4Desc:
+      "أصدر البوليصات بنقرة واحدة واستفد من خدمة الاستلام المجاني من مستودعك.",
+    aside5Pill: "الخطوة 5: إطلاق المتجر",
+    aside5Title: "كل شيء جاهز لاستقبال أول طلبية!",
+    aside5Desc:
+      "انطلق إلى لوحة التحكم لمتابعة التأكيدات والشحنات وصافي أرباحك بالدينار.",
+    illus1Alt: "رسم توضيحي لحساب التاجر",
+    illus2Alt: "رسم توضيحي للمتجر الإلكتروني",
+    illus3Alt: "رسم توضيحي للولاية ونقطة الاستلام",
+    illus4Alt: "رسم توضيحي لشركات التوصيل والاستلام",
+    illus5Alt: "رسم توضيحي لإطلاق المتجر",
+    carrierYalidineDesc: "58 ولاية · استلام مجاني",
+    carrierZrDesc: "بوليصة بنقرة · تتبع فوري",
+    carrierDhdDesc: "توصيل سريع للمنزل",
+    carrierNoestDesc: "مزامنة آلية للحالات",
+    carrierMaystroDesc: "تسعيرة ولايات تلقائية",
+    carrierEcotrackDesc: "ربط API مباشر",
+    carrierGuepexDesc: "تحصيل مالي سريع",
+    carrierProcolisDesc: "إدارة طرود احترافية",
+    logoPreviewAlt: "شعار المتجر",
+  },
 } satisfies DeepPartial<TranslationBundle>;
 
 const frExtras = {
@@ -3123,6 +3321,111 @@ const frExtras = {
     businessOrderLimit: "Commandes illimitées",
     businessFeatures: ["Toutes les fonctionnalités Pro", "API et webhooks", "Permissions avancées", "Assistance prioritaire"],
   },
+  signup: {
+    stepAccount: "Compte",
+    stepStore: "Boutique",
+    stepWilaya: "Wilaya",
+    stepCarriers: "Transporteurs",
+    stepLaunch: "Lancement",
+    progressAria: "Étapes de création de la boutique",
+    haveAccount: "Vous avez déjà un compte ?",
+    signIn: "Se connecter",
+    google: "Inscription rapide avec Google",
+    orPersonal: "ou avec vos informations personnelles",
+    fullName: "Nom complet",
+    phone: "Numéro de téléphone (Algérie)",
+    nameRequired: "Veuillez saisir votre nom complet",
+    nextStore: "Suivant : informations de la boutique",
+    step1Eyebrow: "Étape 1 sur 5 • Compte personnel",
+    step1Title: "Créez votre compte marchand et vendez en quelques minutes",
+    step1Desc:
+      "Inscrivez-vous avec Google ou par e-mail pour configurer votre boutique et connecter les transporteurs algériens.",
+    step2Eyebrow: "Étape 2 sur 5 • Identité de la boutique",
+    step2Title: "Parlez-nous de votre boutique en ligne",
+    step2Desc:
+      "Le nom et le lien de votre boutique apparaîtront sur les bordereaux d'expédition et la page de confirmation de commande de vos clients.",
+    storeLogo: "Logo de la boutique",
+    storeLogoHint: "PNG, JPG ou SVG · affiché sur la page de commande et la facture",
+    uploadLogo: "Téléverser le logo",
+    storeDomain: "Lien de la boutique sur COD YOU",
+    domainSuggestions: "Suggestions disponibles :",
+    productCategory: "Secteur de produits",
+    categoryElectronics: "Électronique",
+    categoryFashion: "Mode",
+    categoryBeauty: "Beauté",
+    categoryHome: "Maison",
+    previous: "Précédent",
+    nextWilaya: "Suivant : wilaya et point de retrait",
+    step3Eyebrow: "Étape 3 sur 5 • Point de départ",
+    step3Title: "Choisissez la wilaya et l'adresse de retrait des colis",
+    step3Desc:
+      "Nous utilisons cette adresse pour calculer les frais de livraison dans les 58 wilayas et planifier le passage des livreurs.",
+    wilaya: "Wilaya",
+    municipality: "Commune",
+    pickupAddress: "Adresse de l'entrepôt ou point de retrait (Pickup)",
+    morningWindow: "Matinée",
+    eveningWindow: "Après-midi",
+    nextCarriers: "Suivant : choix des transporteurs",
+    step4Eyebrow: "Étape 4 sur 5 • Transporteurs et retrait",
+    step4Title: "Choisissez les transporteurs et le mode de retrait (Pickup)",
+    pickupWarehouse: "Retrait à l'entrepôt",
+    pickupOffice: "Dépôt au bureau",
+    nextLaunch: "Suivant : révision et lancement",
+    step5Eyebrow: "Étape 5 sur 5 • Prêt à démarrer",
+    step5Title:
+      "Votre boutique est prête à recevoir des commandes en paiement à la livraison !",
+    step5Desc:
+      "Votre tableau de bord est prêt, et les transporteurs sélectionnés sont connectés avec la planification du retrait depuis votre entrepôt.",
+    summaryPickup: "Lieu de retrait (Pickup)",
+    summaryCarriers: "Transporteurs activés",
+    summaryNoCarriers: "Aucun transporteur sélectionné",
+    summaryConfirmation: "Confirmation des commandes",
+    confirmationEnabled: "Activée · confirmation téléphonique intelligente",
+    editCarriers: "Modifier les transporteurs",
+    launch: "Lancer la boutique et accéder au tableau de bord",
+    launching: "Lancement de la boutique...",
+    securityFooter: "Connexion API sécurisée avec tous les transporteurs",
+    valueFastTitle: "Configuration rapide",
+    valueFastDesc: "5 étapes sans complication.",
+    valuePickupTitle: "Retrait à domicile",
+    valuePickupDesc: "Yalidine, ZR et autres.",
+    valueFreeTitle: "Essai gratuit",
+    valueFreeDesc: "Sans carte bancaire.",
+    aside1Pill: "Étape 1 : création du compte marchand",
+    aside1Title: "Un compte unique pour gérer vos ventes et vos expéditions",
+    aside1Desc:
+      "Commencez par une inscription rapide et gratuite, puis personnalisez votre boutique et vos transporteurs en moins de deux minutes.",
+    aside2Pill: "Étape 2 : identité de la boutique",
+    aside2Title: "Personnalisez votre boutique et vos pages de paiement à la livraison",
+    aside2Desc:
+      "Le nom et le lien de votre boutique inspirent confiance à l'acheteur algérien à chaque commande.",
+    aside3Pill: "Étape 3 : wilaya et point de départ",
+    aside3Title: "Une couverture complète dans les 58 wilayas algériennes",
+    aside3Desc:
+      "Définir votre entrepôt garantit une tarification précise et une planification immédiate du passage des livreurs.",
+    aside4Pill: "Étape 4 : transporteurs et retrait",
+    aside4Title: "Connectez vos comptes aux meilleurs transporteurs",
+    aside4Desc:
+      "Générez les bordereaux en un clic et profitez du retrait gratuit depuis votre entrepôt.",
+    aside5Pill: "Étape 5 : lancement de la boutique",
+    aside5Title: "Tout est prêt pour votre première commande !",
+    aside5Desc:
+      "Accédez au tableau de bord pour suivre les confirmations, les expéditions et votre bénéfice net en dinars.",
+    illus1Alt: "Illustration du compte marchand",
+    illus2Alt: "Illustration de la boutique en ligne",
+    illus3Alt: "Illustration de la wilaya et du point de retrait",
+    illus4Alt: "Illustration des transporteurs et du retrait",
+    illus5Alt: "Illustration du lancement de la boutique",
+    carrierYalidineDesc: "58 wilayas · retrait gratuit",
+    carrierZrDesc: "Bordereau en un clic · suivi instantané",
+    carrierDhdDesc: "Livraison rapide à domicile",
+    carrierNoestDesc: "Synchronisation automatique des statuts",
+    carrierMaystroDesc: "Tarification automatique par wilaya",
+    carrierEcotrackDesc: "Connexion API directe",
+    carrierGuepexDesc: "Encaissement rapide",
+    carrierProcolisDesc: "Gestion professionnelle des colis",
+    logoPreviewAlt: "Logo de la boutique",
+  },
 } satisfies DeepPartial<TranslationBundle>;
 
 const enExtras = {
@@ -3326,6 +3629,110 @@ const enExtras = {
     proFeatures: ["All Starter features", "Carrier integrations", "Profit analytics", "Confirmation team"],
     businessOrderLimit: "Unlimited orders",
     businessFeatures: ["All Pro features", "API and webhooks", "Advanced permissions", "Priority support"],
+  },
+  signup: {
+    stepAccount: "Account",
+    stepStore: "Store",
+    stepWilaya: "Wilaya",
+    stepCarriers: "Carriers",
+    stepLaunch: "Launch",
+    progressAria: "Store setup steps",
+    haveAccount: "Already have an account?",
+    signIn: "Sign in",
+    google: "Quick sign-up with Google",
+    orPersonal: "or use your personal details",
+    fullName: "Full name",
+    phone: "Phone number (Algeria)",
+    nameRequired: "Please enter your full name",
+    nextStore: "Next: store details",
+    step1Eyebrow: "Step 1 of 5 • Personal account",
+    step1Title: "Create your merchant account and start selling in minutes",
+    step1Desc:
+      "Sign up with Google or email to set up your store and connect Algerian delivery companies.",
+    step2Eyebrow: "Step 2 of 5 • Store identity",
+    step2Title: "Tell us about your online store",
+    step2Desc:
+      "Your store name and link will appear on shipping labels and your customers' order confirmation page.",
+    storeLogo: "Store logo",
+    storeLogoHint: "PNG, JPG or SVG · shown on the order page and invoice",
+    uploadLogo: "Upload logo",
+    storeDomain: "Store link on COD YOU",
+    domainSuggestions: "Available suggestions:",
+    productCategory: "Product category",
+    categoryElectronics: "Electronics",
+    categoryFashion: "Fashion",
+    categoryBeauty: "Beauty",
+    categoryHome: "Home",
+    previous: "Previous",
+    nextWilaya: "Next: wilaya and pickup point",
+    step3Eyebrow: "Step 3 of 5 • Starting location",
+    step3Title: "Set your wilaya and parcel pickup address",
+    step3Desc:
+      "We use this address to calculate delivery pricing across 58 wilayas and schedule courier pickups.",
+    wilaya: "Wilaya",
+    municipality: "Municipality",
+    pickupAddress: "Warehouse or pickup address (Pickup)",
+    morningWindow: "Morning slot",
+    eveningWindow: "Evening slot",
+    nextCarriers: "Next: choose carriers",
+    step4Eyebrow: "Step 4 of 5 • Carriers and pickup",
+    step4Title: "Choose your carriers and pickup method",
+    pickupWarehouse: "Warehouse pickup",
+    pickupOffice: "Drop off at office",
+    nextLaunch: "Next: review and launch",
+    step5Eyebrow: "Step 5 of 5 • Ready to launch",
+    step5Title: "Your store is ready for cash-on-delivery orders!",
+    step5Desc:
+      "Your dashboard is ready, and the selected carriers are connected with pickup scheduling from your warehouse.",
+    summaryPickup: "Pickup location",
+    summaryCarriers: "Enabled carriers",
+    summaryNoCarriers: "No carriers selected yet",
+    summaryConfirmation: "Order confirmation",
+    confirmationEnabled: "Enabled · smart phone confirmation",
+    editCarriers: "Edit carriers",
+    launch: "Launch store and open dashboard",
+    launching: "Launching your store...",
+    securityFooter: "Secure API connection with all carriers",
+    valueFastTitle: "Quick setup",
+    valueFastDesc: "5 steps without the hassle.",
+    valuePickupTitle: "Doorstep pickup",
+    valuePickupDesc: "Yalidine, ZR and more.",
+    valueFreeTitle: "Free trial",
+    valueFreeDesc: "No bank card required.",
+    aside1Pill: "Step 1: create your merchant account",
+    aside1Title: "One account to manage your sales and shipments",
+    aside1Desc:
+      "Start with a quick, free sign-up, then customize your store and carriers in under two minutes.",
+    aside2Pill: "Step 2: store identity",
+    aside2Title: "Customize your store and cash-on-delivery pages",
+    aside2Desc:
+      "Your store name and link build trust with Algerian buyers on every order.",
+    aside3Pill: "Step 3: wilaya and starting point",
+    aside3Title: "Full coverage across 58 Algerian wilayas",
+    aside3Desc:
+      "Setting your warehouse ensures accurate pricing and instant scheduling for courier pickups.",
+    aside4Pill: "Step 4: carriers and pickup",
+    aside4Title: "Connect your accounts with top carriers",
+    aside4Desc:
+      "Generate labels in one click and enjoy free pickup from your warehouse.",
+    aside5Pill: "Step 5: launch your store",
+    aside5Title: "Everything is ready for your first order!",
+    aside5Desc:
+      "Head to your dashboard to follow confirmations, shipments and your net profit in dinars.",
+    illus1Alt: "Illustration of a merchant account",
+    illus2Alt: "Illustration of an online store",
+    illus3Alt: "Illustration of a wilaya and pickup point",
+    illus4Alt: "Illustration of carriers and pickup",
+    illus5Alt: "Illustration of launching a store",
+    carrierYalidineDesc: "58 wilayas · free pickup",
+    carrierZrDesc: "One-click label · instant tracking",
+    carrierDhdDesc: "Fast home delivery",
+    carrierNoestDesc: "Automatic status sync",
+    carrierMaystroDesc: "Automatic wilaya pricing",
+    carrierEcotrackDesc: "Direct API connection",
+    carrierGuepexDesc: "Fast cash collection",
+    carrierProcolisDesc: "Professional parcel management",
+    logoPreviewAlt: "Store logo",
   },
 } satisfies DeepPartial<TranslationBundle>;
 

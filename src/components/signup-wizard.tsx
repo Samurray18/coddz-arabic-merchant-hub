@@ -1,20 +1,52 @@
-import { BRAND_NAME } from "@/lib/coddz";
-import { BrandMark } from "@/components/brand-logo";
-import { useState, useEffect } from "react";
-import { useNavigate, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Check } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
-import { WILAYAS, CARRIER_OPTIONS } from "@/lib/coddz";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Check, Eye, EyeOff, ChevronLeft, ChevronRight } from "lucide-react";
-import { CarrierTile } from "@/components/carrier-logo";
+import {
+  BRAND_NAME,
+  BRAND_NAME_AR,
+  WILAYAS,
+  isValidAlgerianPhone,
+  normalizeAlgerianPhone,
+} from "@/lib/coddz";
+import { SignupAsideBackdrop, SignupIllustration } from "@/components/signup-illustration";
+
+const LOGO_SRC = "/images/stitch/logo.svg";
+const DOMAIN_SUFFIX = ".codyou.dz";
+
+const INPUT_CLASS =
+  "w-full min-w-0 rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none";
+const MONO_INPUT_CLASS =
+  "w-full min-w-0 rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-mono text-mono-md text-on-surface focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none";
+const PRIMARY_BUTTON_CLASS =
+  "inline-flex items-center justify-center gap-2 rounded-md bg-primary px-6 py-3 font-headline text-label-lg text-on-primary shadow-sm transition-colors duration-state-change hover:bg-success disabled:cursor-not-allowed disabled:opacity-70";
+const SECONDARY_BUTTON_CLASS =
+  "inline-flex items-center gap-1.5 rounded-md border border-outline-variant px-4 py-2.5 font-headline text-label-md text-on-surface-variant transition-colors duration-state-change hover:text-on-surface";
+
+type CategoryKey = "electronics" | "fashion" | "beauty" | "home";
+
+function MaterialIcon({ name, className = "" }: { name: string; className?: string }) {
+  return (
+    <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>
+      {name}
+    </span>
+  );
+}
+
+function slugify(value: string) {
+  const ascii = value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return ascii || "my-shop";
+}
 
 export function SignupWizard() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const navigate = useNavigate();
   const { user, onboardingCompleted, storeLoaded, refreshStore } = useAuth();
 
@@ -23,43 +55,175 @@ export function SignupWizard() {
       navigate({ to: onboardingCompleted ? "/dashboard" : "/onboarding", replace: true });
     }
   }, [user, storeLoaded, onboardingCompleted, navigate]);
+
   const [step, setStep] = useState(1);
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
-  const [wilayaSearch, setWilayaSearch] = useState("");
-  const [showWilayaList, setShowWilayaList] = useState(false);
+  const [domainTouched, setDomainTouched] = useState(false);
 
   const [form, setForm] = useState({
-    firstName: "",
-    lastName: "",
+    fullName: "",
+    phone: "",
     email: "",
     password: "",
-    confirm: "",
     storeName: "",
+    domain: "",
+    category: "electronics" as CategoryKey,
     wilaya: "",
+    municipality: "",
+    pickupAddress: "",
+    pickupMode: "warehouse" as "warehouse" | "office",
     carriers: [] as string[],
+    logoFile: null as File | null,
+    logoName: "",
+    logoPreview: "",
   });
 
-  const filteredWilayas = WILAYAS.filter((w) =>
-    `${w.code} ${w.latin} ${w.ar}`.toLowerCase().includes(wilayaSearch.toLowerCase())
-  );
+  const brand = lang === "ar" ? BRAND_NAME_AR : BRAND_NAME;
+  const nextIcon = lang === "ar" ? "arrow_back" : "arrow_forward";
+  const backIcon = lang === "ar" ? "arrow_forward" : "arrow_back";
+  const currency = lang === "ar" ? "دج" : "DA";
 
-  const pwStrength = (pw: string) => {
-    let s = 0;
-    if (pw.length >= 8) s++;
-    if (/[A-Z]/.test(pw)) s++;
-    if (/[0-9]/.test(pw)) s++;
-    if (/[^A-Za-z0-9]/.test(pw)) s++;
-    return s;
-  };
+  const steps = [
+    { number: 1, label: t.signup.stepAccount },
+    { number: 2, label: t.signup.stepStore },
+    { number: 3, label: t.signup.stepWilaya },
+    { number: 4, label: t.signup.stepCarriers },
+    { number: 5, label: t.signup.stepLaunch },
+  ];
 
-  const validate = () => {
+  const asideCopy = [
+    {
+      pill: t.signup.aside1Pill,
+      title: t.signup.aside1Title,
+      desc: t.signup.aside1Desc,
+      alt: t.signup.illus1Alt,
+    },
+    {
+      pill: t.signup.aside2Pill,
+      title: t.signup.aside2Title,
+      desc: t.signup.aside2Desc,
+      alt: t.signup.illus2Alt,
+    },
+    {
+      pill: t.signup.aside3Pill,
+      title: t.signup.aside3Title,
+      desc: t.signup.aside3Desc,
+      alt: t.signup.illus3Alt,
+    },
+    {
+      pill: t.signup.aside4Pill,
+      title: t.signup.aside4Title,
+      desc: t.signup.aside4Desc,
+      alt: t.signup.illus4Alt,
+    },
+    {
+      pill: t.signup.aside5Pill,
+      title: t.signup.aside5Title,
+      desc: t.signup.aside5Desc,
+      alt: t.signup.illus5Alt,
+    },
+  ];
+  const activeAside = asideCopy[step - 1] ?? asideCopy[0]!;
+
+  const categories: { key: CategoryKey; label: string; icon: string }[] = [
+    { key: "electronics", label: t.signup.categoryElectronics, icon: "devices" },
+    { key: "fashion", label: t.signup.categoryFashion, icon: "checkroom" },
+    { key: "beauty", label: t.signup.categoryBeauty, icon: "spa" },
+    { key: "home", label: t.signup.categoryHome, icon: "chair" },
+  ];
+
+  const carrierCards = [
+    {
+      key: "yalidine",
+      name: "Yalidine",
+      logo: "/images/stitch/carrier-yalidine.png",
+      desc: t.signup.carrierYalidineDesc,
+    },
+    {
+      key: "zrexpress",
+      name: "ZR Express",
+      logo: "/images/stitch/carrier-zr-express.png",
+      desc: t.signup.carrierZrDesc,
+    },
+    {
+      key: "dhd",
+      name: "DHD",
+      logo: "/images/stitch/carrier-dhd.png",
+      desc: t.signup.carrierDhdDesc,
+    },
+    {
+      key: "noest",
+      name: "Noest",
+      logo: "/images/stitch/carrier-noest.png",
+      desc: t.signup.carrierNoestDesc,
+    },
+    {
+      key: "maystro",
+      name: "Maystro",
+      logo: "/images/stitch/carrier-maystro.png",
+      desc: t.signup.carrierMaystroDesc,
+    },
+    {
+      key: "ecotrack",
+      name: "Ecotrack",
+      logo: "/images/stitch/carrier-ecotrack.png",
+      desc: t.signup.carrierEcotrackDesc,
+    },
+    {
+      key: "guepex",
+      name: "Guepex",
+      logo: "/images/stitch/carrier-guepex.png",
+      desc: t.signup.carrierGuepexDesc,
+    },
+    {
+      key: "procolis",
+      name: "Procolis",
+      logo: "/images/stitch/carrier-procolis.png",
+      desc: t.signup.carrierProcolisDesc,
+    },
+  ];
+
+  const values = [
+    {
+      icon: "bolt",
+      title: t.signup.valueFastTitle,
+      description: t.signup.valueFastDesc,
+    },
+    {
+      icon: "local_shipping",
+      title: t.signup.valuePickupTitle,
+      description: t.signup.valuePickupDesc,
+    },
+    {
+      icon: "verified",
+      title: t.signup.valueFreeTitle,
+      description: t.signup.valueFreeDesc,
+    },
+  ];
+
+  const domainBase = slugify(form.storeName);
+  const domainSuggestions = [
+    domainBase,
+    `${domainBase}-dz`,
+    `${domainBase}-store`,
+    `boutique-${domainBase}`,
+  ];
+
+  const selectedCarriers = carrierCards.filter((c) => form.carriers.includes(c.key));
+  const pickupSummary = `${form.wilaya}${form.municipality ? ` (${form.municipality})` : ""}`;
+
+  const validateStep = (target: number) => {
     setError("");
-    if (step === 1) {
-      if (!form.firstName || !form.lastName || !form.email) {
+    if (target === 1) {
+      if (!form.fullName.trim()) {
+        setError(t.signup.nameRequired);
+        return false;
+      }
+      if (!form.email.trim()) {
         setError(t.auth.fillAllFields);
         return false;
       }
@@ -67,108 +231,182 @@ export function SignupWizard() {
         setError(t.auth.invalidEmail);
         return false;
       }
-    }
-    if (step === 2) {
       if (form.password.length < 8) {
         setError(t.auth.passwordMinLength);
         return false;
       }
-      if (form.password !== form.confirm) {
-        setError(t.auth.passwordsMismatch);
+      if (form.phone && !isValidAlgerianPhone(form.phone)) {
+        setError(t.onboarding.invalidPhone);
         return false;
       }
     }
-    if (step === 3) {
-      if (!form.storeName || !form.wilaya) {
-        setError(t.auth.storeAndWilayaRequired);
-        return false;
-      }
+    if (target === 2 && !form.storeName.trim()) {
+      setError(t.onboarding.storeNameRequired);
+      return false;
+    }
+    if (target === 3 && !form.wilaya) {
+      setError(t.onboarding.selectWilaya);
+      return false;
     }
     return true;
+  };
+
+  const goToStep = (target: number) => {
+    if (target === step) return;
+    if (target < step) {
+      setError("");
+      setStep(target);
+      return;
+    }
+    for (let current = step; current < target; current += 1) {
+      if (!validateStep(current)) {
+        setStep(current);
+        return;
+      }
+    }
+    setStep(target);
   };
 
   const handleGoogle = async () => {
     setGoogleLoading(true);
     setError("");
-    const { error } = await supabase.auth.signInWithOAuth({
+    const { error: googleError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback` },
     });
-    if (error) {
-      setError(error.message);
+    if (googleError) {
+      setError(googleError.message);
       setGoogleLoading(false);
     }
   };
 
-  const next = () => {
-    if (!validate()) return;
-    setStep((s) => Math.min(4, s + 1));
-  };
-  const back = () => setStep((s) => Math.max(1, s - 1));
-
   const toggleCarrier = (key: string) => {
-    setForm((f) => ({
-      ...f,
-      carriers: f.carriers.includes(key)
-        ? f.carriers.filter((c) => c !== key)
-        : [...f.carriers, key],
+    setForm((current) => ({
+      ...current,
+      carriers: current.carriers.includes(key)
+        ? current.carriers.filter((carrier) => carrier !== key)
+        : [...current.carriers, key],
     }));
   };
 
+  const handleStoreNameChange = (value: string) => {
+    setForm((current) => ({
+      ...current,
+      storeName: value,
+      domain: domainTouched ? current.domain : slugify(value),
+    }));
+  };
+
+  const handleLogoChange = (file: File | null) => {
+    if (!file) return;
+    setForm((current) => ({ ...current, logoFile: file, logoName: file.name }));
+    const reader = new FileReader();
+    reader.onload = () => {
+      setForm((current) => ({
+        ...current,
+        logoPreview: typeof reader.result === "string" ? reader.result : "",
+      }));
+    };
+    reader.readAsDataURL(file);
+  };
+
   const submit = async () => {
+    for (const target of [1, 2, 3]) {
+      if (!validateStep(target)) {
+        setStep(target);
+        return;
+      }
+    }
     setLoading(true);
     setError("");
     try {
-      const { data, error: se } = await supabase.auth.signUp({
-        email: form.email,
+      const nameParts = form.fullName.trim().split(/\s+/);
+      const firstName = nameParts[0] ?? "";
+      const lastName = nameParts.slice(1).join(" ");
+      const normalizedPhone = form.phone ? normalizeAlgerianPhone(form.phone) : null;
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email: form.email.trim(),
         password: form.password,
         options: {
           data: {
-            first_name: form.firstName,
-            last_name: form.lastName,
-            display_name: `${form.firstName} ${form.lastName}`,
-            store_name: form.storeName,
+            first_name: firstName,
+            last_name: lastName,
+            display_name: form.fullName.trim(),
+            full_name: form.fullName.trim(),
+            phone: normalizedPhone,
+            store_name: form.storeName.trim(),
             wilaya: form.wilaya,
             carriers: form.carriers,
+            store_slug: form.domain,
+            store_category: form.category,
+            municipality: form.municipality.trim(),
+            pickup_address: form.pickupAddress.trim(),
+            pickup_mode: form.pickupMode,
           },
         },
       });
-      if (se) throw se;
-      const user = data.user;
-      if (!user) throw new Error(t.auth.accountCreationFailed);
+      if (signUpError) throw signUpError;
+      const createdUser = data.user;
+      if (!createdUser) throw new Error(t.auth.accountCreationFailed);
       if (!data.session) {
         setDone(true);
-        setLoading(false);
         return;
       }
+
+      if (form.logoFile) {
+        try {
+          const extension = form.logoFile.name.split(".").pop() || "png";
+          const path = `${createdUser.id}/logo.${extension}`;
+          const { error: uploadError } = await supabase.storage
+            .from("logos")
+            .upload(path, form.logoFile, { upsert: true });
+          if (!uploadError) {
+            const { data: publicUrl } = supabase.storage.from("logos").getPublicUrl(path);
+            await supabase.auth.updateUser({ data: { logo_url: publicUrl.publicUrl } });
+          }
+        } catch {
+          // The logo is optional; account creation must still complete.
+        }
+      }
+
       // update store created by trigger
-      const { data: store, error: storeErr } = await supabase
+      const { data: store, error: storeError } = await supabase
         .from("stores")
         .select("id")
-        .eq("owner_id", user.id)
+        .eq("owner_id", createdUser.id)
         .limit(1)
         .maybeSingle();
-      if (storeErr) throw storeErr;
+      if (storeError) throw storeError;
       if (store) {
-        const { error: upErr } = await supabase
+        const patch: Record<string, unknown> = {
+          name: form.storeName.trim(),
+          wilaya: form.wilaya,
+        };
+        if (normalizedPhone) patch["phone"] = normalizedPhone;
+        const { error: updateError } = await (supabase as any)
           .from("stores")
-          .update({ name: form.storeName, wilaya: form.wilaya } as any)
+          .update(patch)
           .eq("id", (store as any).id);
-        if (upErr) throw upErr;
+        if (updateError) throw updateError;
         if (form.carriers.length) {
-          const { error: insErr } = await (supabase as any)
+          const { error: insertError } = await (supabase as any)
             .from("store_delivery_companies")
-            .insert(form.carriers.map((c) => ({ store_id: (store as any).id, company: c })));
-          if (insErr) throw insErr;
+            .insert(
+              form.carriers.map((carrier) => ({
+                store_id: (store as any).id,
+                company: carrier,
+              })),
+            );
+          if (insertError) throw insertError;
         }
       }
       await refreshStore();
       navigate({ to: "/onboarding" });
-    } catch (e: any) {
-      const msg = e?.message ?? "";
-      if (msg.toLowerCase().includes("already")) setError(t.auth.emailAlreadyUsed);
-      else if (msg.toLowerCase().includes("network")) setError(t.auth.networkError);
-      else setError(msg || t.common.genericError);
+    } catch (caught: any) {
+      const message = caught?.message ?? "";
+      if (message.toLowerCase().includes("already")) setError(t.auth.emailAlreadyUsed);
+      else if (message.toLowerCase().includes("network")) setError(t.auth.networkError);
+      else setError(message || t.common.genericError);
     } finally {
       setLoading(false);
     }
@@ -176,225 +414,779 @@ export function SignupWizard() {
 
   if (done) {
     return (
-      <div className="min-h-screen bg-surface flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardContent className="p-8 text-center space-y-3">
-            <div className="w-16 h-16 mx-auto rounded-full bg-accent-container text-on-accent-container flex items-center justify-center">
-              <Check className="w-8 h-8" />
-            </div>
-            <h2 className="font-headline text-headline-md text-on-surface">{t.auth.checkEmailTitle}</h2>
-            <p className="font-body text-body-md text-on-surface-variant">
-              {t.auth.confirmationEmailSent.replace("{email}", form.email)}
-            </p>
-            <Button onClick={() => navigate({ to: "/auth" })} className="w-full">{t.auth.backToSignIn}</Button>
-          </CardContent>
-        </Card>
+      <div className="flex min-h-screen items-center justify-center bg-surface p-4 font-body text-on-surface antialiased">
+        <div className="w-full max-w-md rounded-2xl border border-outline-variant bg-surface-container-lowest p-8 text-center shadow-sm">
+          <img
+            src={LOGO_SRC}
+            alt={`${BRAND_NAME} logo`}
+            className="mx-auto h-14 w-14 object-contain"
+          />
+          <div className="mx-auto mt-5 flex h-16 w-16 items-center justify-center rounded-full bg-accent-container text-on-accent-container">
+            <Check className="h-8 w-8" />
+          </div>
+          <h1 className="mt-4 font-headline text-headline-md text-on-surface">
+            {t.auth.checkEmailTitle}
+          </h1>
+          <p className="mt-2 font-body text-body-md text-on-surface-variant">
+            {t.auth.confirmationEmailSent.replace("{email}", form.email)}
+          </p>
+          <Link
+            to="/auth"
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 font-headline text-label-lg text-on-primary shadow-sm transition-colors duration-state-change hover:bg-success"
+          >
+            {t.auth.backToSignIn}
+            <MaterialIcon name={nextIcon} className="text-[18px]" />
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-surface flex flex-col items-center justify-center p-4">
-      <Card className="w-full max-w-md lg:max-w-lg">
-        <CardHeader className="text-center space-y-4">
-          <div className="flex items-center justify-center gap-2">
-            <BrandMark size={40} />
-            <span className="font-headline text-title-lg text-on-surface">{BRAND_NAME}</span>
-          </div>
-          <CardTitle className="font-headline text-headline-md text-on-surface">{t.auth.createYourStore}</CardTitle>
-          <div className="flex items-center justify-center gap-2">
-            {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="flex items-center gap-2">
-                <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold border ${
-                    n < step
-                      ? "bg-primary text-on-primary border-primary"
-                      : n === step
-                      ? "bg-primary text-on-primary border-primary"
-                      : "bg-surface-container-lowest text-on-surface-variant border-outline-variant"
-                  }`}
-                >
-                  {n < step ? <Check className="w-4 h-4" /> : n}
-                </div>
-                {n < 4 && <div className={`w-6 h-0.5 ${n < step ? "bg-primary" : "bg-outline-variant"}`} />}
-              </div>
-            ))}
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {step === 1 && (
-            <>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={handleGoogle}
-                disabled={googleLoading}
-              >
-                <svg className="me-2 h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-                </svg>
-                {googleLoading ? "..." : t.auth.continueWithGoogle}
-              </Button>
-              <p className="text-center text-xs text-on-surface-variant">{t.auth.completeInfoAfterLogin}</p>
-              <div className="relative flex items-center gap-2">
-                <span className="h-px flex-1 bg-outline-variant" />
-                <span className="font-body text-label-sm text-on-surface-variant">{t.common.or}</span>
-                <span className="h-px flex-1 bg-outline-variant" />
-              </div>
-            </>
-          )}
-          {error && <div className="text-sm text-error bg-error-container/40 rounded-md p-2">{error}</div>}
-
-          {step === 1 && (
-            <div className="space-y-3">
-              <div>
-                <Label>{t.auth.firstName}</Label>
-                <Input value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} />
-              </div>
-              <div>
-                <Label>{t.auth.lastName}</Label>
-                <Input value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} />
-              </div>
-              <div>
-                <Label>{t.auth.email}</Label>
-                <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-              </div>
+    <div className="grid min-h-screen grid-cols-1 bg-surface font-body text-on-surface antialiased lg:grid-cols-12">
+      {/* Form column */}
+      <div className="flex min-w-0 flex-col justify-between gap-8 bg-linear-to-b from-primary-container/15 via-surface to-surface px-5 py-6 sm:px-10 lg:col-span-7 lg:px-8 lg:py-7">
+        <header className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <Link to="/" className="flex min-w-0 items-center gap-3">
+            <img
+              src={LOGO_SRC}
+              alt={`${BRAND_NAME} logo`}
+              className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14"
+            />
+            <div className="flex min-w-0 flex-col">
+              <span className="font-headline text-headline-md leading-tight text-on-surface">
+                {brand}
+              </span>
+              <span className="font-body text-label-md leading-tight text-primary">
+                {t.auth.brandTagline}
+              </span>
             </div>
-          )}
+          </Link>
+          <div className="flex items-center gap-3">
+            <span className="hidden font-body text-body-md text-on-surface-variant sm:inline">
+              {t.signup.haveAccount}
+            </span>
+            <Link
+              to="/auth"
+              className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2 font-headline text-label-md text-primary transition-colors duration-state-change hover:bg-primary-container/30"
+            >
+              <span>{t.signup.signIn}</span>
+              <MaterialIcon name="login" className="text-[16px]" />
+            </Link>
+          </div>
+        </header>
 
-          {step === 2 && (
-            <div className="space-y-3">
-              <div>
-                <Label>{t.auth.password}</Label>
-                <div className="relative">
-                  <Input
-                    type={showPw ? "text" : "password"}
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPw((v) => !v)}
-                    className="absolute end-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
-                  >
-                    {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-                <div className="mt-2 h-1.5 rounded-full bg-surface-container-low overflow-hidden">
-                  <div
-                    className="h-full bg-primary transition-all"
-                    style={{ width: `${(pwStrength(form.password) / 4) * 100}%` }}
-                  />
-                </div>
-              </div>
-              <div>
-                <Label>{t.auth.confirmPassword}</Label>
-                <Input
-                  type={showPw ? "text" : "password"}
-                  value={form.confirm}
-                  onChange={(e) => setForm({ ...form, confirm: e.target.value })}
-                />
-              </div>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div className="space-y-3">
-              <div>
-                <Label>{t.auth.storeName}</Label>
-                <Input value={form.storeName} onChange={(e) => setForm({ ...form, storeName: e.target.value })} />
-              </div>
-              <div className="relative">
-                <Label>{t.orders.wilaya}</Label>
-                <Input
-                  value={form.wilaya ? form.wilaya : wilayaSearch}
-                  onChange={(e) => {
-                    setWilayaSearch(e.target.value);
-                    setForm({ ...form, wilaya: "" });
-                    setShowWilayaList(true);
-                  }}
-                  onFocus={() => setShowWilayaList(true)}
-                  placeholder={t.onboarding.searchWilaya}
-                />
-                {showWilayaList && (
-                  <div className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border border-outline-variant bg-surface-container-lowest shadow-sm">
-                    {filteredWilayas.map((w) => (
-                      <button
-                        key={w.code}
-                        type="button"
-                        className="block w-full px-3 py-2 text-start text-sm hover:bg-surface-container-low"
-                        onClick={() => {
-                          setForm({ ...form, wilaya: `${w.code} - ${w.latin}` });
-                          setWilayaSearch("");
-                          setShowWilayaList(false);
-                        }}
+        <main className="mx-auto flex w-full max-w-xl flex-col gap-5 py-5">
+          {/* Progress */}
+          <nav
+            aria-label={t.signup.progressAria}
+            className="min-w-0 rounded-xl border border-outline-variant bg-surface-container-lowest p-3 shadow-sm"
+          >
+            <ol className="grid grid-cols-5 gap-2">
+              {steps.map((item) => {
+                const isCurrent = item.number === step;
+                const isDone = item.number < step;
+                const buttonClass = isCurrent
+                  ? "bg-primary-container/50 border-primary/30 text-on-primary-container"
+                  : isDone
+                    ? "bg-success-container/35 border-success/25 text-on-success-container"
+                    : "bg-surface-container-low border-transparent text-on-surface-variant hover:border-outline-variant";
+                const badgeClass = isCurrent
+                  ? "bg-primary text-on-primary"
+                  : isDone
+                    ? "bg-success text-on-success"
+                    : "bg-surface-container text-on-surface-variant";
+                return (
+                  <li key={item.number} className="min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => goToStep(item.number)}
+                      aria-current={isCurrent ? "step" : undefined}
+                      className={`flex w-full flex-col items-center gap-1.5 rounded-lg border px-2 py-2 transition-colors duration-state-change ${buttonClass}`}
+                    >
+                      <span
+                        className={`flex h-7 w-7 items-center justify-center rounded-full font-headline text-label-sm tabular-nums ${badgeClass}`}
                       >
-                        {w.code} - {w.latin}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+                        {isDone ? (
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          item.number
+                        )}
+                      </span>
+                      <span className="text-center font-headline text-label-sm leading-tight">
+                        {item.label}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+
+          {error && (
+            <div role="alert" className="rounded-md bg-error-container/40 p-2 text-sm text-error">
+              {error}
             </div>
           )}
 
-          {step === 4 && (
-            <div className="space-y-3">
-              <p className="text-sm text-on-surface-variant">{t.auth.selectCarriers}</p>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                {CARRIER_OPTIONS.map((c) => {
-                  const selected = form.carriers.includes(c.key);
+          {/* STEP 1: Create account */}
+          {step === 1 && (
+            <section className="flex min-w-0 flex-col gap-5 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+              <div className="flex flex-col gap-1.5">
+                <span className="font-headline text-label-sm text-primary">
+                  {t.signup.step1Eyebrow}
+                </span>
+                <h1 className="text-balance font-display text-headline-lg-mobile text-on-surface sm:text-headline-lg">
+                  {t.signup.step1Title}
+                </h1>
+                <p className="text-pretty font-body text-body-md text-on-surface-variant">
+                  {t.signup.step1Desc}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => void handleGoogle()}
+                disabled={googleLoading}
+                className="inline-flex w-full items-center justify-center gap-3 rounded-lg border border-outline-variant bg-surface-container-low px-5 py-3 font-headline text-label-lg text-on-surface transition-colors duration-state-change hover:border-primary/40 hover:bg-primary-container/25 disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+                  <path
+                    fill="#4285F4"
+                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+                  />
+                </svg>
+                <span>{googleLoading ? t.auth.signingIn : t.signup.google}</span>
+              </button>
+
+              <div className="flex items-center gap-3">
+                <div className="h-px flex-1 bg-outline-variant" />
+                <span className="font-body text-label-sm text-on-surface-variant">
+                  {t.signup.orPersonal}
+                </span>
+                <div className="h-px flex-1 bg-outline-variant" />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label htmlFor="signup-full-name" className="flex min-w-0 flex-col gap-1.5">
+                  <span className="font-headline text-label-md text-on-surface">
+                    {t.signup.fullName}
+                  </span>
+                  <input
+                    id="signup-full-name"
+                    type="text"
+                    autoComplete="name"
+                    value={form.fullName}
+                    onChange={(event) =>
+                      setForm((current) => ({ ...current, fullName: event.target.value }))
+                    }
+                    className={INPUT_CLASS}
+                  />
+                </label>
+                <label htmlFor="signup-phone" className="flex min-w-0 flex-col gap-1.5">
+                  <span className="font-headline text-label-md text-on-surface">
+                    {t.signup.phone}
+                  </span>
+                  <input
+                    id="signup-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    dir="ltr"
+                    placeholder="+213 550 48 92 10"
+                    value={form.phone}
+                    onChange={(event) =>
+                      setForm((current) => ({ ...current, phone: event.target.value }))
+                    }
+                    className={`${MONO_INPUT_CLASS} text-end tabular-nums`}
+                  />
+                </label>
+                <label htmlFor="signup-email" className="flex min-w-0 flex-col gap-1.5">
+                  <span className="font-headline text-label-md text-on-surface">
+                    {t.auth.email}
+                  </span>
+                  <input
+                    id="signup-email"
+                    type="email"
+                    autoComplete="email"
+                    dir="ltr"
+                    value={form.email}
+                    onChange={(event) =>
+                      setForm((current) => ({ ...current, email: event.target.value }))
+                    }
+                    className={`${MONO_INPUT_CLASS} text-end`}
+                  />
+                </label>
+                <label htmlFor="signup-password" className="flex min-w-0 flex-col gap-1.5">
+                  <span className="font-headline text-label-md text-on-surface">
+                    {t.auth.password}
+                  </span>
+                  <div className="relative flex items-center">
+                    <input
+                      id="signup-password"
+                      type={showPw ? "text" : "password"}
+                      autoComplete="new-password"
+                      dir="ltr"
+                      value={form.password}
+                      onChange={(event) =>
+                        setForm((current) => ({ ...current, password: event.target.value }))
+                      }
+                      className={`${MONO_INPUT_CLASS} pe-10 text-end`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPw((value) => !value)}
+                      aria-label={showPw ? t.auth.hidePassword : t.auth.showPassword}
+                      aria-pressed={showPw}
+                      className="absolute end-3 flex items-center text-on-surface-variant hover:text-primary"
+                    >
+                      <MaterialIcon
+                        name={showPw ? "visibility_off" : "visibility"}
+                        className="text-[18px]"
+                      />
+                    </button>
+                  </div>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-end pt-1">
+                <button type="button" onClick={() => goToStep(2)} className={PRIMARY_BUTTON_CLASS}>
+                  <span>{t.signup.nextStore}</span>
+                  <MaterialIcon name={nextIcon} className="text-[18px]" />
+                </button>
+              </div>
+            </section>
+          )}
+
+          {/* STEP 2: Store details */}
+          {step === 2 && (
+            <section className="flex min-w-0 flex-col gap-5 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+              <div className="flex flex-col gap-1.5">
+                <span className="font-headline text-label-sm text-primary">
+                  {t.signup.step2Eyebrow}
+                </span>
+                <h2 className="text-balance font-display text-headline-lg-mobile text-on-surface sm:text-headline-lg">
+                  {t.signup.step2Title}
+                </h2>
+                <p className="text-pretty font-body text-body-md text-on-surface-variant">
+                  {t.signup.step2Desc}
+                </p>
+              </div>
+
+              <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-4 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-outline-variant bg-primary-container/60">
+                    {form.logoPreview ? (
+                      <img
+                        src={form.logoPreview}
+                        alt={t.signup.logoPreviewAlt}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <MaterialIcon name="storefront" className="text-[26px] text-primary" />
+                    )}
+                  </div>
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="font-headline text-label-md text-on-surface">
+                      {t.signup.storeLogo}
+                    </span>
+                    <span className="truncate font-body text-label-sm text-on-surface-variant">
+                      {form.logoName || t.signup.storeLogoHint}
+                    </span>
+                  </div>
+                </div>
+                <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2 font-headline text-label-sm text-primary transition-colors duration-state-change hover:bg-primary-container/30">
+                  <MaterialIcon name="upload" className="text-[16px]" />
+                  <span>{t.signup.uploadLogo}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(event) => handleLogoChange(event.target.files?.[0] ?? null)}
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label htmlFor="signup-store-name" className="flex min-w-0 flex-col gap-1.5">
+                  <span className="font-headline text-label-md text-on-surface">
+                    {t.auth.storeName}
+                  </span>
+                  <input
+                    id="signup-store-name"
+                    type="text"
+                    value={form.storeName}
+                    onChange={(event) => handleStoreNameChange(event.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </label>
+                <label htmlFor="signup-domain" className="flex min-w-0 flex-col gap-1.5">
+                  <span className="font-headline text-label-md text-on-surface">
+                    {t.signup.storeDomain}
+                  </span>
+                  <div className="flex items-center overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest focus-within:border-primary focus-within:ring-2 focus-within:ring-accent">
+                    <input
+                      id="signup-domain"
+                      type="text"
+                      dir="ltr"
+                      value={form.domain}
+                      onChange={(event) => {
+                        setDomainTouched(true);
+                        setForm((current) => ({ ...current, domain: event.target.value }));
+                      }}
+                      className="w-full min-w-0 border-0 bg-transparent px-3 py-2.5 font-mono text-mono-md text-on-surface focus:ring-0"
+                    />
+                    <span
+                      dir="ltr"
+                      className="shrink-0 border-s border-outline-variant bg-surface-container-low px-3 py-2.5 font-mono text-mono-md text-on-surface-variant"
+                    >
+                      {DOMAIN_SUFFIX}
+                    </span>
+                  </div>
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-body text-label-sm text-on-surface-variant">
+                  {t.signup.domainSuggestions}
+                </span>
+                {domainSuggestions.map((suggestion) => {
+                  const selected = form.domain === suggestion;
                   return (
                     <button
-                      key={c.key}
+                      key={suggestion}
                       type="button"
-                      onClick={() => toggleCarrier(c.key)}
-                      className={`relative h-24 rounded-xl border p-4 bg-surface-container-lowest flex flex-col items-center justify-center gap-1 transition-colors ${
-                        selected ? "border-primary bg-accent-container" : "border-outline-variant"
+                      dir="ltr"
+                      onClick={() => {
+                        setDomainTouched(true);
+                        setForm((current) => ({ ...current, domain: suggestion }));
+                      }}
+                      className={`rounded-full border px-3 py-1 font-mono text-label-sm transition-colors duration-state-change ${
+                        selected
+                          ? "border-primary bg-primary-container/40 text-on-primary-container"
+                          : "border-outline-variant bg-surface-container-low text-on-surface-variant hover:border-primary/50"
                       }`}
                     >
-                      {selected && (
-                        <span className="absolute top-1 end-1 w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center">
-                          <Check className="w-3 h-3" />
-                        </span>
-                      )}
-                      <CarrierTile carrier={c.name} size="lg" alt="" />
-                      <span className="font-body text-label-sm text-on-surface-variant">{c.name}</span>
+                      {suggestion}
+                      {DOMAIN_SUFFIX}
                     </button>
                   );
                 })}
               </div>
-              <button type="button" onClick={() => setForm({ ...form, carriers: [] })} className="text-xs text-on-surface-variant underline">
-                {t.auth.skipForNow}
-              </button>
-            </div>
+
+              <div className="flex flex-col gap-2">
+                <span className="font-headline text-label-md text-on-surface">
+                  {t.signup.productCategory}
+                </span>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {categories.map((category) => {
+                    const selected = form.category === category.key;
+                    return (
+                      <button
+                        key={category.key}
+                        type="button"
+                        onClick={() =>
+                          setForm((current) => ({ ...current, category: category.key }))
+                        }
+                        className={`flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 font-headline text-label-md transition-colors duration-state-change ${
+                          selected
+                            ? "border-primary bg-primary-container/40 text-on-primary-container"
+                            : "border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-primary/50"
+                        }`}
+                      >
+                        <MaterialIcon name={category.icon} className="text-[18px]" />
+                        <span>{category.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <button
+                  type="button"
+                  onClick={() => goToStep(1)}
+                  className={SECONDARY_BUTTON_CLASS}
+                >
+                  <MaterialIcon name={backIcon} className="text-[18px]" />
+                  <span>{t.signup.previous}</span>
+                </button>
+                <button type="button" onClick={() => goToStep(3)} className={PRIMARY_BUTTON_CLASS}>
+                  <span>{t.signup.nextWilaya}</span>
+                  <MaterialIcon name={nextIcon} className="text-[18px]" />
+                </button>
+              </div>
+            </section>
           )}
 
-          <div className="flex items-center justify-between pt-2">
-            <Button variant="outline" onClick={back} disabled={step === 1}>
-              <ChevronRight className="w-4 h-4 ms-1" />
-              {t.common.back}
-            </Button>
-            {step < 4 ? (
-              <Button onClick={next}>
-                {t.common.next}
-                <ChevronLeft className="w-4 h-4 me-1" />
-              </Button>
-            ) : (
-              <Button onClick={submit} disabled={loading}>
-                {loading ? t.auth.creating : t.auth.createYourStore}
-              </Button>
-            )}
+          {/* STEP 3: Wilaya & pickup */}
+          {step === 3 && (
+            <section className="flex min-w-0 flex-col gap-5 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+              <div className="flex flex-col gap-1.5">
+                <span className="font-headline text-label-sm text-primary">
+                  {t.signup.step3Eyebrow}
+                </span>
+                <h2 className="text-balance font-display text-headline-lg-mobile text-on-surface sm:text-headline-lg">
+                  {t.signup.step3Title}
+                </h2>
+                <p className="text-pretty font-body text-body-md text-on-surface-variant">
+                  {t.signup.step3Desc}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label htmlFor="signup-wilaya" className="flex min-w-0 flex-col gap-1.5">
+                  <span className="font-headline text-label-md text-on-surface">
+                    {t.signup.wilaya}
+                  </span>
+                  <select
+                    id="signup-wilaya"
+                    value={form.wilaya}
+                    onChange={(event) =>
+                      setForm((current) => ({ ...current, wilaya: event.target.value }))
+                    }
+                    className={INPUT_CLASS}
+                  >
+                    <option value="" disabled>
+                      {t.onboarding.selectWilaya}
+                    </option>
+                    {WILAYAS.map((wilaya) => (
+                      <option key={wilaya.code} value={`${wilaya.code} - ${wilaya.latin}`}>
+                        {wilaya.code} - {lang === "ar" ? wilaya.ar : wilaya.latin}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label htmlFor="signup-municipality" className="flex min-w-0 flex-col gap-1.5">
+                  <span className="font-headline text-label-md text-on-surface">
+                    {t.signup.municipality}
+                  </span>
+                  <input
+                    id="signup-municipality"
+                    type="text"
+                    value={form.municipality}
+                    onChange={(event) =>
+                      setForm((current) => ({ ...current, municipality: event.target.value }))
+                    }
+                    className={INPUT_CLASS}
+                  />
+                </label>
+              </div>
+
+              <label htmlFor="signup-pickup" className="flex min-w-0 flex-col gap-1.5">
+                <span className="font-headline text-label-md text-on-surface">
+                  {t.signup.pickupAddress}
+                </span>
+                <input
+                  id="signup-pickup"
+                  type="text"
+                  value={form.pickupAddress}
+                  onChange={(event) =>
+                    setForm((current) => ({ ...current, pickupAddress: event.target.value }))
+                  }
+                  className={INPUT_CLASS}
+                />
+              </label>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="flex items-center gap-3 rounded-lg border border-primary bg-primary-container/30 p-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary text-on-primary">
+                    <MaterialIcon name="wb_sunny" className="text-[20px]" />
+                  </span>
+                  <div className="flex flex-col">
+                    <span className="font-headline text-label-md text-on-surface">
+                      {t.signup.morningWindow}
+                    </span>
+                    <span
+                      dir="ltr"
+                      className="font-mono text-label-sm tabular-nums text-on-surface-variant"
+                    >
+                      09:00 - 12:30
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 rounded-lg border border-outline-variant bg-surface-container-low p-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-surface-container text-on-surface-variant">
+                    <MaterialIcon name="schedule" className="text-[20px]" />
+                  </span>
+                  <div className="flex flex-col">
+                    <span className="font-headline text-label-md text-on-surface">
+                      {t.signup.eveningWindow}
+                    </span>
+                    <span
+                      dir="ltr"
+                      className="font-mono text-label-sm tabular-nums text-on-surface-variant"
+                    >
+                      14:00 - 17:30
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <button
+                  type="button"
+                  onClick={() => goToStep(2)}
+                  className={SECONDARY_BUTTON_CLASS}
+                >
+                  <MaterialIcon name={backIcon} className="text-[18px]" />
+                  <span>{t.signup.previous}</span>
+                </button>
+                <button type="button" onClick={() => goToStep(4)} className={PRIMARY_BUTTON_CLASS}>
+                  <span>{t.signup.nextCarriers}</span>
+                  <MaterialIcon name={nextIcon} className="text-[18px]" />
+                </button>
+              </div>
+            </section>
+          )}
+
+          {/* STEP 4: Carriers */}
+          {step === 4 && (
+            <section className="flex min-w-0 flex-col gap-4 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+              <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span className="font-headline text-label-sm text-primary">
+                    {t.signup.step4Eyebrow}
+                  </span>
+                  <h2 className="text-balance font-display text-headline-md text-on-surface">
+                    {t.signup.step4Title}
+                  </h2>
+                </div>
+                <div className="inline-flex shrink-0 rounded-lg border border-outline-variant bg-surface-container-low p-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((current) => ({ ...current, pickupMode: "warehouse" }))
+                    }
+                    className={`rounded-md px-3 py-1.5 font-headline text-label-sm transition-colors duration-state-change ${
+                      form.pickupMode === "warehouse"
+                        ? "bg-primary text-on-primary"
+                        : "text-on-surface-variant"
+                    }`}
+                  >
+                    {t.signup.pickupWarehouse}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setForm((current) => ({ ...current, pickupMode: "office" }))}
+                    className={`rounded-md px-3 py-1.5 font-headline text-label-sm transition-colors duration-state-change ${
+                      form.pickupMode === "office"
+                        ? "bg-primary text-on-primary"
+                        : "text-on-surface-variant"
+                    }`}
+                  >
+                    {t.signup.pickupOffice}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {carrierCards.map((carrier) => {
+                  const selected = form.carriers.includes(carrier.key);
+                  return (
+                    <label
+                      key={carrier.key}
+                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl p-3 transition-colors duration-state-change ${
+                        selected
+                          ? "border-2 border-primary bg-primary-container/20"
+                          : "border border-outline-variant bg-surface-container-lowest hover:border-primary/50"
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <img
+                          src={carrier.logo}
+                          alt={carrier.name}
+                          className="h-10 w-10 shrink-0 rounded-lg border border-outline-variant bg-surface-container-lowest object-contain p-0.5"
+                        />
+                        <div className="flex min-w-0 flex-col">
+                          <span className="font-headline text-title-md text-on-surface">
+                            {carrier.name}
+                          </span>
+                          <span
+                            className={`font-body text-label-sm ${
+                              selected ? "text-primary" : "text-on-surface-variant"
+                            }`}
+                          >
+                            {carrier.desc}
+                          </span>
+                        </div>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={() => toggleCarrier(carrier.key)}
+                        className="shrink-0 rounded border-outline-variant text-primary accent-primary focus:ring-accent"
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <button
+                  type="button"
+                  onClick={() => goToStep(3)}
+                  className={SECONDARY_BUTTON_CLASS}
+                >
+                  <MaterialIcon name={backIcon} className="text-[18px]" />
+                  <span>{t.signup.previous}</span>
+                </button>
+                <button type="button" onClick={() => goToStep(5)} className={PRIMARY_BUTTON_CLASS}>
+                  <span>{t.signup.nextLaunch}</span>
+                  <MaterialIcon name={nextIcon} className="text-[18px]" />
+                </button>
+              </div>
+            </section>
+          )}
+
+          {/* STEP 5: Launch */}
+          {step === 5 && (
+            <section className="flex min-w-0 flex-col gap-5 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm sm:p-6">
+              <div className="flex flex-col gap-1.5">
+                <span className="font-headline text-label-sm text-primary">
+                  {t.signup.step5Eyebrow}
+                </span>
+                <h2 className="text-balance font-display text-headline-lg-mobile text-on-surface sm:text-headline-lg">
+                  {t.signup.step5Title}
+                </h2>
+                <p className="text-pretty font-body text-body-md text-on-surface-variant">
+                  {t.signup.step5Desc}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-outline-variant bg-surface-container-low p-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1">
+                  <span className="font-body text-label-sm text-on-surface-variant">
+                    {t.auth.storeName}
+                  </span>
+                  <span className="font-headline text-title-md text-on-surface">
+                    {form.storeName}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="font-body text-label-sm text-on-surface-variant">
+                    {t.signup.summaryPickup}
+                  </span>
+                  <span className="font-headline text-title-md text-on-surface">
+                    {pickupSummary}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <span className="font-body text-label-sm text-on-surface-variant">
+                    {t.signup.summaryCarriers}
+                  </span>
+                  {selectedCarriers.length ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {selectedCarriers.map((carrier) => (
+                        <img
+                          key={carrier.key}
+                          src={carrier.logo}
+                          alt={carrier.name}
+                          className="h-7 w-7 rounded-md border border-outline-variant bg-surface-container-lowest object-contain p-0.5"
+                        />
+                      ))}
+                      <span className="font-headline text-label-md text-primary">
+                        {selectedCarriers.map((carrier) => carrier.name).join(" + ")}
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="font-headline text-label-md text-on-surface-variant">
+                      {t.signup.summaryNoCarriers}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="font-body text-label-sm text-on-surface-variant">
+                    {t.signup.summaryConfirmation}
+                  </span>
+                  <span className="inline-flex self-start items-center gap-1 rounded-full bg-success-container px-2.5 py-0.5 font-headline text-label-sm text-on-success-container">
+                    {t.signup.confirmationEnabled}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col-reverse items-stretch justify-between gap-3 pt-2 sm:flex-row sm:items-center">
+                <button
+                  type="button"
+                  onClick={() => goToStep(4)}
+                  className={SECONDARY_BUTTON_CLASS}
+                >
+                  <MaterialIcon name={backIcon} className="text-[18px]" />
+                  <span>{t.signup.editCarriers}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void submit()}
+                  disabled={loading}
+                  className={PRIMARY_BUTTON_CLASS}
+                >
+                  <MaterialIcon name="rocket_launch" className="text-[18px]" />
+                  <span>{loading ? t.signup.launching : t.signup.launch}</span>
+                </button>
+              </div>
+            </section>
+          )}
+        </main>
+
+        <footer className="flex items-center justify-between gap-4 border-t border-outline-variant pt-4">
+          <div className="flex items-center gap-2 text-on-surface-variant">
+            <MaterialIcon name="verified_user" className="text-[18px] text-primary" />
+            <span className="font-body text-label-sm">{t.signup.securityFooter}</span>
           </div>
-        </CardContent>
-      </Card>
-      <p className="text-center text-sm text-on-surface-variant mt-4">
-        {t.auth.hasAccount}{" "}
-        <Link to="/auth" className="text-primary underline">{t.nav.signIn}</Link>
-      </p>
+          <span className="font-body text-label-sm text-on-surface-variant">
+            {t.auth.copyright}
+          </span>
+        </footer>
+      </div>
+
+      {/* Illustration column */}
+      <aside className="relative flex min-w-0 flex-col justify-between gap-6 overflow-hidden border-outline-variant bg-linear-to-br from-primary-container via-accent-container/45 to-surface-container-low px-5 py-8 sm:px-10 lg:col-span-5 lg:border-s lg:px-8 lg:py-8">
+        <SignupAsideBackdrop />
+
+        <div className="relative z-10 flex flex-col gap-2.5">
+          <div className="inline-flex items-center gap-2 self-start rounded-full bg-primary px-3.5 py-1.5 text-on-primary shadow-sm">
+            <span className="h-2 w-2 rounded-full bg-accent" />
+            <span className="font-headline text-label-sm">{activeAside.pill}</span>
+          </div>
+          <h2 className="text-balance font-headline text-headline-md text-on-surface">
+            {activeAside.title}
+          </h2>
+          <p className="text-pretty font-body text-body-md text-on-surface-variant">
+            {activeAside.desc}
+          </p>
+        </div>
+
+        <div className="relative z-10 flex items-center justify-center py-2">
+          <SignupIllustration
+            step={step}
+            ariaLabel={activeAside.alt}
+            currency={currency}
+          />
+        </div>
+
+        <div className="relative z-10 grid grid-cols-1 divide-y divide-on-primary/15 rounded-2xl bg-primary p-4 text-on-primary shadow-md sm:grid-cols-3 sm:divide-x sm:divide-x-reverse sm:divide-y-0">
+          {values.map((value) => (
+            <div key={value.title} className="flex flex-col gap-1 px-0 py-3 sm:px-3 sm:py-0">
+              <div className="flex items-center gap-1.5">
+                <MaterialIcon name={value.icon} className="text-[18px] text-accent" />
+                <span className="font-headline text-label-md">{value.title}</span>
+              </div>
+              <p className="font-body text-label-sm text-primary-container">{value.description}</p>
+            </div>
+          ))}
+        </div>
+      </aside>
     </div>
   );
 }
