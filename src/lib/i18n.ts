@@ -111,6 +111,13 @@ export interface TranslationBundle {
     heroNetProfit: string;
     heroProfitValue: string;
     heroProfitNote: string;
+    heroImageAlt: string;
+    spotlightConfirmationBadge: string;
+    spotlightConfirmationTitle: string;
+    spotlightConfirmationDesc: string;
+    spotlightFinanceBadge: string;
+    spotlightFinanceTitle: string;
+    spotlightFinanceDesc: string;
     platformEyebrow: string;
     previewDashboard: string;
     stepsEyebrow: string;
@@ -120,6 +127,28 @@ export interface TranslationBundle {
     stepTrackDesc: string;
     carriersStripTitle: string;
     integrationSettings: string;
+    mapEyebrow: string;
+    mapHeading: string;
+    mapSub: string;
+    mapAriaLabel: string;
+    mapCalloutWilayas: string;
+    mapCalloutWilayasSub: string;
+    mapCalloutMunicipalities: string;
+    mapCalloutMunicipalitiesSub: string;
+    mapCalloutDelivery: string;
+    mapCalloutDeliverySub: string;
+    cityAlgiers: string;
+    cityOran: string;
+    cityConstantine: string;
+    cityBechar: string;
+    cityOuargla: string;
+    cityTindouf: string;
+    cityTamanrasset: string;
+    ctaBadge: string;
+    ctaHeading: string;
+    ctaBody: string;
+    ctaButton: string;
+    ctaImageAlt: string;
     pricingEyebrow: string;
     perMonth: string;
     planStarterBadge: string;
@@ -2752,7 +2781,14 @@ const arExtras = {
     navWorkflow: "كيف تعمل المنصة",
     heroHowItWorks: "كيف يعمل",
     heroTitle: "تحكّم في طلباتك وأرباحك من لوحة واحدة",
-    heroSub: "استقبل الطلبات من متجرك، أكّدها مع فريقك، أرسلها لشركة التوصيل، وتتبّع أرباحك الحقيقية بالدينار الجزائري.",
+    heroSub: "استقبل الطلبات من متجرك، أكّدها مع فريقك، أرسلها لشركة التوصيل، وتتبع أرباحك الحقيقية بالدينار الجزائري.",
+    heroImageAlt: "لوحة تحكم التاجر لإدارة طلبات الدفع عند الاستلام والأرباح",
+    spotlightConfirmationBadge: "تأكيد أسرع",
+    spotlightConfirmationTitle: "مركز تأكيد يرفع نسبة الاستلام",
+    spotlightConfirmationDesc: "وزّع الطلبات تلقائيًا على فريق الاتصال، واكشف الطلبات الوهمية قبل الشحن.",
+    spotlightFinanceBadge: "شفافية مالية",
+    spotlightFinanceTitle: "صافي أرباحك بالدينار لحظة بلحظة",
+    spotlightFinanceDesc: "احسب تكلفة المنتج والتوصيل والمرتجعات تلقائيًا لتعرف ربحك الحقيقي كل يوم.",
     ctaStartFree: "ابدأ مجانًا",
     statTracking: "تتبع لحظي للطلبات",
     statProfit: "حساب تلقائي للأرباح",
@@ -2779,6 +2815,28 @@ const arExtras = {
     stepConfirm: "أكّد وأرسل لشركة التوصيل",
     stepTrack: "تابع التحصيل والأرباح",
     carriersHeading: "تعمل مع شركات التوصيل التي تتعامل معها",
+    mapEyebrow: "خريطة التغطية الوطنية • 58 ولاية",
+    mapHeading: "توصيل موثوق إلى 58 ولاية جزائرية",
+    mapSub: "من الشمال إلى أقصى الجنوب، يحسب COD YOU تسعيرة الشحن تلقائيًا لكل ولاية وبلدية، ويربط طلباتك بأسرع شركة توصيل متاحة.",
+    mapAriaLabel: "خريطة الجزائر ثلاثية الأبعاد لتغطية 58 ولاية",
+    mapCalloutWilayas: "58 ولاية",
+    mapCalloutWilayasSub: "تغطية شاملة عبر الوطن",
+    mapCalloutMunicipalities: "1,541 بلدية",
+    mapCalloutMunicipalitiesSub: "تسعيرة شحن آلية وفورية",
+    mapCalloutDelivery: "توصيل للمنزل والمكتب",
+    mapCalloutDeliverySub: "تتبع لحظي من الجزائر إلى تمنراست",
+    cityAlgiers: "الجزائر",
+    cityOran: "وهران",
+    cityConstantine: "قسنطينة",
+    cityBechar: "بشار",
+    cityOuargla: "ورقلة",
+    cityTindouf: "تندوف",
+    cityTamanrasset: "تمنراست",
+    ctaBadge: "تغطية شاملة • 58 ولاية",
+    ctaHeading: "جاهز لتنظيم شحناتك وأرباحك؟",
+    ctaBody: "اربط متجرك في دقائق وابدأ بإدارة التأكيد، الشحن، وتسويات شركات التوصيل من مكان واحد.",
+    ctaButton: "ابدأ تجربتك المجانية",
+    ctaImageAlt: "شبكة توصيل COD YOU عبر 58 ولاية",
     pricingHeading: "خطط شهرية بالدينار الجزائري",
     pricePerMonth: "{amount} دج / شهر",
     planStarterBullets: ["حتى 50 طلبًا / شهر", "تتبع الطلبات وحساب الأرباح", "ربط شركة توصيل واحدة"],
@@ -2904,6 +2962,13 @@ const frExtras = {
     heroHowItWorks: "Comment ça marche",
     heroTitle: "Contrôlez vos commandes et profits depuis un seul tableau",
     heroSub: "Recevez les commandes de votre boutique, confirmez-les avec votre équipe, envoyez-les au livreur et suivez vos vrais profits en dinars algériens.",
+    heroImageAlt: "Tableau de bord marchand pour gérer les commandes COD et les bénéfices",
+    spotlightConfirmationBadge: "Confirmation plus rapide",
+    spotlightConfirmationTitle: "Un centre de confirmation qui améliore la réception",
+    spotlightConfirmationDesc: "Répartissez automatiquement les commandes à votre équipe d'appel et détectez les fausses commandes avant l'expédition.",
+    spotlightFinanceBadge: "Transparence financière",
+    spotlightFinanceTitle: "Votre bénéfice net en dinars, en temps réel",
+    spotlightFinanceDesc: "Calculez automatiquement le produit, la livraison et les retours pour connaître votre vrai bénéfice chaque jour.",
     ctaStartFree: "Commencer gratuitement",
     statTracking: "Suivi en temps réel",
     statProfit: "Calcul automatique des profits",
@@ -2930,6 +2995,28 @@ const frExtras = {
     stepConfirm: "Confirmez et envoyez au livreur",
     stepTrack: "Suivez l'encaissement et les profits",
     carriersHeading: "Compatible avec vos livreurs",
+    mapEyebrow: "Carte de couverture nationale • 58 wilayas",
+    mapHeading: "Livraison fiable vers les 58 wilayas d'Algérie",
+    mapSub: "Du nord au grand sud, COD YOU calcule automatiquement les frais de livraison pour chaque wilaya et commune, et relie vos commandes au transporteur le plus rapide disponible.",
+    mapAriaLabel: "Carte 3D de l'Algérie couvrant les 58 wilayas",
+    mapCalloutWilayas: "58 wilayas",
+    mapCalloutWilayasSub: "Couverture nationale complète",
+    mapCalloutMunicipalities: "1 541 communes",
+    mapCalloutMunicipalitiesSub: "Tarification de livraison automatique et instantanée",
+    mapCalloutDelivery: "Livraison à domicile et au bureau",
+    mapCalloutDeliverySub: "Suivi en temps réel d'Alger à Tamanrasset",
+    cityAlgiers: "Alger",
+    cityOran: "Oran",
+    cityConstantine: "Constantine",
+    cityBechar: "Béchar",
+    cityOuargla: "Ouargla",
+    cityTindouf: "Tindouf",
+    cityTamanrasset: "Tamanrasset",
+    ctaBadge: "Couverture complète • 58 wilayas",
+    ctaHeading: "Prêt à organiser vos expéditions et vos bénéfices ?",
+    ctaBody: "Connectez votre boutique en quelques minutes et gérez confirmations, expéditions et règlements transporteurs depuis un seul endroit.",
+    ctaButton: "Démarrer mon essai gratuit",
+    ctaImageAlt: "Réseau de livraison COD YOU à travers 58 wilayas",
     pricingHeading: "Plans mensuels en DZD",
     pricePerMonth: "{amount} DA / mois",
     planStarterBullets: ["Jusqu'à 50 commandes / mois", "Suivi des commandes et calcul des profits", "Connexion à un seul transporteur"],
@@ -3055,6 +3142,13 @@ const enExtras = {
     heroHowItWorks: "How it works",
     heroTitle: "Control your orders and profits from one dashboard",
     heroSub: "Receive orders from your store, confirm them with your team, send to a carrier, and track real profits in Algerian dinars.",
+    heroImageAlt: "Merchant dashboard for managing COD orders and profits",
+    spotlightConfirmationBadge: "Faster confirmation",
+    spotlightConfirmationTitle: "A confirmation center that lifts delivery rates",
+    spotlightConfirmationDesc: "Route orders automatically to your call team and catch fake orders before shipping.",
+    spotlightFinanceBadge: "Financial clarity",
+    spotlightFinanceTitle: "Your net profit in dinars, in real time",
+    spotlightFinanceDesc: "Automatically calculate product, delivery, and return costs to see your true profit every day.",
     ctaStartFree: "Start free",
     statTracking: "Real-time order tracking",
     statProfit: "Automatic profit calculation",
@@ -3081,6 +3175,28 @@ const enExtras = {
     stepConfirm: "Confirm and send to carrier",
     stepTrack: "Track collection and profits",
     carriersHeading: "Works with your carriers",
+    mapEyebrow: "National coverage map • 58 wilayas",
+    mapHeading: "Reliable delivery to all 58 Algerian wilayas",
+    mapSub: "From the north to the far south, COD YOU automatically calculates shipping rates for every wilaya and municipality, and connects your orders to the fastest available carrier.",
+    mapAriaLabel: "3D map of Algeria covering all 58 wilayas",
+    mapCalloutWilayas: "58 wilayas",
+    mapCalloutWilayasSub: "Full nationwide coverage",
+    mapCalloutMunicipalities: "1,541 municipalities",
+    mapCalloutMunicipalitiesSub: "Automatic, instant shipping rates",
+    mapCalloutDelivery: "Home and office delivery",
+    mapCalloutDeliverySub: "Real-time tracking from Algiers to Tamanrasset",
+    cityAlgiers: "Algiers",
+    cityOran: "Oran",
+    cityConstantine: "Constantine",
+    cityBechar: "Bechar",
+    cityOuargla: "Ouargla",
+    cityTindouf: "Tindouf",
+    cityTamanrasset: "Tamanrasset",
+    ctaBadge: "Full coverage • 58 wilayas",
+    ctaHeading: "Ready to organize your shipments and profits?",
+    ctaBody: "Connect your store in minutes and manage confirmations, shipping, and carrier settlements from one place.",
+    ctaButton: "Start your free trial",
+    ctaImageAlt: "COD YOU delivery network across 58 wilayas",
     pricingHeading: "Monthly plans in DZD",
     pricePerMonth: "{amount} DA / month",
     planStarterBullets: ["Up to 50 orders / month", "Order tracking and profit calculation", "One carrier integration"],
