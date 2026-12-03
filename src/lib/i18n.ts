@@ -990,6 +990,7 @@ export interface TranslationBundle {
     storeLogoHint: string;
     uploadLogo: string;
     storeDomain: string;
+    domainInvalid: string;
     domainSuggestions: string;
     productCategory: string;
     categoryElectronics: string;
@@ -1015,6 +1016,7 @@ export interface TranslationBundle {
     step5Eyebrow: string;
     step5Title: string;
     step5Desc: string;
+    savedForLater: string;
     summaryPickup: string;
     summaryCarriers: string;
     summaryNoCarriers: string;
@@ -3040,6 +3042,7 @@ const arExtras = {
     storeLogoHint: "PNG أو JPG أو SVG · يظهر في صفحة الطلب والفاتورة",
     uploadLogo: "رفع الشعار",
     storeDomain: "رابط المتجر على COD YOU",
+    domainInvalid: "يرجى إدخال رابط متجر صالح (أحرف إنجليزية وأرقام وشرطات فقط).",
     domainSuggestions: "اقتراحات متاحة:",
     productCategory: "مجال المنتجات",
     categoryElectronics: "إلكترونيات",
@@ -3067,6 +3070,7 @@ const arExtras = {
     step5Title: "متجرك جاهز لاستقبال طلبات الدفع عند الاستلام!",
     step5Desc:
       "تم تجهيز لوحة التحكم الخاصة بك، وربط شركات التوصيل المختارة مع جدولة الاستلام من مستودعك.",
+    savedForLater: "تم حفظ بيانات متجرك، وستجدها جاهزة بعد تأكيد بريدك الإلكتروني.",
     summaryPickup: "موقع الاستلام (Pickup)",
     summaryCarriers: "شركات التوصيل المفعّلة",
     summaryNoCarriers: "لم يتم اختيار شركات بعد",
@@ -3348,6 +3352,8 @@ const frExtras = {
     storeLogoHint: "PNG, JPG ou SVG · affiché sur la page de commande et la facture",
     uploadLogo: "Téléverser le logo",
     storeDomain: "Lien de la boutique sur COD YOU",
+    domainInvalid:
+      "Saisissez un lien de boutique valide (lettres, chiffres et tirets uniquement).",
     domainSuggestions: "Suggestions disponibles :",
     productCategory: "Secteur de produits",
     categoryElectronics: "Électronique",
@@ -3376,6 +3382,8 @@ const frExtras = {
       "Votre boutique est prête à recevoir des commandes en paiement à la livraison !",
     step5Desc:
       "Votre tableau de bord est prêt, et les transporteurs sélectionnés sont connectés avec la planification du retrait depuis votre entrepôt.",
+    savedForLater:
+      "Les informations de votre boutique sont enregistrées et seront préremplies après confirmation de votre e-mail.",
     summaryPickup: "Lieu de retrait (Pickup)",
     summaryCarriers: "Transporteurs activés",
     summaryNoCarriers: "Aucun transporteur sélectionné",
@@ -3657,6 +3665,7 @@ const enExtras = {
     storeLogoHint: "PNG, JPG or SVG · shown on the order page and invoice",
     uploadLogo: "Upload logo",
     storeDomain: "Store link on COD YOU",
+    domainInvalid: "Enter a valid store link (letters, numbers, and hyphens only).",
     domainSuggestions: "Available suggestions:",
     productCategory: "Product category",
     categoryElectronics: "Electronics",
@@ -3684,6 +3693,8 @@ const enExtras = {
     step5Title: "Your store is ready for cash-on-delivery orders!",
     step5Desc:
       "Your dashboard is ready, and the selected carriers are connected with pickup scheduling from your warehouse.",
+    savedForLater:
+      "Your store details are saved and will be prefilled after you confirm your email.",
     summaryPickup: "Pickup location",
     summaryCarriers: "Enabled carriers",
     summaryNoCarriers: "No carriers selected yet",

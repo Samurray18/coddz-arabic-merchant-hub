@@ -11,6 +11,8 @@ import {
   isValidAlgerianPhone,
   normalizeAlgerianPhone,
 } from "@/lib/coddz";
+import { isValidStoreDomain, sanitizeStoreDomain, slugifyStoreName } from "@/lib/store-domain";
+import { clearSignupDraft, saveSignupDraft, type SignupDraft } from "@/lib/signup-draft";
 import { SignupAsideBackdrop, SignupIllustration } from "@/components/signup-illustration";
 
 const LOGO_SRC = "/images/stitch/logo.svg";
@@ -33,16 +35,6 @@ function MaterialIcon({ name, className = "" }: { name: string; className?: stri
       {name}
     </span>
   );
-}
-
-function slugify(value: string) {
-  const ascii = value
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return ascii || "my-shop";
 }
 
 export function SignupWizard() {
@@ -205,13 +197,13 @@ export function SignupWizard() {
     },
   ];
 
-  const domainBase = slugify(form.storeName);
+  const domainBase = slugifyStoreName(form.storeName);
   const domainSuggestions = [
     domainBase,
     `${domainBase}-dz`,
     `${domainBase}-store`,
     `boutique-${domainBase}`,
-  ];
+  ].map(sanitizeStoreDomain);
 
   const selectedCarriers = carrierCards.filter((c) => form.carriers.includes(c.key));
   const pickupSummary = `${form.wilaya}${form.municipality ? ` (${form.municipality})` : ""}`;
@@ -240,9 +232,15 @@ export function SignupWizard() {
         return false;
       }
     }
-    if (target === 2 && !form.storeName.trim()) {
-      setError(t.onboarding.storeNameRequired);
-      return false;
+    if (target === 2) {
+      if (!form.storeName.trim()) {
+        setError(t.onboarding.storeNameRequired);
+        return false;
+      }
+      if (!isValidStoreDomain(form.domain)) {
+        setError(t.signup.domainInvalid);
+        return false;
+      }
     }
     if (target === 3 && !form.wilaya) {
       setError(t.onboarding.selectWilaya);
@@ -293,7 +291,7 @@ export function SignupWizard() {
     setForm((current) => ({
       ...current,
       storeName: value,
-      domain: domainTouched ? current.domain : slugify(value),
+      domain: domainTouched ? current.domain : slugifyStoreName(value),
     }));
   };
 
@@ -348,6 +346,23 @@ export function SignupWizard() {
       if (signUpError) throw signUpError;
       const createdUser = data.user;
       if (!createdUser) throw new Error(t.auth.accountCreationFailed);
+
+      const draft: SignupDraft = {
+        email: form.email.trim(),
+        storeName: form.storeName.trim(),
+        domain: form.domain,
+        category: form.category,
+        wilaya: form.wilaya,
+        municipality: form.municipality.trim(),
+        pickupAddress: form.pickupAddress.trim(),
+        pickupMode: form.pickupMode,
+        carriers: [...form.carriers],
+        ...(form.logoPreview ? { logoDataUrl: form.logoPreview } : {}),
+        ...(form.logoName ? { logoName: form.logoName } : {}),
+        savedAt: Date.now(),
+      };
+      saveSignupDraft(draft);
+
       if (!data.session) {
         setDone(true);
         return;
@@ -397,6 +412,7 @@ export function SignupWizard() {
           );
           if (insertError) throw insertError;
         }
+        clearSignupDraft();
       }
       await refreshStore();
       navigate({ to: "/onboarding" });
@@ -428,6 +444,9 @@ export function SignupWizard() {
           </h1>
           <p className="mt-2 font-body text-body-md text-on-surface-variant">
             {t.auth.confirmationEmailSent.replace("{email}", form.email)}
+          </p>
+          <p className="mt-3 rounded-lg bg-primary-container/25 px-3 py-2 font-body text-label-sm text-on-primary-container">
+            {t.signup.savedForLater}
           </p>
           <Link
             to="/auth"
@@ -748,7 +767,10 @@ export function SignupWizard() {
                       value={form.domain}
                       onChange={(event) => {
                         setDomainTouched(true);
-                        setForm((current) => ({ ...current, domain: event.target.value }));
+                        setForm((current) => ({
+                          ...current,
+                          domain: sanitizeStoreDomain(event.target.value),
+                        }));
                       }}
                       className="w-full min-w-0 border-0 bg-transparent px-3 py-2.5 font-mono text-mono-md text-on-surface focus:ring-0"
                     />

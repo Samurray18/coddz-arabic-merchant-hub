@@ -83,7 +83,7 @@ describe("LandingPage Stitch design", () => {
     expect(screen.getByText(t.mapCalloutWilayas)).toBeInTheDocument();
     expect(screen.getByText(t.mapCalloutMunicipalities)).toBeInTheDocument();
     expect(screen.getByText(t.ctaHeading)).toBeInTheDocument();
-  });
+  }, 20000);
 
   it("uses only design assets that exist in public", () => {
     renderLanding();

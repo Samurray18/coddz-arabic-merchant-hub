@@ -7,8 +7,16 @@ import { LanguageProvider } from "@/hooks/use-language";
 import { AuthContext, type AuthContextValue } from "@/lib/auth-context";
 import { BRAND_NAME, WILAYAS } from "@/lib/coddz";
 import { LANGUAGE_STORAGE_KEY, TRANSLATIONS } from "@/lib/i18n";
+import { SIGNUP_DRAFT_STORAGE_KEY } from "@/lib/signup-draft";
 
 const navigateMock = vi.fn();
+const mockState = vi.hoisted(() => ({
+  signUpResult: {
+    data: { user: null, session: null },
+    error: null,
+  } as any,
+  signUpPayload: null as any,
+}));
 
 vi.mock("@tanstack/react-router", async () => {
   const actual =
@@ -44,7 +52,10 @@ vi.mock("@/integrations/supabase/client", () => {
       auth: {
         getUser: () => Promise.resolve({ data: { user: null }, error: null }),
         signInWithOAuth: () => Promise.resolve({ error: null }),
-        signUp: () => Promise.resolve({ data: { user: null, session: null }, error: null }),
+        signUp: (payload: any) => {
+          mockState.signUpPayload = payload;
+          return Promise.resolve(mockState.signUpResult);
+        },
         updateUser: () => Promise.resolve({ error: null }),
       },
     },
@@ -84,6 +95,8 @@ function renderSignup(auth = makeAuth()) {
 
 beforeEach(() => {
   navigateMock.mockReset();
+  mockState.signUpResult = { data: { user: null, session: null }, error: null };
+  mockState.signUpPayload = null;
   window.localStorage.clear();
   document.documentElement.lang = "ar";
   document.documentElement.dir = "rtl";
@@ -219,6 +232,77 @@ describe("SignupWizard Stitch design", () => {
     expect(screen.getByRole("button", { name: t.editCarriers })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: t.launch })).toBeInTheDocument();
     expect(screen.getByText(t.aside5Pill)).toBeInTheDocument();
+  });
+
+  it("saves the signup draft when email confirmation is required", async () => {
+    mockState.signUpResult = { data: { user: { id: "user-1" }, session: null }, error: null };
+    renderSignup();
+    const t = TRANSLATIONS.ar.signup;
+    const auth = TRANSLATIONS.ar.auth;
+
+    fireEvent.change(screen.getByLabelText(t.fullName), {
+      target: { value: "أمل بن علي" },
+    });
+    fireEvent.change(screen.getByLabelText(auth.email), {
+      target: { value: "amel@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(auth.password), {
+      target: { value: "secret123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: t.nextStore }));
+
+    fireEvent.change(screen.getByLabelText(auth.storeName), {
+      target: { value: "بوتيك أمل" },
+    });
+    expect(screen.getByLabelText(new RegExp(t.storeDomain))).toHaveValue("boutik-aml");
+    fireEvent.click(screen.getByRole("button", { name: t.nextWilaya }));
+
+    const firstWilaya = WILAYAS[0]!;
+    fireEvent.change(screen.getByLabelText(t.wilaya), {
+      target: { value: `${firstWilaya.code} - ${firstWilaya.latin}` },
+    });
+    fireEvent.click(screen.getByRole("button", { name: t.nextCarriers }));
+    fireEvent.click(screen.getAllByRole("checkbox")[0]!);
+    fireEvent.click(screen.getByRole("button", { name: t.nextLaunch }));
+    fireEvent.click(screen.getByRole("button", { name: t.launch }));
+
+    expect(await screen.findByText(t.savedForLater)).toBeInTheDocument();
+
+    const draft = JSON.parse(
+      window.localStorage.getItem(SIGNUP_DRAFT_STORAGE_KEY) ?? "{}",
+    ) as Record<string, unknown>;
+    expect(draft["storeName"]).toBe("بوتيك أمل");
+    expect(draft["domain"]).toBe("boutik-aml");
+    expect(draft["carriers"]).toEqual(["yalidine"]);
+    expect(mockState.signUpPayload.options.data.store_slug).toBe("boutik-aml");
+  });
+
+  it("rejects a malformed store domain before leaving step two", () => {
+    renderSignup();
+    const t = TRANSLATIONS.ar.signup;
+    const auth = TRANSLATIONS.ar.auth;
+
+    fireEvent.change(screen.getByLabelText(t.fullName), {
+      target: { value: "أمل بن علي" },
+    });
+    fireEvent.change(screen.getByLabelText(auth.email), {
+      target: { value: "amel@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(auth.password), {
+      target: { value: "secret123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: t.nextStore }));
+
+    fireEvent.change(screen.getByLabelText(auth.storeName), {
+      target: { value: "متجر" },
+    });
+    fireEvent.change(screen.getByLabelText(new RegExp(t.storeDomain)), {
+      target: { value: "!!!" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: t.nextWilaya }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent(t.domainInvalid);
+    expect(screen.getByRole("heading", { level: 2, name: t.step2Title })).toBeInTheDocument();
   });
 
   it("uses the Stitch logo and carrier assets from public", () => {
