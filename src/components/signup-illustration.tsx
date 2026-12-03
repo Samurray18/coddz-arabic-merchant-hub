@@ -66,17 +66,41 @@ export function SignupIllustration({ step, ariaLabel, currency }: SignupIllustra
             <stop offset="100%" stopColor="#D97706" />
           </linearGradient>
           <filter id="s2Drop" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="14" stdDeviation="12" floodColor="#0F5132" floodOpacity="0.16" />
+            <feDropShadow
+              dx="0"
+              dy="14"
+              stdDeviation="12"
+              floodColor="#0F5132"
+              floodOpacity="0.16"
+            />
           </filter>
         </defs>
         <ellipse cx="220" cy="306" rx="155" ry="18" fill="#0F5132" opacity="0.1" />
         <g transform="translate(80, 56)" filter="url(#s2Drop)">
-          <rect x="18" y="64" width="244" height="168" rx="16" fill="#FFFFFF" stroke="#D1E4D8" strokeWidth="2" />
+          <rect
+            x="18"
+            y="64"
+            width="244"
+            height="168"
+            rx="16"
+            fill="#FFFFFF"
+            stroke="#D1E4D8"
+            strokeWidth="2"
+          />
           <path d="M 8 64 L 272 64 L 256 22 L 24 22 Z" fill="url(#s2Green)" />
           <rect x="38" y="64" width="36" height="18" rx="6" fill="#10B981" />
           <rect x="122" y="64" width="36" height="18" rx="6" fill="#10B981" />
           <rect x="206" y="64" width="36" height="18" rx="6" fill="#10B981" />
-          <rect x="44" y="106" width="108" height="92" rx="12" fill="#ECFDF5" stroke="#A7F3D0" strokeWidth="1.5" />
+          <rect
+            x="44"
+            y="106"
+            width="108"
+            height="92"
+            rx="12"
+            fill="#ECFDF5"
+            stroke="#A7F3D0"
+            strokeWidth="1.5"
+          />
           <circle cx="98" cy="142" r="18" fill="url(#s2Green)" />
           <rect x="64" y="170" width="68" height="8" rx="4" fill="#0F5132" opacity="0.7" />
           <rect x="170" y="106" width="66" height="126" rx="10" fill="#0F5132" />
@@ -111,12 +135,27 @@ export function SignupIllustration({ step, ariaLabel, currency }: SignupIllustra
             <stop offset="100%" stopColor="#0F5132" />
           </linearGradient>
           <filter id="s3Drop" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="14" stdDeviation="12" floodColor="#0F5132" floodOpacity="0.16" />
+            <feDropShadow
+              dx="0"
+              dy="14"
+              stdDeviation="12"
+              floodColor="#0F5132"
+              floodOpacity="0.16"
+            />
           </filter>
         </defs>
         <ellipse cx="220" cy="306" rx="155" ry="18" fill="#0F5132" opacity="0.1" />
         <g transform="translate(80, 50)" filter="url(#s3Drop)">
-          <rect x="0" y="34" width="280" height="200" rx="22" fill="#FFFFFF" stroke="#D1E4D8" strokeWidth="2" />
+          <rect
+            x="0"
+            y="34"
+            width="280"
+            height="200"
+            rx="22"
+            fill="#FFFFFF"
+            stroke="#D1E4D8"
+            strokeWidth="2"
+          />
           <path
             d="M 30 90 H 250 M 30 140 H 250 M 90 50 V 210 M 190 50 V 210"
             stroke="#E5F2EA"
@@ -160,7 +199,13 @@ export function SignupIllustration({ step, ariaLabel, currency }: SignupIllustra
             <stop offset="100%" stopColor="#0F5132" />
           </linearGradient>
           <filter id="s4Drop" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="14" stdDeviation="12" floodColor="#0F5132" floodOpacity="0.16" />
+            <feDropShadow
+              dx="0"
+              dy="14"
+              stdDeviation="12"
+              floodColor="#0F5132"
+              floodOpacity="0.16"
+            />
           </filter>
         </defs>
         <ellipse cx="220" cy="306" rx="165" ry="18" fill="#0F5132" opacity="0.1" />
@@ -223,7 +268,13 @@ export function SignupIllustration({ step, ariaLabel, currency }: SignupIllustra
             <stop offset="100%" stopColor="#D97706" />
           </linearGradient>
           <filter id="s5Drop" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="14" stdDeviation="12" floodColor="#0F5132" floodOpacity="0.16" />
+            <feDropShadow
+              dx="0"
+              dy="14"
+              stdDeviation="12"
+              floodColor="#0F5132"
+              floodOpacity="0.16"
+            />
           </filter>
         </defs>
         <ellipse cx="220" cy="306" rx="150" ry="18" fill="#0F5132" opacity="0.1" />
@@ -248,12 +299,7 @@ export function SignupIllustration({ step, ariaLabel, currency }: SignupIllustra
   }
 
   return (
-    <svg
-      viewBox="0 0 440 340"
-      className="h-auto w-full max-w-md"
-      role="img"
-      aria-label={ariaLabel}
-    >
+    <svg viewBox="0 0 440 340" className="h-auto w-full max-w-md" role="img" aria-label={ariaLabel}>
       <defs>
         <linearGradient id="s1Card" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#FFFFFF" />
@@ -274,7 +320,16 @@ export function SignupIllustration({ step, ariaLabel, currency }: SignupIllustra
       <ellipse cx="220" cy="306" rx="150" ry="18" fill="#0F5132" opacity="0.1" />
       <g transform="translate(70, 52)" filter="url(#s1Drop)">
         <rect x="0" y="8" width="300" height="210" rx="22" fill="#0A3622" />
-        <rect x="0" y="0" width="300" height="210" rx="22" fill="url(#s1Card)" stroke="#D1E4D8" strokeWidth="2" />
+        <rect
+          x="0"
+          y="0"
+          width="300"
+          height="210"
+          rx="22"
+          fill="url(#s1Card)"
+          stroke="#D1E4D8"
+          strokeWidth="2"
+        />
         <circle cx="150" cy="70" r="34" fill="url(#s1Green)" />
         <circle cx="150" cy="60" r="12" fill="#FFFFFF" />
         <path d="M 126 90 C 126 76 174 76 174 90" fill="#FFFFFF" />

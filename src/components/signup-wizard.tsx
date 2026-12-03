@@ -378,32 +378,31 @@ export function SignupWizard() {
         .maybeSingle();
       if (storeError) throw storeError;
       if (store) {
-        const patch: Record<string, unknown> = {
+        const patch: { name: string; wilaya: string; phone?: string } = {
           name: form.storeName.trim(),
           wilaya: form.wilaya,
         };
-        if (normalizedPhone) patch["phone"] = normalizedPhone;
-        const { error: updateError } = await (supabase as any)
+        if (normalizedPhone) patch.phone = normalizedPhone;
+        const { error: updateError } = await supabase
           .from("stores")
           .update(patch)
-          .eq("id", (store as any).id);
+          .eq("id", store.id);
         if (updateError) throw updateError;
         if (form.carriers.length) {
-          const { error: insertError } = await (supabase as any)
-            .from("store_delivery_companies")
-            .insert(
-              form.carriers.map((carrier) => ({
-                store_id: (store as any).id,
-                company: carrier,
-              })),
-            );
+          const { error: insertError } = await supabase.from("store_delivery_companies").insert(
+            form.carriers.map((carrier) => ({
+              store_id: store.id,
+              company: carrier,
+            })),
+          );
           if (insertError) throw insertError;
         }
       }
       await refreshStore();
       navigate({ to: "/onboarding" });
-    } catch (caught: any) {
-      const message = caught?.message ?? "";
+    } catch (caught: unknown) {
+      const message =
+        caught instanceof Error ? caught.message : typeof caught === "string" ? caught : "";
       if (message.toLowerCase().includes("already")) setError(t.auth.emailAlreadyUsed);
       else if (message.toLowerCase().includes("network")) setError(t.auth.networkError);
       else setError(message || t.common.genericError);
@@ -550,7 +549,13 @@ export function SignupWizard() {
                 disabled={googleLoading}
                 className="inline-flex w-full items-center justify-center gap-3 rounded-lg border border-outline-variant bg-surface-container-low px-5 py-3 font-headline text-label-lg text-on-surface transition-colors duration-state-change hover:border-primary/40 hover:bg-primary-container/25 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
                   <path
                     fill="#4285F4"
                     d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
@@ -966,9 +971,7 @@ export function SignupWizard() {
                 <div className="inline-flex shrink-0 rounded-lg border border-outline-variant bg-surface-container-low p-1">
                   <button
                     type="button"
-                    onClick={() =>
-                      setForm((current) => ({ ...current, pickupMode: "warehouse" }))
-                    }
+                    onClick={() => setForm((current) => ({ ...current, pickupMode: "warehouse" }))}
                     className={`rounded-md px-3 py-1.5 font-headline text-label-sm transition-colors duration-state-change ${
                       form.pickupMode === "warehouse"
                         ? "bg-primary text-on-primary"
@@ -1168,11 +1171,7 @@ export function SignupWizard() {
         </div>
 
         <div className="relative z-10 flex items-center justify-center py-2">
-          <SignupIllustration
-            step={step}
-            ariaLabel={activeAside.alt}
-            currency={currency}
-          />
+          <SignupIllustration step={step} ariaLabel={activeAside.alt} currency={currency} />
         </div>
 
         <div className="relative z-10 grid grid-cols-1 divide-y divide-on-primary/15 rounded-2xl bg-primary p-4 text-on-primary shadow-md sm:grid-cols-3 sm:divide-x sm:divide-x-reverse sm:divide-y-0">

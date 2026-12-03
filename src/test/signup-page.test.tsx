@@ -108,13 +108,7 @@ describe("SignupWizard Stitch design", () => {
     expect(screen.getByLabelText(auth.password)).toHaveAttribute("id", "signup-password");
     expect(screen.getByRole("button", { name: t.nextStore })).toBeInTheDocument();
 
-    for (const label of [
-      t.stepAccount,
-      t.stepStore,
-      t.stepWilaya,
-      t.stepCarriers,
-      t.stepLaunch,
-    ]) {
+    for (const label of [t.stepAccount, t.stepStore, t.stepWilaya, t.stepCarriers, t.stepLaunch]) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     }
 
@@ -160,10 +154,7 @@ describe("SignupWizard Stitch design", () => {
     expect(screen.getByText(t.storeLogoHint)).toBeInTheDocument();
     expect(screen.getByText(t.uploadLogo)).toBeInTheDocument();
     expect(screen.getByLabelText(auth.storeName)).toHaveAttribute("id", "signup-store-name");
-    expect(screen.getByLabelText(new RegExp(t.storeDomain))).toHaveAttribute(
-      "id",
-      "signup-domain",
-    );
+    expect(screen.getByLabelText(new RegExp(t.storeDomain))).toHaveAttribute("id", "signup-domain");
     expect(screen.getByText(t.domainSuggestions)).toBeInTheDocument();
     for (const label of [
       t.categoryElectronics,
