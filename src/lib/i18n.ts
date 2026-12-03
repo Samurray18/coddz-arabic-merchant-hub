@@ -898,6 +898,8 @@ export interface TranslationBundle {
     resetTitle: string;
     email: string;
     password: string;
+    showPassword: string;
+    hidePassword: string;
     newPassword: string;
     displayName: string;
     storeName: string;
@@ -941,6 +943,27 @@ export interface TranslationBundle {
     signInFailed: string;
     sessionNotConfirmed: string;
     signingIn: string;
+    brandTagline: string;
+    backHome: string;
+    welcomeTitle: string;
+    welcomeSubtitle: string;
+    orEmail: string;
+    rememberMe: string;
+    signInToDashboard: string;
+    noMerchantAccount: string;
+    createStoreFree: string;
+    secureConnection: string;
+    copyright: string;
+    asideBadge: string;
+    asideTitle: string;
+    asideSubtitle: string;
+    asideIllustrationAlt: string;
+    valueFasterTitle: string;
+    valueFasterDesc: string;
+    valueWilayasTitle: string;
+    valueWilayasDesc: string;
+    valueProfitsTitle: string;
+    valueProfitsDesc: string;
   };
 }
 
@@ -1725,6 +1748,8 @@ const arBase = {
     resetTitle: "تعيين كلمة مرور جديدة",
     email: "البريد الإلكتروني",
     password: "كلمة المرور",
+    showPassword: "إظهار كلمة المرور",
+    hidePassword: "إخفاء كلمة المرور",
     newPassword: "كلمة المرور الجديدة",
     displayName: "الاسم الكامل",
     storeName: "اسم المتجر",
@@ -2195,6 +2220,8 @@ const frBase = {
     resetTitle: "Nouveau mot de passe",
     email: "Adresse e-mail",
     password: "Mot de passe",
+    showPassword: "Afficher le mot de passe",
+    hidePassword: "Masquer le mot de passe",
     newPassword: "Nouveau mot de passe",
     displayName: "Nom complet",
     storeName: "Nom de la boutique",
@@ -2665,6 +2692,8 @@ const enBase = {
     resetTitle: "Set a new password",
     email: "Email address",
     password: "Password",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     newPassword: "New password",
     displayName: "Full name",
     storeName: "Store name",
@@ -2774,6 +2803,29 @@ const arExtras = {
     signInFailed: "فشل تسجيل الدخول",
     sessionNotConfirmed: "لم يتم تأكيد الجلسة. حاول مرة أخرى.",
     signingIn: "جارٍ تسجيل الدخول...",
+    brandTagline: "منصة الدفع عند الاستلام",
+    backHome: "العودة إلى الرئيسية",
+    welcomeTitle: "مرحبًا بعودتك إلى COD YOU",
+    welcomeSubtitle:
+      "سجّل دخولك لمتابعة طلبات الدفع عند الاستلام، تأكيد الشحنات، ومراقبة صافي أرباحك بالدينار.",
+    orEmail: "أو تسجيل الدخول بالبريد الإلكتروني",
+    rememberMe: "تذكرني على هذا الجهاز لمدة 30 يومًا",
+    signInToDashboard: "تسجيل الدخول إلى لوحة التحكم",
+    noMerchantAccount: "ليس لديك حساب تاجر بعد؟",
+    createStoreFree: "أنشئ متجرك مجانًا",
+    secureConnection: "اتصال مشفر وآمن 100%",
+    copyright: "COD YOU © 2026",
+    asideBadge: "منصة التجارة الإلكترونية بالدفع عند الاستلام",
+    asideTitle: "إدارة متكاملة لطلباتك، شحناتك، وأرباحك اليومية",
+    asideSubtitle:
+      "انضم إلى آلاف التجار الجزائريين الذين يعتمدون على COD YOU لتقليل المرتجعات وتسريع التحصيل.",
+    asideIllustrationAlt: "رسم توضيحي ثلاثي الأبعاد للوحة تحكم COD YOU مع درع الأمان والطرود",
+    valueFasterTitle: "تأكيد أسرع",
+    valueFasterDesc: "توزيع ذكي على فريق الاتصال وفلترة الطلبات الوهمية.",
+    valueWilayasTitle: "58 ولاية",
+    valueWilayasDesc: "ربط مباشر مع أكثر من 8 شركات توصيل جزائرية.",
+    valueProfitsTitle: "أرباح واضحة",
+    valueProfitsDesc: "حساب لحظي لصافي الربح بعد التوصيل والمرتجع.",
   },
   landing: {
     badge: "نظام إدارة الدفع عند الاستلام للتجار الجزائريين",
@@ -2954,6 +3006,31 @@ const frExtras = {
     signInFailed: "Échec de la connexion",
     sessionNotConfirmed: "La session n'a pas pu être confirmée. Veuillez réessayer.",
     signingIn: "Connexion en cours...",
+    brandTagline: "Plateforme de paiement à la livraison",
+    backHome: "Retour à l’accueil",
+    welcomeTitle: "Bon retour sur COD YOU",
+    welcomeSubtitle:
+      "Connectez-vous pour suivre vos commandes en paiement à la livraison, confirmer les expéditions et surveiller votre bénéfice net en dinars.",
+    orEmail: "Ou connectez-vous par e-mail",
+    rememberMe: "Se souvenir de moi sur cet appareil pendant 30 jours",
+    signInToDashboard: "Se connecter au tableau de bord",
+    noMerchantAccount: "Pas encore de compte marchand ?",
+    createStoreFree: "Créez votre boutique gratuitement",
+    secureConnection: "Connexion chiffrée et 100 % sécurisée",
+    copyright: "COD YOU © 2026",
+    asideBadge: "Plateforme e-commerce en paiement à la livraison",
+    asideTitle: "Gestion complète de vos commandes, expéditions et profits quotidiens",
+    asideSubtitle:
+      "Rejoignez des milliers de marchands algériens qui s’appuient sur COD YOU pour réduire les retours et accélérer les encaissements.",
+    asideIllustrationAlt:
+      "Illustration 3D du tableau de bord COD YOU avec bouclier de sécurité et colis",
+    valueFasterTitle: "Confirmation plus rapide",
+    valueFasterDesc:
+      "Répartition intelligente vers l’équipe d’appel et filtrage des fausses commandes.",
+    valueWilayasTitle: "58 wilayas",
+    valueWilayasDesc: "Connexion directe avec plus de 8 transporteurs algériens.",
+    valueProfitsTitle: "Profits clairs",
+    valueProfitsDesc: "Calcul instantané du bénéfice net après livraison et retour.",
   },
   landing: {
     badge: "Système de gestion COD pour marchands algériens",
@@ -3134,6 +3211,30 @@ const enExtras = {
     signInFailed: "Sign in failed",
     sessionNotConfirmed: "The session could not be confirmed. Please try again.",
     signingIn: "Signing in...",
+    brandTagline: "Cash on delivery platform",
+    backHome: "Back to home",
+    welcomeTitle: "Welcome back to COD YOU",
+    welcomeSubtitle:
+      "Sign in to track cash-on-delivery orders, confirm shipments, and monitor your net profit in dinars.",
+    orEmail: "Or sign in with email",
+    rememberMe: "Remember me on this device for 30 days",
+    signInToDashboard: "Sign in to dashboard",
+    noMerchantAccount: "Don't have a merchant account yet?",
+    createStoreFree: "Create your store for free",
+    secureConnection: "100% encrypted and secure connection",
+    copyright: "COD YOU © 2026",
+    asideBadge: "Cash-on-delivery e-commerce platform",
+    asideTitle: "Complete management of your orders, shipments, and daily profits",
+    asideSubtitle:
+      "Join thousands of Algerian merchants who rely on COD YOU to reduce returns and speed up collections.",
+    asideIllustrationAlt:
+      "3D illustration of the COD YOU dashboard with security shield and parcels",
+    valueFasterTitle: "Faster confirmation",
+    valueFasterDesc: "Smart routing to your call team and filtering of fake orders.",
+    valueWilayasTitle: "58 wilayas",
+    valueWilayasDesc: "Direct connection with more than 8 Algerian carriers.",
+    valueProfitsTitle: "Clear profits",
+    valueProfitsDesc: "Instant net profit calculation after delivery and returns.",
   },
   landing: {
     badge: "COD management system for Algerian merchants",

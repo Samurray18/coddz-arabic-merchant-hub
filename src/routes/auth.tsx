@@ -4,16 +4,57 @@ import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { BRAND_NAME, BRAND_NAME_AR } from "@/lib/coddz";
-import { BrandMark } from "@/components/brand-logo";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthAsideBackdrop, AuthAsideIllustration } from "@/components/auth-illustration";
+
+const LOGO_SRC = "/images/stitch/logo.svg";
+const REMEMBER_EMAIL_KEY = "codyou.auth.rememberedEmail";
+const REMEMBER_AT_KEY = "codyou.auth.rememberedAt";
+const REMEMBER_DAYS = 30;
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
   head: () => ({ meta: [{ title: `Sign in — ${BRAND_NAME}` }] }),
 });
+
+function MaterialIcon({ name, className = "" }: { name: string; className?: string }) {
+  return (
+    <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>
+      {name}
+    </span>
+  );
+}
+
+function readRememberedEmail() {
+  try {
+    const saved = window.localStorage.getItem(REMEMBER_EMAIL_KEY);
+    const savedAt = Number(window.localStorage.getItem(REMEMBER_AT_KEY));
+    const fresh = Number.isFinite(savedAt) && Date.now() - savedAt < REMEMBER_DAYS * 86_400_000;
+    if (saved && fresh) return saved;
+    window.localStorage.removeItem(REMEMBER_EMAIL_KEY);
+    window.localStorage.removeItem(REMEMBER_AT_KEY);
+  } catch {
+    // Storage can be blocked; the form still works without it.
+  }
+  return "";
+}
+
+function saveRememberedEmail(email: string) {
+  try {
+    window.localStorage.setItem(REMEMBER_EMAIL_KEY, email);
+    window.localStorage.setItem(REMEMBER_AT_KEY, String(Date.now()));
+  } catch {
+    // Storage can be blocked; the form still works without it.
+  }
+}
+
+function clearRememberedEmail() {
+  try {
+    window.localStorage.removeItem(REMEMBER_EMAIL_KEY);
+    window.localStorage.removeItem(REMEMBER_AT_KEY);
+  } catch {
+    // Storage can be blocked; the form still works without it.
+  }
+}
 
 function AuthPage() {
   const { t, lang } = useLanguage();
@@ -23,12 +64,19 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
+  const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [resendLoading, setResendLoading] = useState(false);
   const [resendMessage, setResendMessage] = useState("");
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const brand = lang === "ar" ? BRAND_NAME_AR : BRAND_NAME;
+  const arrow = lang === "ar" ? "arrow_back" : "arrow_forward";
+  const currency = lang === "ar" ? "دج" : "DA";
+
+  useEffect(() => {
+    setEmail(readRememberedEmail());
+  }, []);
 
   useEffect(() => {
     if (loading) return;
@@ -92,6 +140,8 @@ function AuthPage() {
         else setError(error.message);
         return;
       }
+      if (remember) saveRememberedEmail(email.trim());
+      else clearRememberedEmail();
       // refresh store to get onboarding status
       const { data: userData } = await supabase.auth.getUser();
       const userId = userData.user?.id;
@@ -103,7 +153,8 @@ function AuthPage() {
           .eq("owner_id", userId)
           .limit(1)
           .maybeSingle();
-        completed = (store as any)?.onboarding_completed ?? false;
+        completed =
+          (store as { onboarding_completed?: boolean } | null)?.onboarding_completed ?? false;
       }
       navigate({ to: "/loading", replace: true });
     } catch (e: unknown) {
@@ -114,91 +165,273 @@ function AuthPage() {
     }
   };
 
+  const values = [
+    {
+      icon: "support_agent",
+      title: t.auth.valueFasterTitle,
+      description: t.auth.valueFasterDesc,
+    },
+    {
+      icon: "local_shipping",
+      title: t.auth.valueWilayasTitle,
+      description: t.auth.valueWilayasDesc,
+    },
+    {
+      icon: "payments",
+      title: t.auth.valueProfitsTitle,
+      description: t.auth.valueProfitsDesc,
+    },
+  ];
+
   return (
-    <div className="min-h-screen bg-surface flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center space-y-4">
-          <div className="flex items-center justify-center gap-2">
-            <BrandMark size={40} />
-            <span className="font-display text-title-lg text-on-surface" style={{ fontWeight: 800 }}>{brand}</span>
+    <div className="grid min-h-screen grid-cols-1 bg-surface font-body text-on-surface antialiased lg:grid-cols-2">
+      {/* Form column */}
+      <div className="flex min-w-0 flex-col justify-between gap-8 bg-linear-to-b from-primary-container/20 via-surface to-surface px-5 py-6 sm:px-10 lg:px-12 lg:py-8">
+        <header className="flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-gutter-md">
+            <img
+              src={LOGO_SRC}
+              alt={`${BRAND_NAME} logo`}
+              className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14"
+            />
+            <div className="flex flex-col">
+              <span className="font-headline text-headline-md leading-tight text-on-surface">
+                {brand}
+              </span>
+              <span className="font-body text-label-md leading-tight text-primary">
+                {t.auth.brandTagline}
+              </span>
+            </div>
+          </Link>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 font-headline text-label-md text-on-surface-variant transition-colors duration-state-change hover:text-primary"
+          >
+            <span>{t.auth.backHome}</span>
+            <MaterialIcon name="arrow_back" className="text-[16px]" />
+          </Link>
+        </header>
+
+        <main className="mx-auto flex w-full max-w-md flex-col gap-6 py-2 sm:py-8">
+          <div className="flex flex-col gap-2">
+            <h1 className="font-display text-headline-lg-mobile text-balance text-on-surface sm:text-headline-lg">
+              {t.auth.welcomeTitle}
+            </h1>
+            <p className="font-body text-body-lg text-pretty text-on-surface-variant">
+              {t.auth.welcomeSubtitle}
+            </p>
           </div>
-          <CardTitle className="font-headline text-headline-md text-on-surface">{t.auth.signInTitle}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+
+          <button
+            type="button"
+            onClick={() => void handleGoogle()}
+            disabled={googleLoading}
+            className="inline-flex w-full items-center justify-center gap-3 rounded-lg border border-outline-variant bg-surface-container-lowest px-5 py-3.5 font-headline text-label-lg text-on-surface shadow-sm transition-colors duration-state-change hover:border-primary/40 hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+              />
+            </svg>
+            <span>{googleLoading ? t.auth.signingIn : t.auth.continueWithGoogle}</span>
+          </button>
+
+          <div className="flex items-center gap-gutter-md">
+            <div className="h-px flex-1 bg-outline-variant" />
+            <span className="font-body text-label-sm text-on-surface-variant">
+              {t.auth.orEmail}
+            </span>
+            <div className="h-px flex-1 bg-outline-variant" />
+          </div>
+
           <form
-            className="space-y-4"
+            className="flex flex-col gap-4"
             onSubmit={(e) => {
               e.preventDefault();
               void handleSignIn();
             }}
           >
-            <div>
-              <Label>{t.auth.email}</Label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <div className="flex w-full flex-col gap-1.5">
+              <label htmlFor="auth-email" className="font-headline text-label-md text-on-surface">
+                {t.auth.email}
+              </label>
+              <div className="relative flex items-center">
+                <span
+                  className="pointer-events-none absolute start-3.5 flex items-center text-outline"
+                  aria-hidden="true"
+                >
+                  <MaterialIcon name="mail" className="text-[20px]" />
+                </span>
+                <input
+                  id="auth-email"
+                  type="email"
+                  autoComplete="email"
+                  dir="ltr"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full rounded-md border border-outline-variant bg-surface-container-lowest py-3 ps-10 pe-4 font-mono text-mono-md text-end text-on-surface focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none"
+                />
+              </div>
             </div>
-            <div>
-              <Label>{t.auth.password}</Label>
-              <div className="relative">
-                <Input
+
+            <div className="flex w-full flex-col gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="auth-password"
+                  className="font-headline text-label-md text-on-surface"
+                >
+                  {t.auth.password}
+                </label>
+                <Link
+                  to="/reset-password"
+                  className="font-headline text-label-sm text-primary hover:underline"
+                >
+                  {t.auth.forgotLink}
+                </Link>
+              </div>
+              <div className="relative flex items-center">
+                <span
+                  className="pointer-events-none absolute start-3.5 flex items-center text-outline"
+                  aria-hidden="true"
+                >
+                  <MaterialIcon name="lock" className="text-[20px]" />
+                </span>
+                <input
+                  id="auth-password"
                   type={showPw ? "text" : "password"}
+                  autoComplete="current-password"
+                  dir="ltr"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-md border border-outline-variant bg-surface-container-lowest py-3 ps-10 pe-11 font-mono text-mono-md text-end text-on-surface focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw((v) => !v)}
-                  className="absolute end-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
+                  aria-label={showPw ? t.auth.hidePassword : t.auth.showPassword}
+                  aria-pressed={showPw}
+                  className="absolute end-3 flex items-center text-on-surface-variant hover:text-primary"
                 >
-                  <span className="material-symbols-outlined text-[20px]">{showPw ? "visibility_off" : "visibility"}</span>
+                  <MaterialIcon
+                    name={showPw ? "visibility_off" : "visibility"}
+                    className="text-[20px]"
+                  />
                 </button>
               </div>
             </div>
-            {error && <div className="text-sm text-error bg-error-container/40 rounded-md p-2">{error}</div>}
-            {resendMessage && <div className="text-sm text-primary bg-accent-container/40 rounded-md p-2">{resendMessage}</div>}
+
+            <label className="inline-flex cursor-pointer select-none items-center gap-2">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="rounded border-outline-variant accent-primary focus:ring-accent"
+              />
+              <span className="font-body text-body-md text-on-surface-variant">
+                {t.auth.rememberMe}
+              </span>
+            </label>
+
+            {error && (
+              <div role="alert" className="rounded-md bg-error-container/40 p-2 text-sm text-error">
+                {error}
+              </div>
+            )}
+            {resendMessage && (
+              <div className="rounded-md bg-accent-container/40 p-2 text-sm text-primary">
+                {resendMessage}
+              </div>
+            )}
             {needsConfirmation && (
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                className="w-full"
                 onClick={() => void handleResendConfirmation()}
                 disabled={resendLoading}
+                className="w-full rounded-md border border-outline-variant px-5 py-3 font-headline text-label-lg text-on-surface transition-colors duration-state-change hover:bg-surface-container-low disabled:opacity-70"
               >
                 {resendLoading ? "..." : t.auth.resendConfirmation}
-              </Button>
+              </button>
             )}
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "..." : t.auth.signInBtn}
-            </Button>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-5 py-3.5 font-headline text-label-lg text-on-primary shadow-sm transition-colors duration-state-change ease-state-change hover:bg-success disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              <span>{loading ? t.auth.signingIn : t.auth.signInToDashboard}</span>
+              <MaterialIcon name={arrow} className="text-[18px]" />
+            </button>
           </form>
-          <div className="relative flex items-center gap-2">
-            <span className="h-px flex-1 bg-outline-variant" />
-            <span className="font-body text-label-sm text-on-surface-variant">{t.common.or}</span>
-            <span className="h-px flex-1 bg-outline-variant" />
-          </div>
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={handleGoogle}
-            disabled={googleLoading}
-          >
-            <svg className="me-2 h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-            </svg>
-            {googleLoading ? "..." : t.auth.continueWithGoogle}
-          </Button>
-          <div className="flex items-center justify-between text-xs">
-            <Link to="/reset-password" className="text-on-surface-variant underline">
-              {t.auth.forgotLink}
+
+          <p className="text-center font-body text-body-md text-on-surface-variant">
+            {t.auth.noMerchantAccount}{" "}
+            <Link to="/signup" className="font-headline text-label-md text-primary hover:underline">
+              {t.auth.createStoreFree}
             </Link>
-            <Link to="/signup" className="text-primary underline">
-              {t.auth.noAccount}
-            </Link>
+          </p>
+        </main>
+
+        <footer className="flex items-center justify-between gap-4 border-t border-outline-variant pt-4">
+          <div className="flex items-center gap-2 text-on-surface-variant">
+            <MaterialIcon name="verified_user" className="text-[18px] text-primary" />
+            <span className="font-body text-label-sm">{t.auth.secureConnection}</span>
           </div>
-        </CardContent>
-      </Card>
+          <span className="font-body text-label-sm text-on-surface-variant">
+            {t.auth.copyright}
+          </span>
+        </footer>
+      </div>
+
+      {/* Illustration column */}
+      <aside className="relative flex min-w-0 flex-col justify-between gap-6 overflow-hidden border-outline-variant bg-linear-to-br from-primary-container via-accent-container/45 to-surface-container-low px-5 py-8 sm:px-10 lg:border-s lg:px-12 lg:py-10">
+        <AuthAsideBackdrop />
+
+        <div className="relative z-10 flex flex-col gap-3">
+          <div className="inline-flex items-center gap-2 self-start rounded-full bg-primary px-3.5 py-1.5 text-on-primary shadow-sm">
+            <span className="h-2 w-2 rounded-full bg-accent" />
+            <span className="font-headline text-label-sm">{t.auth.asideBadge}</span>
+          </div>
+          <h2 className="text-balance font-headline text-headline-lg-mobile text-on-surface sm:text-headline-lg">
+            {t.auth.asideTitle}
+          </h2>
+          <p className="text-pretty font-body text-body-lg text-on-surface-variant">
+            {t.auth.asideSubtitle}
+          </p>
+        </div>
+
+        <div className="relative z-10 flex items-center justify-center py-2">
+          <AuthAsideIllustration ariaLabel={t.auth.asideIllustrationAlt} currency={currency} />
+        </div>
+
+        <div className="relative z-10 grid grid-cols-1 divide-y divide-on-primary/15 rounded-2xl bg-primary p-5 text-on-primary shadow-md sm:grid-cols-3 sm:divide-x sm:divide-x-reverse sm:divide-y-0">
+          {values.map((value) => (
+            <div key={value.title} className="flex flex-col gap-2 px-0 py-3 sm:px-4 sm:py-0">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-on-primary/15 text-accent">
+                  <MaterialIcon name={value.icon} className="text-[18px]" />
+                </span>
+                <span className="font-headline text-title-md">{value.title}</span>
+              </div>
+              <span className="font-body text-label-sm text-primary-container">
+                {value.description}
+              </span>
+            </div>
+          ))}
+        </div>
+      </aside>
     </div>
   );
 }
