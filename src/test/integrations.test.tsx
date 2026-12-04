@@ -8,7 +8,8 @@ import { LanguageProvider } from "@/hooks/use-language";
 const navigateMock = vi.fn();
 
 vi.mock("@tanstack/react-router", async () => {
-  const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
+  const actual =
+    await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
   return {
     ...actual,
     useNavigate: () => navigateMock,
@@ -38,15 +39,20 @@ vi.mock("@/integrations/supabase/client", () => {
         select: () => chain,
         eq: () => chain,
         order: () => chain,
-        range: (f: number, t: number) => Promise.resolve({ data: rows.slice(f, t + 1), error: null }),
+        range: (f: number, t: number) =>
+          Promise.resolve({ data: rows.slice(f, t + 1), error: null }),
         limit: (n: number) => Promise.resolve({ data: rows.slice(0, n), error: null }),
-        maybeSingle: () => Promise.resolve({ data: table === "user_roles" ? { role: "owner" } : null, error: null }),
+        maybeSingle: () =>
+          Promise.resolve({ data: table === "user_roles" ? { role: "owner" } : null, error: null }),
         single: () => Promise.resolve({ data: null, error: null }),
-        insert: () => ({ select: () => ({ single: () => Promise.resolve({ data: null, error: null }) }) }),
+        insert: () => ({
+          select: () => ({ single: () => Promise.resolve({ data: null, error: null }) }),
+        }),
         update: () => ({ eq: () => ({ eq: () => Promise.resolve({ error: null }) }) }),
         delete: () => ({ eq: () => ({ eq: () => Promise.resolve({ error: null }) }) }),
       };
-      chain.then = (res: any, rej: any) => Promise.resolve({ data: rows, error: null }).then(res, rej);
+      chain.then = (res: any, rej: any) =>
+        Promise.resolve({ data: rows, error: null }).then(res, rej);
       return chain;
     },
     rpc: () => Promise.resolve({ data: [{ api_key: "ck_test_123" }], error: null }),
@@ -91,7 +97,8 @@ describe("Integrations page tabs", () => {
   it("renders the manager view with API tab content by default", async () => {
     renderPage();
 
-    expect(await screen.findByText("الربط")).toBeInTheDocument();
+    expect(await screen.findByText("منظومة الربط الذكي للتجار")).toBeInTheDocument();
+    expect(screen.getByText("أتمتة كاملة لمتجرك عبر 12 تطبيقاً موثوقاً")).toBeInTheDocument();
     expect(screen.getByText("مفاتيح API")).toBeInTheDocument();
     expect(screen.getByText("نقطة النهاية (Endpoint)")).toBeInTheDocument();
     expect(await screen.findByText("لا توجد مفاتيح")).toBeInTheDocument();
@@ -123,6 +130,19 @@ describe("Integrations page tabs", () => {
 
     expect(await screen.findByText("سجلات الاستقبال")).toBeInTheDocument();
     expect(await screen.findByText("لا توجد سجلات")).toBeInTheDocument();
+  });
+
+  it("keeps the Stitch design hero, workflow and app grid", async () => {
+    renderPage();
+
+    expect(await screen.findByText("منظومة الربط الذكي للتجار")).toBeInTheDocument();
+    expect(screen.getByText("أتمتة كاملة لمتجرك عبر 12 تطبيقاً موثوقاً")).toBeInTheDocument();
+    expect(screen.getByText("التطبيقات والمنصات المتاحة")).toBeInTheDocument();
+    expect(screen.getByText("1. اختر التطبيق")).toBeInTheDocument();
+    expect(screen.getByText("2. ألصق مفتاح الربط")).toBeInTheDocument();
+    expect(screen.getByText("3. مزامنة تلقائية")).toBeInTheDocument();
+    expect(screen.getByText("Google Sheets")).toBeInTheDocument();
+    expect(screen.getByText("Meta Pixel & CAPI")).toBeInTheDocument();
   });
 
   it("creates an API key from the create modal", async () => {

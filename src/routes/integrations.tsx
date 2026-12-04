@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { LocalDate } from "@/components/local-date";
+import { IntegrationsIllustration } from "@/components/integrations-illustration";
+import { IntegrationsAppIcon } from "@/components/integrations-app-icons";
 
 export const Route = createFileRoute("/integrations")({
   component: () => (
@@ -25,12 +27,7 @@ const ENDPOINTS = {
   woocommerce: `${PROJECT_URL}/functions/v1/ingest-woocommerce`,
 };
 
-const TABS = [
-  { key: "api" },
-  { key: "shopify" },
-  { key: "woocommerce" },
-  { key: "logs" },
-] as const;
+const TABS = [{ key: "api" }, { key: "shopify" }, { key: "woocommerce" }, { key: "logs" }] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
 type T = ReturnType<typeof useLanguage>["t"];
@@ -75,6 +72,117 @@ function IntegrationsPage() {
 
   const [tab, setTab] = useState<TabKey>("api");
 
+  const apps = [
+    {
+      key: "google-sheets",
+      icon: "sheets" as const,
+      name: t.integrations.appGoogleSheets,
+      desc: t.integrations.appGoogleSheetsDesc,
+      cta: t.integrations.designCtaGoogleSheets,
+      connect: false,
+      onSelect: () => {},
+    },
+    {
+      key: "meta-pixel",
+      icon: "meta" as const,
+      name: t.integrations.appMetaPixel,
+      desc: t.integrations.appMetaPixelDesc,
+      cta: t.integrations.designCtaMetaPixel,
+      connect: false,
+      onSelect: () => {},
+    },
+    {
+      key: "airtable",
+      icon: "airtable" as const,
+      name: t.integrations.appAirtable,
+      desc: t.integrations.appAirtableDesc,
+      cta: t.integrations.designCtaAirtable,
+      connect: true,
+      onSelect: () => {},
+    },
+    {
+      key: "shopify",
+      icon: "shopify" as const,
+      name: t.integrations.appShopify,
+      desc: t.integrations.appShopifyDesc,
+      cta: t.integrations.designCtaShopify,
+      connect: false,
+      onSelect: () => setTab("shopify"),
+    },
+    {
+      key: "tiktok",
+      icon: "tiktok" as const,
+      name: t.integrations.appTiktok,
+      desc: t.integrations.appTiktokDesc,
+      cta: t.integrations.designCtaTiktok,
+      connect: true,
+      onSelect: () => {},
+    },
+    {
+      key: "snapchat",
+      icon: "snapchat" as const,
+      name: t.integrations.appSnapchat,
+      desc: t.integrations.appSnapchatDesc,
+      cta: t.integrations.designCtaSnapchat,
+      connect: true,
+      onSelect: () => {},
+    },
+    {
+      key: "google-ads",
+      icon: "google-ads" as const,
+      name: t.integrations.appGoogleAds,
+      desc: t.integrations.appGoogleAdsDesc,
+      cta: t.integrations.designCtaGoogleAds,
+      connect: true,
+      onSelect: () => {},
+    },
+    {
+      key: "whatsapp",
+      icon: "whatsapp" as const,
+      name: t.integrations.appWhatsapp,
+      desc: t.integrations.appWhatsappDesc,
+      cta: t.integrations.designCtaWhatsapp,
+      connect: true,
+      onSelect: () => {},
+    },
+    {
+      key: "telegram",
+      icon: "telegram" as const,
+      name: t.integrations.appTelegram,
+      desc: t.integrations.appTelegramDesc,
+      cta: t.integrations.designCtaTelegram,
+      connect: true,
+      onSelect: () => {},
+    },
+    {
+      key: "woocommerce",
+      icon: "woocommerce" as const,
+      name: t.integrations.appWooCommerce,
+      desc: t.integrations.appWooCommerceDesc,
+      cta: t.integrations.designCtaWooCommerce,
+      connect: true,
+      onSelect: () => setTab("woocommerce"),
+    },
+    {
+      key: "zapier",
+      icon: "zapier" as const,
+      name: t.integrations.appZapier,
+      desc: t.integrations.appZapierDesc,
+      cta: t.integrations.designCtaZapier,
+      connect: true,
+      onSelect: () => {},
+    },
+    {
+      key: "chargily",
+      icon: "chargily" as const,
+      name: t.integrations.appChargily,
+      desc: t.integrations.appChargilyDesc,
+      cta: t.integrations.designCtaChargily,
+      connect: true,
+      onSelect: () => {},
+    },
+  ];
+
   if (!isManager) {
     return (
       <DashboardShell>
@@ -82,41 +190,243 @@ function IntegrationsPage() {
           <span className="rounded-full bg-error-container px-3 py-1 font-body text-label-sm text-on-error-container">
             {t.integrations.notAuthorized}
           </span>
-          <h1 className="font-headline text-headline-lg text-on-surface">{t.integrations.notAuthorizedSub}</h1>
+          <h1 className="font-headline text-headline-lg text-on-surface">
+            {t.integrations.notAuthorizedSub}
+          </h1>
         </div>
       </DashboardShell>
     );
   }
 
   return (
-    <DashboardShell>
-      <div className="flex flex-col gap-gutter-xl">
-        <div>
-          <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">{t.integrations.title}</h1>
-          <p className="font-body text-body-md text-on-surface-variant">{t.integrations.subtitle}</p>
-        </div>
-
-        <div className="flex flex-wrap gap-gutter-sm border-b border-outline-variant">
-          {TABS.map((tabItem) => (
+    <DashboardShell
+      renderDesktopHeader={({ liveBadge, themeToggle }) => (
+        <div className="flex min-w-0 items-center justify-between gap-gutter-md">
+          <div className="min-w-0">
+            <h1 className="font-headline text-headline-lg text-on-surface">
+              {t.integrations.designTitle}
+            </h1>
+            <p className="font-body text-body-md text-on-surface-variant">
+              {t.integrations.designSubtitle}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-gutter-md">
             <button
-              key={tabItem.key}
               type="button"
-              onClick={() => setTab(tabItem.key)}
-              className={`rounded-t-md px-4 py-2 font-headline text-label-md transition-colors ${
-                tab === tabItem.key
-                  ? "bg-accent-container text-on-accent-container"
-                  : "text-on-surface-variant hover:bg-surface-container-low"
-              }`}
+              aria-label={t.dashboard.morning.notifications}
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low shrink-0"
             >
-              {t.integrations[tabItem.key]}
+              <span className="material-symbols-outlined text-[20px]">notifications</span>
+              <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-accent" />
             </button>
-          ))}
+            {liveBadge}
+            {themeToggle}
+          </div>
         </div>
+      )}
+    >
+      <div className="flex flex-col gap-gutter-xl">
+        {/* Stitch design — App integrations hero */}
+        <section className="rounded-2xl bg-surface-container-lowest border border-outline-variant p-6 shadow-sm grid grid-cols-12 gap-6 items-center">
+          <div className="col-span-7 flex flex-col gap-4 min-w-0">
+            <div className="inline-flex items-center gap-2 self-start rounded-full bg-accent-container text-on-accent-container px-3 py-1">
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                auto_awesome
+              </span>
+              <span className="font-headline text-label-sm">{t.integrations.designHeroBadge}</span>
+            </div>
+            <div className="flex flex-col gap-2">
+              <h2 className="font-headline text-headline-md text-on-surface">
+                {t.integrations.designHeroTitle}
+              </h2>
+              <p className="font-body text-body-md text-on-surface-variant">
+                {t.integrations.designHeroDesc}
+              </p>
+            </div>
+            <div className="grid grid-cols-3 gap-gutter-md pt-1">
+              <div className="rounded-xl bg-surface-container-low border border-outline-variant px-3.5 py-2.5 flex flex-col gap-0.5 min-w-0">
+                <span className="font-headline text-title-md text-primary tabular-nums">
+                  {t.integrations.designStatApps}
+                </span>
+                <span className="font-body text-label-sm text-on-surface-variant">
+                  {t.integrations.designStatAppsDesc}
+                </span>
+              </div>
+              <div className="rounded-xl bg-surface-container-low border border-outline-variant px-3.5 py-2.5 flex flex-col gap-0.5 min-w-0">
+                <span className="font-headline text-title-md text-primary tabular-nums">
+                  {t.integrations.designStatSync}
+                </span>
+                <span className="font-body text-label-sm text-on-surface-variant">
+                  {t.integrations.designStatSyncDesc}
+                </span>
+              </div>
+              <div className="rounded-xl bg-surface-container-low border border-outline-variant px-3.5 py-2.5 flex flex-col gap-0.5 min-w-0">
+                <span className="font-headline text-title-md text-success tabular-nums">
+                  {t.integrations.designStatNoCode}
+                </span>
+                <span className="font-body text-label-sm text-on-surface-variant">
+                  {t.integrations.designStatNoCodeDesc}
+                </span>
+              </div>
+            </div>
+          </div>
 
-        {tab === "api" && <ApiTab storeId={storeId!} />}
-        {tab === "shopify" && <WebhookTab storeId={storeId!} type="shopify" />}
-        {tab === "woocommerce" && <WebhookTab storeId={storeId!} type="woocommerce" />}
-        {tab === "logs" && <LogsTab storeId={storeId!} />}
+          <div className="col-span-5 flex items-center justify-center">
+            <IntegrationsIllustration />
+          </div>
+        </section>
+
+        {/* Stitch design — 3 step workflow strip */}
+        <section className="grid grid-cols-3 gap-gutter-md items-stretch">
+          <article className="h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-4 flex items-center gap-3.5 min-w-0">
+            <svg
+              viewBox="0 0 48 48"
+              className="w-12 h-12 shrink-0"
+              role="img"
+              aria-label={t.integrations.designStep1Title}
+            >
+              <rect width="48" height="48" rx="12" fill="#ECFDF5" />
+              <rect x="11" y="11" width="11" height="11" rx="3" fill="#059669" />
+              <rect x="26" y="11" width="11" height="11" rx="3" fill="#A7F3D0" />
+              <rect x="11" y="26" width="11" height="11" rx="3" fill="#A7F3D0" />
+              <rect x="26" y="26" width="11" height="11" rx="3" fill="#34D399" />
+            </svg>
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <span className="font-headline text-title-md text-on-surface">
+                {t.integrations.designStep1Title}
+              </span>
+              <span className="font-body text-label-sm text-on-surface-variant">
+                {t.integrations.designStep1Desc}
+              </span>
+            </div>
+          </article>
+
+          <article className="h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-4 flex items-center gap-3.5 min-w-0">
+            <svg
+              viewBox="0 0 48 48"
+              className="w-12 h-12 shrink-0"
+              role="img"
+              aria-label={t.integrations.designStep2Title}
+            >
+              <rect width="48" height="48" rx="12" fill="#EFF6FF" />
+              <circle cx="19" cy="24" r="6" fill="none" stroke="#2563EB" strokeWidth="2.4" />
+              <path
+                d="M25 24 H37 M33 24 V29 M37 24 V28"
+                stroke="#2563EB"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+            </svg>
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <span className="font-headline text-title-md text-on-surface">
+                {t.integrations.designStep2Title}
+              </span>
+              <span className="font-body text-label-sm text-on-surface-variant">
+                {t.integrations.designStep2Desc}
+              </span>
+            </div>
+          </article>
+
+          <article className="h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-4 flex items-center gap-3.5 min-w-0">
+            <svg
+              viewBox="0 0 48 48"
+              className="w-12 h-12 shrink-0"
+              role="img"
+              aria-label={t.integrations.designStep3Title}
+            >
+              <rect width="48" height="48" rx="12" fill="#FEF3C7" />
+              <path
+                d="M32 20 A9 9 0 0 0 16 19 M16 28 A9 9 0 0 0 32 29"
+                fill="none"
+                stroke="#D97706"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <path
+                d="M32 14 V20 H26 M16 34 V28 H22"
+                fill="none"
+                stroke="#D97706"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <span className="font-headline text-title-md text-on-surface">
+                {t.integrations.designStep3Title}
+              </span>
+              <span className="font-body text-label-sm text-on-surface-variant">
+                {t.integrations.designStep3Desc}
+              </span>
+            </div>
+          </article>
+        </section>
+
+        {/* Stitch design — apps grid */}
+        <section className="flex flex-col gap-gutter-md">
+          <div className="flex items-center justify-between">
+            <h2 className="font-headline text-title-lg text-on-surface">
+              {t.integrations.designGridTitle}
+            </h2>
+            <span className="font-body text-label-md text-primary tabular-nums">
+              {t.integrations.designGridCount}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-gutter-md items-stretch">
+            {apps.map((app) => (
+              <article
+                key={app.key}
+                className="h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm flex items-center justify-between gap-gutter-md"
+              >
+                <div className="flex items-center gap-gutter-md min-w-0">
+                  <span className="w-11 h-11 rounded-lg overflow-hidden bg-surface-container-lowest border border-outline-variant flex items-center justify-center shrink-0">
+                    <IntegrationsAppIcon id={app.icon} />
+                  </span>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-headline text-title-md text-on-surface">{app.name}</span>
+                    <span className="font-body text-label-sm text-success">{app.desc}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={app.onSelect}
+                  className={`rounded-md px-3.5 py-2 font-headline text-label-md shrink-0 transition-colors duration-state-change ${
+                    app.connect
+                      ? "bg-primary text-on-primary hover:bg-success"
+                      : "bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary hover:text-primary"
+                  }`}
+                >
+                  {app.cta}
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Integration tabs (API / webhooks / logs) */}
+        <>
+          <div className="flex flex-wrap gap-gutter-sm border-b border-outline-variant">
+            {TABS.map((tabItem) => (
+              <button
+                key={tabItem.key}
+                type="button"
+                onClick={() => setTab(tabItem.key)}
+                className={`rounded-t-md px-4 py-2 font-headline text-label-md transition-colors ${
+                  tab === tabItem.key
+                    ? "bg-accent-container text-on-accent-container"
+                    : "text-on-surface-variant hover:bg-surface-container-low"
+                }`}
+              >
+                {t.integrations[tabItem.key]}
+              </button>
+            ))}
+          </div>
+
+          {tab === "api" && <ApiTab storeId={storeId!} />}
+          {tab === "shopify" && <WebhookTab storeId={storeId!} type="shopify" />}
+          {tab === "woocommerce" && <WebhookTab storeId={storeId!} type="woocommerce" />}
+          {tab === "logs" && <LogsTab storeId={storeId!} />}
+        </>
       </div>
     </DashboardShell>
   );
@@ -187,7 +497,10 @@ function ApiTab({ storeId }: { storeId: string }) {
       <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
         <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.endpoint}</h2>
         <div className="mt-3 flex items-center gap-gutter-sm">
-          <code className="flex-1 rounded-md bg-surface-container-low px-3 py-2 font-mono text-mono-md text-on-surface" dir="ltr">
+          <code
+            className="flex-1 rounded-md bg-surface-container-low px-3 py-2 font-mono text-mono-md text-on-surface"
+            dir="ltr"
+          >
             {ENDPOINTS.api}
           </code>
           <button
@@ -218,9 +531,13 @@ function ApiTab({ storeId }: { storeId: string }) {
         </div>
 
         {isLoading ? (
-          <p className="mt-4 text-center font-body text-body-md text-on-surface-variant">{t.common.loading}</p>
+          <p className="mt-4 text-center font-body text-body-md text-on-surface-variant">
+            {t.common.loading}
+          </p>
         ) : keys.length === 0 ? (
-          <p className="mt-4 text-center font-body text-body-md text-on-surface-variant">{t.integrations.noKeys}</p>
+          <p className="mt-4 text-center font-body text-body-md text-on-surface-variant">
+            {t.integrations.noKeys}
+          </p>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full border-collapse text-right">
@@ -234,7 +551,10 @@ function ApiTab({ storeId }: { storeId: string }) {
                     t.integrations.status,
                     t.integrations.actions,
                   ].map((h) => (
-                    <th key={h} className="px-4 py-3 font-body text-label-md text-on-surface-variant">
+                    <th
+                      key={h}
+                      className="px-4 py-3 font-body text-label-md text-on-surface-variant"
+                    >
                       {h}
                     </th>
                   ))}
@@ -244,7 +564,10 @@ function ApiTab({ storeId }: { storeId: string }) {
                 {keys.map((k: any) => (
                   <tr key={k.id}>
                     <td className="px-4 py-3 font-body text-body-md text-on-surface">{k.name}</td>
-                    <td className="px-4 py-3 font-mono text-mono-md text-on-surface-variant" dir="ltr">
+                    <td
+                      className="px-4 py-3 font-mono text-mono-md text-on-surface-variant"
+                      dir="ltr"
+                    >
                       {k.key_prefix}...
                     </td>
                     <td className="px-4 py-3 font-body text-label-sm text-on-surface-variant">
@@ -256,7 +579,9 @@ function ApiTab({ storeId }: { storeId: string }) {
                     <td className="px-4 py-3">
                       <span
                         className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${
-                          k.revoked_at ? "bg-error-container text-on-error-container" : "bg-accent-container text-on-accent-container"
+                          k.revoked_at
+                            ? "bg-error-container text-on-error-container"
+                            : "bg-accent-container text-on-accent-container"
                         }`}
                       >
                         {k.revoked_at ? t.integrations.revoked : t.integrations.active}
@@ -284,27 +609,44 @@ function ApiTab({ storeId }: { storeId: string }) {
       {/* docs */}
       <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
         <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.docs}</h2>
-        <p className="mt-2 font-body text-body-md text-on-surface-variant">{t.integrations.docsIntro}</p>
-        <pre className="mt-3 overflow-x-auto rounded-md bg-surface-container-low p-3 font-mono text-mono-md text-on-surface" dir="ltr">
-{`curl -X POST ${ENDPOINTS.api} \\
+        <p className="mt-2 font-body text-body-md text-on-surface-variant">
+          {t.integrations.docsIntro}
+        </p>
+        <pre
+          className="mt-3 overflow-x-auto rounded-md bg-surface-container-low p-3 font-mono text-mono-md text-on-surface"
+          dir="ltr"
+        >
+          {`curl -X POST ${ENDPOINTS.api} \\
   -H "Content-Type: application/json" \\
   -H "x-api-key: YOUR_API_KEY" \\
   -d '{"customer_name":"أحمد","phone":"0551234567","wilaya":"Alger","items":[{"name":"ساعة","quantity":1,"price":4500}]}'`}
         </pre>
-        <pre className="mt-3 overflow-x-auto rounded-md bg-surface-container-low p-3 font-mono text-mono-md text-on-surface" dir="ltr">
-{`fetch("${ENDPOINTS.api}", {
+        <pre
+          className="mt-3 overflow-x-auto rounded-md bg-surface-container-low p-3 font-mono text-mono-md text-on-surface"
+          dir="ltr"
+        >
+          {`fetch("${ENDPOINTS.api}", {
   method: "POST",
   headers: { "Content-Type": "application/json", "x-api-key": "YOUR_API_KEY" },
   body: JSON.stringify({ customer_name: "أحمد", phone: "0551234567", wilaya: "Alger", items: [{ name: "ساعة", quantity: 1, price: 4500 }] })
 });`}
         </pre>
-        <h3 className="mt-4 font-headline text-title-md text-on-surface">{t.integrations.fields}</h3>
+        <h3 className="mt-4 font-headline text-title-md text-on-surface">
+          {t.integrations.fields}
+        </h3>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full border-collapse text-right">
             <thead className="border-b border-outline-variant bg-surface-container-low">
               <tr>
-                {[t.integrations.field, t.integrations.type, t.integrations.required, t.integrations.description].map((h) => (
-                  <th key={h} className="px-4 py-2 font-body text-label-md text-on-surface-variant">{h}</th>
+                {[
+                  t.integrations.field,
+                  t.integrations.type,
+                  t.integrations.required,
+                  t.integrations.description,
+                ].map((h) => (
+                  <th key={h} className="px-4 py-2 font-body text-label-md text-on-surface-variant">
+                    {h}
+                  </th>
                 ))}
               </tr>
             </thead>
@@ -323,7 +665,9 @@ function ApiTab({ storeId }: { storeId: string }) {
               ].map((row) => (
                 <tr key={row[0]}>
                   {row.map((c, i) => (
-                    <td key={i} className="px-4 py-2 font-body text-body-md text-on-surface">{c}</td>
+                    <td key={i} className="px-4 py-2 font-body text-body-md text-on-surface">
+                      {c}
+                    </td>
                   ))}
                 </tr>
               ))}
@@ -335,13 +679,18 @@ function ApiTab({ storeId }: { storeId: string }) {
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl">
-            <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.createKeyTitle}</h2>
+            <h2 className="font-headline text-title-lg text-on-surface">
+              {t.integrations.createKeyTitle}
+            </h2>
             {newKey ? (
               <div className="mt-4 space-y-3">
                 <div className="rounded-md bg-warning-container p-3 text-on-warning-container">
                   <p className="font-body text-body-md">{t.integrations.keyWarning}</p>
                 </div>
-                <code className="block break-all rounded-md bg-surface-container-low p-3 font-mono text-mono-md text-on-surface" dir="ltr">
+                <code
+                  className="block break-all rounded-md bg-surface-container-low p-3 font-mono text-mono-md text-on-surface"
+                  dir="ltr"
+                >
                   {newKey}
                 </code>
                 <button
@@ -362,7 +711,9 @@ function ApiTab({ storeId }: { storeId: string }) {
             ) : (
               <div className="mt-4 space-y-3">
                 <label className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-on-surface-variant">{t.integrations.keyName}</span>
+                  <span className="font-body text-label-md text-on-surface-variant">
+                    {t.integrations.keyName}
+                  </span>
                   <input
                     className="w-full rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none"
                     value={keyName}
@@ -484,7 +835,10 @@ function WebhookTab({ storeId, type }: { storeId: string; type: "shopify" | "woo
       <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
         <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.webhookUrl}</h2>
         <div className="mt-3 flex items-center gap-gutter-sm">
-          <code className="flex-1 rounded-md bg-surface-container-low px-3 py-2 font-mono text-mono-md text-on-surface" dir="ltr">
+          <code
+            className="flex-1 rounded-md bg-surface-container-low px-3 py-2 font-mono text-mono-md text-on-surface"
+            dir="ltr"
+          >
             {webhookUrl}
           </code>
           <button
@@ -515,7 +869,9 @@ function WebhookTab({ storeId, type }: { storeId: string; type: "shopify" | "woo
         </div>
         <div className="mt-4 flex flex-col gap-gutter-sm">
           <label className="flex flex-col gap-1">
-            <span className="font-body text-label-md text-on-surface-variant">{t.integrations.signingSecret}</span>
+            <span className="font-body text-label-md text-on-surface-variant">
+              {t.integrations.signingSecret}
+            </span>
             <input
               type="password"
               className="w-full rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-mono text-mono-md text-on-surface focus:border-primary focus:outline-none"
@@ -570,9 +926,13 @@ function LogsTab({ storeId }: { storeId: string }) {
       <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
         <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.intakeLogs}</h2>
         {isLoading ? (
-          <p className="mt-4 text-center font-body text-body-md text-on-surface-variant">{t.common.loading}</p>
+          <p className="mt-4 text-center font-body text-body-md text-on-surface-variant">
+            {t.common.loading}
+          </p>
         ) : logs.length === 0 ? (
-          <p className="mt-4 text-center font-body text-body-md text-on-surface-variant">{t.integrations.noLogs}</p>
+          <p className="mt-4 text-center font-body text-body-md text-on-surface-variant">
+            {t.integrations.noLogs}
+          </p>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full border-collapse text-right">
@@ -585,7 +945,12 @@ function LogsTab({ storeId }: { storeId: string }) {
                     t.integrations.logTime,
                     t.integrations.details,
                   ].map((h) => (
-                    <th key={h} className="px-4 py-3 font-body text-label-md text-on-surface-variant">{h}</th>
+                    <th
+                      key={h}
+                      className="px-4 py-3 font-body text-label-md text-on-surface-variant"
+                    >
+                      {h}
+                    </th>
                   ))}
                 </tr>
               </thead>
@@ -594,11 +959,15 @@ function LogsTab({ storeId }: { storeId: string }) {
                   <tr key={l.id}>
                     <td className="px-4 py-3 font-body text-body-md text-on-surface">{l.source}</td>
                     <td className="px-4 py-3">
-                      <span className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${statusClass(l.status)}`}>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${statusClass(l.status)}`}
+                      >
                         {statusLabel(l.status, t)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-body text-label-sm text-on-surface-variant">{l.error ?? "—"}</td>
+                    <td className="px-4 py-3 font-body text-label-sm text-on-surface-variant">
+                      {l.error ?? "—"}
+                    </td>
                     <td className="px-4 py-3 font-body text-label-sm text-on-surface-variant">
                       <LocalDate value={l.created_at} />
                     </td>
@@ -623,7 +992,9 @@ function LogsTab({ storeId }: { storeId: string }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-2xl rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl">
             <div className="flex items-center justify-between">
-              <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.payload}</h2>
+              <h2 className="font-headline text-title-lg text-on-surface">
+                {t.integrations.payload}
+              </h2>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
@@ -632,7 +1003,10 @@ function LogsTab({ storeId }: { storeId: string }) {
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
             </div>
-            <pre className="mt-3 max-h-96 overflow-auto rounded-md bg-surface-container-low p-3 font-mono text-mono-md text-on-surface" dir="ltr">
+            <pre
+              className="mt-3 max-h-96 overflow-auto rounded-md bg-surface-container-low p-3 font-mono text-mono-md text-on-surface"
+              dir="ltr"
+            >
               {JSON.stringify(selected.payload, null, 2)}
             </pre>
           </div>

@@ -851,6 +851,61 @@ export interface TranslationBundle {
     copied: string;
     keyRevoked: string;
     createKeyTitle: string;
+    designTitle: string;
+    designSubtitle: string;
+    designHeroBadge: string;
+    designHeroTitle: string;
+    designHeroDesc: string;
+    designStatApps: string;
+    designStatAppsDesc: string;
+    designStatSync: string;
+    designStatSyncDesc: string;
+    designStatNoCode: string;
+    designStatNoCodeDesc: string;
+    designGridTitle: string;
+    designGridCount: string;
+    designStep1Title: string;
+    designStep1Desc: string;
+    designStep2Title: string;
+    designStep2Desc: string;
+    designStep3Title: string;
+    designStep3Desc: string;
+    appGoogleSheets: string;
+    appGoogleSheetsDesc: string;
+    appMetaPixel: string;
+    appMetaPixelDesc: string;
+    appAirtable: string;
+    appAirtableDesc: string;
+    appShopify: string;
+    appShopifyDesc: string;
+    appTiktok: string;
+    appTiktokDesc: string;
+    appSnapchat: string;
+    appSnapchatDesc: string;
+    appGoogleAds: string;
+    appGoogleAdsDesc: string;
+    appWhatsapp: string;
+    appWhatsappDesc: string;
+    appTelegram: string;
+    appTelegramDesc: string;
+    appWooCommerce: string;
+    appWooCommerceDesc: string;
+    appZapier: string;
+    appZapierDesc: string;
+    appChargily: string;
+    appChargilyDesc: string;
+    designCtaGoogleSheets: string;
+    designCtaMetaPixel: string;
+    designCtaAirtable: string;
+    designCtaShopify: string;
+    designCtaTiktok: string;
+    designCtaSnapchat: string;
+    designCtaGoogleAds: string;
+    designCtaWhatsapp: string;
+    designCtaTelegram: string;
+    designCtaWooCommerce: string;
+    designCtaZapier: string;
+    designCtaChargily: string;
   };
   onboarding: {
     title: string;
@@ -2826,6 +2881,61 @@ const arExtras = {
     copied: "تم النسخ",
     keyRevoked: "تم إلغاء المفتاح",
     createKeyTitle: "إنشاء مفتاح API",
+    designTitle: "تكاملات التطبيقات والمنصات",
+    designSubtitle: "اربط متجرك بأدوات التتبع الإعلاني، جداول البيانات، إشعارات العملاء، وبوابات الدفع",
+    designCtaGoogleSheets: "إعداد",
+    designCtaMetaPixel: "إعداد",
+    designCtaAirtable: "ربان واستيراد",
+    designCtaShopify: "إعداد",
+    designCtaTiktok: "ربان الحساب",
+    designCtaSnapchat: "ربان الحساب",
+    designCtaGoogleAds: "ربان الحساب",
+    designCtaWhatsapp: "ربان الحساب",
+    designCtaTelegram: "ربان الحساب",
+    designCtaWooCommerce: "ربان الحساب",
+    designCtaZapier: "ربان الحساب",
+    designCtaChargily: "ربان الحساب",
+    designHeroBadge: "منظومة الربط الذكي للتجار",
+    designHeroTitle: "أتمتة كاملة لمتجرك عبر 12 تطبيقاً موثوقاً",
+    designHeroDesc: "زامن طلباتك من المتاجر والجداول، أرسل أحداث الشراء المؤكدة لمنصات الإعلان، وفعّل تنبيهات واتساب وتيليجرام تلقائياً دون أي كود.",
+    designStatApps: "12 تطبيقاً",
+    designStatAppsDesc: "جاهز للربط الفوري",
+    designStatSync: "مزامنة 24/7",
+    designStatSyncDesc: "تحديث لحظي للطلبات",
+    designStatNoCode: "بدون برمجة",
+    designStatNoCodeDesc: "إعداد في 3 خطوات",
+    designGridTitle: "التطبيقات والمنصات المتاحة",
+    designGridCount: "12 تطبيقاً متاحاً للربط",
+    designStep1Title: "1. اختر التطبيق",
+    designStep1Desc: "تصفب 12 تكاملاً مخصصاً لمتجرك",
+    designStep2Title: "2. ألصق مفتاح الربط",
+    designStep2Desc: "اتبع الدليل المصوّر داخل كل شاشة",
+    designStep3Title: "3. مزامنة تلقائية",
+    designStep3Desc: "تنتقل الطلبات والأحداث فوراً",
+    appGoogleSheets: "Google Sheets",
+    appGoogleSheetsDesc: "مزامنة فورية للطلبات المؤكدة",
+    appMetaPixel: "Meta Pixel & CAPI",
+    appMetaPixelDesc: "إرسال Purchase عند التسليم الفعلي",
+    appAirtable: "Airtable",
+    appAirtableDesc: "استيراد الطلبات والعملاء ومزامنتها",
+    appShopify: "YouCan / Shopify",
+    appShopifyDesc: "مزامنة تلقائية للطلبات",
+    appTiktok: "TikTok Events API",
+    appTiktokDesc: "تتبع التحويلات عبر الخادم لإعلانات تيك توك",
+    appSnapchat: "Snapchat CAPI",
+    appSnapchatDesc: "إرسال أحداث الشراء المؤكدة لسناب شات",
+    appGoogleAds: "Google Ads",
+    appGoogleAdsDesc: "التحويلات المحسّنة عند التسليم الفعلي",
+    appWhatsapp: "WhatsApp Business",
+    appWhatsappDesc: "تأكيد الطلبات تلقائياً وتنبيهات الشحن",
+    appTelegram: "Telegram Bot",
+    appTelegramDesc: "إشعارات فورية للطلبات الجديدة والمرتجعة",
+    appWooCommerce: "WooCommerce",
+    appWooCommerceDesc: "سحب طلبات متاجر ووردبريس تلقائياً",
+    appZapier: "Zapier & Webhooks",
+    appZapierDesc: "أتمتة مخصصة وربط مع آلاف التطبيقات",
+    appChargily: "Chargily Pay",
+    appChargilyDesc: "الدفع المسبق عبر BaridiMob والذهبية",
   },
   settings: {
     subtitleWithStore: "تخصيص بيانات {store} وتفضيلات التأكيد والشحن",
@@ -3134,6 +3244,61 @@ const frExtras = {
     copied: "Copié",
     keyRevoked: "Clé révoquée",
     createKeyTitle: "Créer une clé API",
+    designTitle: "Intégrations",
+    designSubtitle: "Connectez votre boutique aux outils de suivi publicitaire, aux tableurs de données, aux alertes clients et aux passerelles de paiement.",
+    designCtaGoogleSheets: "Configurer",
+    designCtaMetaPixel: "Configurer",
+    designCtaAirtable: "Connecter et importer",
+    designCtaShopify: "Configurer",
+    designCtaTiktok: "Connecter le compte",
+    designCtaSnapchat: "Connecter le compte",
+    designCtaGoogleAds: "Connecter le compte",
+    designCtaWhatsapp: "Connecter le compte",
+    designCtaTelegram: "Connecter le compte",
+    designCtaWooCommerce: "Connecter le compte",
+    designCtaZapier: "Connecter le compte",
+    designCtaChargily: "Connecter le compte",
+    designHeroBadge: "Plateforme de liaison intelligente pour commerçants",
+    designHeroTitle: "Une automatisation complète pour votre boutique via 12 applications fiables",
+    designHeroDesc: "Synchronisez vos commandes des boutiques et des tableurs, envoyez les événements d’achat confirmés aux plateformes publicitaires, et activez les alertes WhatsApp et Telegram automatiquement, sans aucun code.",
+    designStatApps: "12 applications",
+    designStatAppsDesc: "Prêtes pour une liaison immédiate",
+    designStatSync: "Synchronisation 24/7",
+    designStatSyncDesc: "Mise à jour instantanée des commandes",
+    designStatNoCode: "Sans code",
+    designStatNoCodeDesc: "Configuration en 3 étapes",
+    designGridTitle: "Applications et plateformes disponibles",
+    designGridCount: "12 applications disponibles pour la liaison",
+    designStep1Title: "1. Choisir l’application",
+    designStep1Desc: "Parcourez 12 intégrations adaptées à votre boutique",
+    designStep2Title: "2. Coller la clé de liaison",
+    designStep2Desc: "Suivez le guide visuel dans chaque écran",
+    designStep3Title: "3. Synchronisation automatique",
+    designStep3Desc: "Les commandes et événements passent instantanément",
+    appGoogleSheets: "Google Sheets",
+    appGoogleSheetsDesc: "Synchronisation immédiate des commandes confirmées",
+    appMetaPixel: "Meta Pixel & CAPI",
+    appMetaPixelDesc: "Envoyer le Purchase lors de la livraison effective",
+    appAirtable: "Airtable",
+    appAirtableDesc: "Importer les commandes, les clients et les synchroniser",
+    appShopify: "YouCan / Shopify",
+    appShopifyDesc: "Synchronisation automatique des commandes",
+    appTiktok: "TikTok Events API",
+    appTiktokDesc: "Suivre les conversions côté serveur pour les pubs TikTok",
+    appSnapchat: "Snapchat CAPI",
+    appSnapchatDesc: "Envoyer les événements d’achat confirmés à Snapchat",
+    appGoogleAds: "Google Ads",
+    appGoogleAdsDesc: "Conversions optimisées lors de la livraison effective",
+    appWhatsapp: "WhatsApp Business",
+    appWhatsappDesc: "Confirmation automatique des commandes et alertes d’expédition",
+    appTelegram: "Telegram Bot",
+    appTelegramDesc: "Alertes instantanées des nouvelles commandes et retours",
+    appWooCommerce: "WooCommerce",
+    appWooCommerceDesc: "Récupérer automatiquement les commandes WooCommerce",
+    appZapier: "Zapier & Webhooks",
+    appZapierDesc: "Automatisation personnalisée et intégrations avec des milliers d’applications",
+    appChargily: "Chargily Pay",
+    appChargilyDesc: "Paiement anticipé via BaridiMob et la Golden Money",
   },
   settings: {
     subtitleWithStore: "Personnalisez les données de {store} et les préférences de confirmation et d'expédition",
@@ -3448,6 +3613,61 @@ const enExtras = {
     copied: "Copied",
     keyRevoked: "Key revoked",
     createKeyTitle: "Create API key",
+    designTitle: "Integrations",
+    designSubtitle: "Connect your store to ad tracking tools, data spreadsheets, customer alerts and payment gateways.",
+    designCtaGoogleSheets: "Setup",
+    designCtaMetaPixel: "Setup",
+    designCtaAirtable: "Connect & import",
+    designCtaShopify: "Setup",
+    designCtaTiktok: "Connect account",
+    designCtaSnapchat: "Connect account",
+    designCtaGoogleAds: "Connect account",
+    designCtaWhatsapp: "Connect account",
+    designCtaTelegram: "Connect account",
+    designCtaWooCommerce: "Connect account",
+    designCtaZapier: "Connect account",
+    designCtaChargily: "Connect account",
+    designHeroBadge: "Smart integration hub for merchants",
+    designHeroTitle: "Full automation of your store across 12 trusted apps",
+    designHeroDesc: "Sync orders from stores and spreadsheets, send confirmed purchase events to ad platforms, and activate WhatsApp and Telegram alerts automatically without code.",
+    designStatApps: "12 apps",
+    designStatAppsDesc: "Ready to connect instantly",
+    designStatSync: "24/7 sync",
+    designStatSyncDesc: "Instant order updates",
+    designStatNoCode: "No code",
+    designStatNoCodeDesc: "Setup in 3 steps",
+    designGridTitle: "Available apps and platforms",
+    designGridCount: "12 apps available to connect",
+    designStep1Title: "1. Choose the app",
+    designStep1Desc: "Browse 12 tailored integrations for your store",
+    designStep2Title: "2. Paste the connection key",
+    designStep2Desc: "Follow the illustrated guide in each screen",
+    designStep3Title: "3. Automatic sync",
+    designStep3Desc: "Orders and events move instantly",
+    appGoogleSheets: "Google Sheets",
+    appGoogleSheetsDesc: "Instant sync of confirmed orders",
+    appMetaPixel: "Meta Pixel & CAPI",
+    appMetaPixelDesc: "Send Purchase on effective delivery",
+    appAirtable: "Airtable",
+    appAirtableDesc: "Import orders, customers and sync them",
+    appShopify: "YouCan / Shopify",
+    appShopifyDesc: "Automatic order sync",
+    appTiktok: "TikTok Events API",
+    appTiktokDesc: "Track conversions server-side for TikTok ads",
+    appSnapchat: "Snapchat CAPI",
+    appSnapchatDesc: "Send confirmed purchase events to Snapchat",
+    appGoogleAds: "Google Ads",
+    appGoogleAdsDesc: "Optimized conversions on effective delivery",
+    appWhatsapp: "WhatsApp Business",
+    appWhatsappDesc: "Automatic order confirmation and shipment alerts",
+    appTelegram: "Telegram Bot",
+    appTelegramDesc: "Instant alerts for new orders and returns",
+    appWooCommerce: "WooCommerce",
+    appWooCommerceDesc: "Pull WooCommerce orders automatically",
+    appZapier: "Zapier & Webhooks",
+    appZapierDesc: "Custom automation and integrations with thousands of apps",
+    appChargily: "Chargily Pay",
+    appChargilyDesc: "Advance payment via BaridiMob and Golden Money",
   },
   settings: {
     subtitleWithStore: "Customize {store}'s data and confirmation & shipping preferences",
