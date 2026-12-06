@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Money } from "@/components/money";
 import { LocalDate } from "@/components/local-date";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 
 export const Route = createFileRoute("/inventory")({
   component: () => (
@@ -23,16 +24,40 @@ function lowThreshold(product: any) {
   return Number.isFinite(value) && value > 0 ? value : 5;
 }
 
-function statusFor(stock: number, threshold: number, t: ReturnType<typeof useLanguage>["t"]["inventory"]) {
-  if (stock <= 0) return { label: t.outOfStock, className: "bg-error-container text-on-error-container", color: "text-error" };
-  if (stock <= threshold) return { label: t.lowStockLabel, className: "bg-warning-container text-on-warning-container", color: "text-warning" };
-  return { label: t.inStock, className: "bg-accent-container text-on-accent-container", color: "text-on-surface" };
+function statusFor(
+  stock: number,
+  threshold: number,
+  t: ReturnType<typeof useLanguage>["t"]["inventory"],
+) {
+  if (stock <= 0)
+    return {
+      label: t.outOfStock,
+      className: "bg-error-container text-on-error-container",
+      color: "text-error",
+    };
+  if (stock <= threshold)
+    return {
+      label: t.lowStockLabel,
+      className: "bg-warning-container text-on-warning-container",
+      color: "text-warning",
+    };
+  return {
+    label: t.inStock,
+    className: "bg-accent-container text-on-accent-container",
+    color: "text-on-surface",
+  };
 }
 
 function InventoryPage() {
   const { t } = useLanguage();
   const { storeId } = useAuth();
-  const { data: productsData, isLoading: productsLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useProducts();
+  const {
+    data: productsData,
+    isLoading: productsLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useProducts();
   const products = productsData?.pages.flat() ?? [];
   const { data: movements = [], isLoading: movementsLoading } = useStockMovements();
   const adjustStock = useAdjustStock();
@@ -44,6 +69,9 @@ function InventoryPage() {
   const [adjustProduct, setAdjustProduct] = useState<any>(null);
   const [adjustDelta, setAdjustDelta] = useState("");
   const [adjustReason, setAdjustReason] = useState("");
+  const adjustDialogRef = useModalA11y<HTMLDivElement>(adjustOpen && Boolean(adjustProduct), () =>
+    setAdjustOpen(false),
+  );
 
   const total = products.length;
   const low = products.filter((p: any) => p.stock > 0 && p.stock <= lowThreshold(p)).length;
@@ -83,7 +111,9 @@ function InventoryPage() {
       <div className="flex flex-col gap-gutter-xl">
         <div className="flex items-center justify-between gap-gutter-md">
           <div>
-            <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">{t.inventory.title}</h1>
+            <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
+              {t.inventory.title}
+            </h1>
             <p className="font-body text-body-md text-on-surface-variant">{t.inventory.subtitle}</p>
           </div>
           <Link
@@ -101,7 +131,9 @@ function InventoryPage() {
             type="button"
             onClick={() => setTab("products")}
             className={`rounded-t-md px-4 py-2 font-headline text-label-md transition-colors ${
-              tab === "products" ? "bg-accent-container text-on-accent-container" : "text-on-surface-variant hover:bg-surface-container-low"
+              tab === "products"
+                ? "bg-accent-container text-on-accent-container"
+                : "text-on-surface-variant hover:bg-surface-container-low"
             }`}
           >
             {t.inventory.products}
@@ -110,7 +142,9 @@ function InventoryPage() {
             type="button"
             onClick={() => setTab("movements")}
             className={`rounded-t-md px-4 py-2 font-headline text-label-md transition-colors ${
-              tab === "movements" ? "bg-accent-container text-on-accent-container" : "text-on-surface-variant hover:bg-surface-container-low"
+              tab === "movements"
+                ? "bg-accent-container text-on-accent-container"
+                : "text-on-surface-variant hover:bg-surface-container-low"
             }`}
           >
             {t.inventory.movements}
@@ -122,8 +156,12 @@ function InventoryPage() {
             <section className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-3 items-stretch">
               <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
                 <div className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-on-surface-variant">{t.inventory.totalProducts}</span>
-                  <span className="font-headline text-headline-md tabular-nums text-on-surface">{t.inventory.productsCount.replace("{count}", String(total))}</span>
+                  <span className="font-body text-label-md text-on-surface-variant">
+                    {t.inventory.totalProducts}
+                  </span>
+                  <span className="font-headline text-headline-md tabular-nums text-on-surface">
+                    {t.inventory.productsCount.replace("{count}", String(total))}
+                  </span>
                 </div>
                 <span className="flex h-10 w-10 items-center justify-center rounded-md bg-primary-container text-on-primary-container">
                   <span className="material-symbols-outlined text-[20px]">inventory_2</span>
@@ -131,8 +169,12 @@ function InventoryPage() {
               </article>
               <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
                 <div className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-on-surface-variant">{t.inventory.lowStock}</span>
-                  <span className="font-headline text-headline-md tabular-nums text-warning">{t.inventory.lowProductsCount.replace("{count}", String(low))}</span>
+                  <span className="font-body text-label-md text-on-surface-variant">
+                    {t.inventory.lowStock}
+                  </span>
+                  <span className="font-headline text-headline-md tabular-nums text-warning">
+                    {t.inventory.lowProductsCount.replace("{count}", String(low))}
+                  </span>
                 </div>
                 <span className="flex h-10 w-10 items-center justify-center rounded-md bg-warning-container text-on-warning-container">
                   <span className="material-symbols-outlined text-[20px]">warning</span>
@@ -140,8 +182,12 @@ function InventoryPage() {
               </article>
               <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
                 <div className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-on-surface-variant">{t.inventory.stockValue}</span>
-                  <span className="font-headline text-headline-md tabular-nums text-primary"><Money value={stockValue} /></span>
+                  <span className="font-body text-label-md text-on-surface-variant">
+                    {t.inventory.stockValue}
+                  </span>
+                  <span className="font-headline text-headline-md tabular-nums text-primary">
+                    <Money value={stockValue} />
+                  </span>
                 </div>
                 <span className="flex h-10 w-10 items-center justify-center rounded-md bg-accent-container text-on-accent-container">
                   <span className="material-symbols-outlined text-[20px]">payments</span>
@@ -168,7 +214,9 @@ function InventoryPage() {
                   type="button"
                   onClick={() => setFilter("all")}
                   className={`rounded-full px-4 py-2 font-headline text-label-md transition-colors duration-state-change ${
-                    filter === "all" ? "bg-primary text-on-primary" : "border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
+                    filter === "all"
+                      ? "bg-primary text-on-primary"
+                      : "border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
                   }`}
                 >
                   {t.inventory.all} ({total})
@@ -177,7 +225,9 @@ function InventoryPage() {
                   type="button"
                   onClick={() => setFilter("low")}
                   className={`rounded-full px-4 py-2 font-body text-label-md transition-colors duration-state-change ${
-                    filter === "low" ? "bg-primary text-on-primary" : "border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
+                    filter === "low"
+                      ? "bg-primary text-on-primary"
+                      : "border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
                   }`}
                 >
                   {t.inventory.low} ({low})
@@ -186,7 +236,9 @@ function InventoryPage() {
                   type="button"
                   onClick={() => setFilter("out")}
                   className={`rounded-full px-4 py-2 font-body text-label-md transition-colors duration-state-change ${
-                    filter === "out" ? "bg-primary text-on-primary" : "border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
+                    filter === "out"
+                      ? "bg-primary text-on-primary"
+                      : "border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
                   }`}
                 >
                   {t.inventory.out} ({out})
@@ -199,21 +251,47 @@ function InventoryPage() {
                 {t.common.loading}
               </div>
             ) : filtered.length === 0 ? (
-              <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
-                {t.inventory.noProducts}
+              <div className="flex flex-col gap-gutter-md">
+                <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
+                  {t.inventory.noProducts}
+                </div>
+                {hasNextPage && (
+                  <button
+                    type="button"
+                    onClick={() => fetchNextPage()}
+                    disabled={isFetchingNextPage}
+                    className="self-center rounded-md border border-outline-variant bg-surface-container-lowest px-5 py-2.5 font-body text-body-md text-on-surface transition-colors duration-state-change hover:bg-surface-container-low disabled:opacity-50"
+                  >
+                    {isFetchingNextPage ? t.common.loading : t.common.loadMore}
+                  </button>
+                )}
               </div>
             ) : (
               <section className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
-                <table className="min-w-[720px] w-full table-fixed border-collapse text-right">
+                <table className="min-w-[720px] w-full table-fixed border-collapse text-start">
                   <thead>
                     <tr className="border-b border-outline-variant bg-surface-container-low">
-                      <th className="px-5 py-3.5 font-headline text-label-md text-on-surface-variant">{t.inventory.sku}</th>
-                      <th className="px-5 py-3.5 font-headline text-label-md text-on-surface-variant">{t.inventory.product}</th>
-                      <th className="px-5 py-3.5 font-headline text-label-md text-on-surface-variant">{t.inventory.category}</th>
-                      <th className="px-5 py-3.5 font-headline text-label-md text-on-surface-variant">{t.inventory.available}</th>
-                      <th className="px-5 py-3.5 font-headline text-label-md text-on-surface-variant">{t.inventory.price}</th>
-                      <th className="px-5 py-3.5 font-headline text-label-md text-on-surface-variant">{t.inventory.status}</th>
-                      <th className="px-5 py-3.5 font-headline text-label-md text-on-surface-variant">{t.inventory.actions}</th>
+                      <th className="px-5 py-3.5 font-headline text-label-md text-on-surface-variant">
+                        {t.inventory.sku}
+                      </th>
+                      <th className="px-5 py-3.5 font-headline text-label-md text-on-surface-variant">
+                        {t.inventory.product}
+                      </th>
+                      <th className="px-5 py-3.5 font-headline text-label-md text-on-surface-variant">
+                        {t.inventory.category}
+                      </th>
+                      <th className="px-5 py-3.5 font-headline text-label-md text-on-surface-variant">
+                        {t.inventory.available}
+                      </th>
+                      <th className="px-5 py-3.5 font-headline text-label-md text-on-surface-variant">
+                        {t.inventory.price}
+                      </th>
+                      <th className="px-5 py-3.5 font-headline text-label-md text-on-surface-variant">
+                        {t.inventory.status}
+                      </th>
+                      <th className="px-5 py-3.5 font-headline text-label-md text-on-surface-variant">
+                        {t.inventory.actions}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant">
@@ -221,28 +299,52 @@ function InventoryPage() {
                       const threshold = lowThreshold(product);
                       const status = statusFor(product.stock, threshold, t.inventory);
                       return (
-                        <tr key={product.id} className="transition-colors duration-state-change hover:bg-surface-container-low">
-                          <td className="px-5 py-4 font-mono text-mono-md text-on-surface-variant">{product.sku || `SKU-${product.id.slice(0, 4)}`}</td>
+                        <tr
+                          key={product.id}
+                          className="transition-colors duration-state-change hover:bg-surface-container-low"
+                        >
+                          <td className="px-5 py-4 font-mono text-mono-md text-on-surface-variant">
+                            {product.sku || `SKU-${product.id.slice(0, 4)}`}
+                          </td>
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-gutter-sm">
-                              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${product.stock <= 0 ? "bg-surface-container-low text-on-surface-variant" : product.stock <= threshold ? "bg-primary-container text-on-primary-container" : "bg-accent-container text-on-accent-container"}`}>
-                                <span className="material-symbols-outlined text-[18px]">{ICONS[index % ICONS.length]}</span>
+                              <span
+                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${product.stock <= 0 ? "bg-surface-container-low text-on-surface-variant" : product.stock <= threshold ? "bg-primary-container text-on-primary-container" : "bg-accent-container text-on-accent-container"}`}
+                              >
+                                <span className="material-symbols-outlined text-[18px]">
+                                  {ICONS[index % ICONS.length]}
+                                </span>
                               </span>
-                              <span className="font-headline text-title-md text-on-surface">{product.name}</span>
+                              <span className="font-headline text-title-md text-on-surface">
+                                {product.name}
+                              </span>
                             </div>
                           </td>
-                          <td className="px-5 py-4 font-body text-body-md text-on-surface-variant">{product.category}</td>
-                          <td className={`px-5 py-4 font-headline text-label-lg tabular-nums ${status.color}`}>{product.stock} {t.inventory.pieces}</td>
-                          <td className="px-5 py-4 font-headline text-label-lg tabular-nums text-primary"><Money value={product.price} /></td>
+                          <td className="px-5 py-4 font-body text-body-md text-on-surface-variant">
+                            {product.category}
+                          </td>
+                          <td
+                            className={`px-5 py-4 font-headline text-label-lg tabular-nums ${status.color}`}
+                          >
+                            {product.stock} {t.inventory.pieces}
+                          </td>
+                          <td className="px-5 py-4 font-headline text-label-lg tabular-nums text-primary">
+                            <Money value={product.price} />
+                          </td>
                           <td className="px-5 py-4">
-                            <span className={`inline-flex items-center rounded-full px-2.5 py-1 font-body text-label-sm ${status.className}`}>
+                            <span
+                              className={`inline-flex items-center rounded-full px-2.5 py-1 font-body text-label-sm ${status.className}`}
+                            >
                               {status.label}
                             </span>
                           </td>
                           <td className="px-5 py-4">
                             <button
                               type="button"
-                              onClick={() => { setAdjustProduct(product); setAdjustOpen(true); }}
+                              onClick={() => {
+                                setAdjustProduct(product);
+                                setAdjustOpen(true);
+                              }}
                               className="rounded-md bg-surface-container-low px-3 py-1.5 font-headline text-label-sm text-on-surface transition-colors hover:bg-surface-container"
                             >
                               {t.inventory.adjustStock}
@@ -270,8 +372,8 @@ function InventoryPage() {
           </>
         )}
 
-        {tab === "movements" && (
-          movementsLoading ? (
+        {tab === "movements" &&
+          (movementsLoading ? (
             <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-center font-body text-body-md text-on-surface-variant">
               {t.common.loading}
             </div>
@@ -284,8 +386,18 @@ function InventoryPage() {
               <table className="w-full border-collapse text-right">
                 <thead className="border-b border-outline-variant bg-surface-container-low">
                   <tr>
-                    {[t.inventory.product, t.inventory.change, t.inventory.reason, t.inventory.time].map((h) => (
-                      <th key={h} className="px-4 py-3.5 font-body text-label-md text-on-surface-variant">{h}</th>
+                    {[
+                      t.inventory.product,
+                      t.inventory.change,
+                      t.inventory.reason,
+                      t.inventory.time,
+                    ].map((h) => (
+                      <th
+                        key={h}
+                        className="px-4 py-3.5 font-body text-label-md text-on-surface-variant"
+                      >
+                        {h}
+                      </th>
                     ))}
                   </tr>
                 </thead>
@@ -294,28 +406,46 @@ function InventoryPage() {
                     const prod = products.find((p: any) => p.id === m.product_id);
                     return (
                       <tr key={m.id}>
-                        <td className="px-4 py-3.5 font-body text-body-md text-on-surface">{prod?.name ?? m.product_id}</td>
-                        <td className={`px-4 py-3.5 font-headline text-label-lg tabular-nums ${m.change >= 0 ? "text-success" : "text-error"}`}>
+                        <td className="px-4 py-3.5 font-body text-body-md text-on-surface">
+                          {prod?.name ?? m.product_id}
+                        </td>
+                        <td
+                          className={`px-4 py-3.5 font-headline text-label-lg tabular-nums ${m.change >= 0 ? "text-success" : "text-error"}`}
+                        >
                           {m.change >= 0 ? `+${m.change}` : m.change}
                         </td>
-                        <td className="px-4 py-3.5 font-body text-body-md text-on-surface-variant">{m.reason}</td>
-                        <td className="px-4 py-3.5 font-body text-label-sm text-on-surface-variant"><LocalDate value={m.created_at} /></td>
+                        <td className="px-4 py-3.5 font-body text-body-md text-on-surface-variant">
+                          {m.reason}
+                        </td>
+                        <td className="px-4 py-3.5 font-body text-label-sm text-on-surface-variant">
+                          <LocalDate value={m.created_at} />
+                        </td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
             </div>
-          )
-        )}
+          ))}
 
         {adjustOpen && adjustProduct && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl">
-              <h2 className="font-headline text-title-lg text-on-surface">{t.inventory.adjustTitle} — {adjustProduct.name}</h2>
+          <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
+            <div
+              ref={adjustDialogRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              aria-label={t.inventory.adjustTitle}
+              className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl outline-none"
+            >
+              <h2 className="font-headline text-title-lg text-on-surface">
+                {t.inventory.adjustTitle} — {adjustProduct.name}
+              </h2>
               <div className="mt-4 flex flex-col gap-gutter-md">
                 <label className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-on-surface-variant">{t.inventory.signedChange}</span>
+                  <span className="font-body text-label-md text-on-surface-variant">
+                    {t.inventory.signedChange}
+                  </span>
                   <input
                     type="number"
                     value={adjustDelta}
@@ -324,7 +454,9 @@ function InventoryPage() {
                   />
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-on-surface-variant">{t.inventory.reason}</span>
+                  <span className="font-body text-label-md text-on-surface-variant">
+                    {t.inventory.reason}
+                  </span>
                   <input
                     value={adjustReason}
                     onChange={(e) => setAdjustReason(e.target.value)}
@@ -342,7 +474,10 @@ function InventoryPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => { setAdjustOpen(false); setAdjustProduct(null); }}
+                    onClick={() => {
+                      setAdjustOpen(false);
+                      setAdjustProduct(null);
+                    }}
                     className="rounded-md bg-surface-container-low px-4 py-2 font-headline text-label-md text-on-surface"
                   >
                     {t.common.cancel}

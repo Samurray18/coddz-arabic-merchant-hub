@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { functionErrorMessage } from "@/lib/carrier-errors";
 import type { Order } from "@/lib/domain";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 
 const fieldClass =
   "w-full rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none";
@@ -51,11 +52,13 @@ interface SendOrderDialogProps {
 }
 
 function isLevel(territory: CarrierTerritory, level: "wilaya" | "commune"): boolean {
-  return territory.level
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim() === level;
+  return (
+    territory.level
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim() === level
+  );
 }
 
 function uniqueTerritories(items: CarrierTerritory[]): CarrierTerritory[] {
@@ -85,6 +88,7 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
   const [districtId, setDistrictId] = useState("");
   const [hubId, setHubId] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
   const [tracking, setTracking] = useState<string | null>(null);
 
   const deliveryType = String(order.delivery_type ?? "").toLowerCase();
@@ -135,11 +139,7 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
 
   useEffect(() => {
     if (!resolution) return;
-    if (
-      resolution.resolved &&
-      resolution.cityTerritoryId &&
-      resolution.districtTerritoryId
-    ) {
+    if (resolution.resolved && resolution.cityTerritoryId && resolution.districtTerritoryId) {
       setCityId(resolution.cityTerritoryId);
       setDistrictId(resolution.districtTerritoryId);
       return;
@@ -241,14 +241,16 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/50 p-4"
       role="presentation"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <div
-        className="w-full max-w-lg rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl outline-none"
         role="dialog"
         aria-modal="true"
         aria-labelledby="send-order-title"
@@ -265,7 +267,7 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
           <button
             type="button"
             onClick={onClose}
-            aria-label="close"
+            aria-label={t.common.close}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container-low"
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
@@ -281,7 +283,10 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
         )}
 
         {formError && (
-          <div role="alert" className="mt-4 rounded-md bg-error-container px-3 py-2 font-body text-body-md text-on-error-container">
+          <div
+            role="alert"
+            className="mt-4 rounded-md bg-error-container px-3 py-2 font-body text-body-md text-on-error-container"
+          >
             {formError}
           </div>
         )}
@@ -311,7 +316,9 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
             </p>
 
             <label className="flex flex-col gap-1">
-              <span className="font-headline text-label-md text-on-surface">{t.orders.sendCity}</span>
+              <span className="font-headline text-label-md text-on-surface">
+                {t.orders.sendCity}
+              </span>
               <select
                 className={fieldClass}
                 value={cityId}
@@ -352,7 +359,9 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
 
             {isDesk && (
               <label className="flex flex-col gap-1">
-                <span className="font-headline text-label-md text-on-surface">{t.orders.sendHub}</span>
+                <span className="font-headline text-label-md text-on-surface">
+                  {t.orders.sendHub}
+                </span>
                 <select
                   className={fieldClass}
                   value={hubId}

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { toast } from "sonner";
 import { formatDA, formatDate, type Lang } from "@/lib/coddz";
 import type { TranslationBundle } from "@/lib/i18n";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import {
   buildDailySummaryText,
   buildDailySummaryWhatsAppLink,
@@ -37,6 +38,8 @@ export function DailySummaryDialog({
     [storeName, date, lang, metrics, copy],
   );
 
+  const dialogRef = useModalA11y<HTMLDivElement>(open, onClose);
+
   if (!open) return null;
 
   const rows: Array<{ key: string; label: string; value: string }> = [
@@ -64,7 +67,11 @@ export function DailySummaryDialog({
       aria-modal="true"
       aria-labelledby="daily-summary-title"
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl outline-none"
+      >
         <div className="flex items-start justify-between gap-gutter-md">
           <div className="flex flex-col gap-1">
             <h2 id="daily-summary-title" className="font-headline text-title-lg text-on-surface">
@@ -98,7 +105,9 @@ export function DailySummaryDialog({
                   key={row.key}
                   className="flex flex-col gap-1 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5"
                 >
-                  <span className="font-body text-label-sm text-on-surface-variant">{row.label}</span>
+                  <span className="font-body text-label-sm text-on-surface-variant">
+                    {row.label}
+                  </span>
                   <bdi
                     dir={lang === "ar" ? "rtl" : "ltr"}
                     className="font-headline text-title-md tabular-nums text-on-surface"
@@ -110,7 +119,9 @@ export function DailySummaryDialog({
             </div>
 
             <div className="mt-3 flex items-center justify-between rounded-lg bg-surface-container-low px-3 py-2.5">
-              <span className="font-body text-label-md text-on-surface-variant">{copy.confirmRate}</span>
+              <span className="font-body text-label-md text-on-surface-variant">
+                {copy.confirmRate}
+              </span>
               <bdi dir="ltr" className="font-headline text-title-md tabular-nums text-primary">
                 {metrics.confirmRate.toFixed(1)}%
               </bdi>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { Link } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
@@ -107,13 +108,21 @@ interface DashboardShellProps {
   onNotificationsOpen?: () => void;
 }
 
-export function DashboardShell({ children, storeLabel, renderDesktopHeader, notificationCount = 0, onNotificationsOpen }: DashboardShellProps) {
+export function DashboardShell({
+  children,
+  storeLabel,
+  renderDesktopHeader,
+  notificationCount = 0,
+  onNotificationsOpen,
+}: DashboardShellProps) {
   const { t, lang, setLang } = useLanguage();
   const { user, signOut, storeName, storeWilaya } = useAuth();
   const { status } = useRealtime();
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const drawerRef = useModalA11y<HTMLDivElement>(menuOpen, () => setMenuOpen(false));
+  const moreRef = useModalA11y<HTMLDivElement>(moreOpen, () => setMoreOpen(false));
   const [dark, setDark] = useState(() => {
     try {
       return localStorage.getItem("theme") === "dark";
@@ -176,7 +185,10 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader, noti
                   to={item.to}
                   onClick={onNavigate}
                   className="flex items-center gap-gutter-md rounded-md px-3.5 py-2.5 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low"
-                  activeProps={{ className: "bg-accent-container text-on-accent-container font-headline text-label-lg" }}
+                  activeProps={{
+                    className:
+                      "bg-accent-container text-on-accent-container font-headline text-label-lg",
+                  }}
                 >
                   <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
                   <span className="font-body text-body-md">{labelFor(item)}</span>
@@ -237,7 +249,9 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader, noti
           {(user?.email?.[0] ?? t.common.unknownInitial).toUpperCase()}
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className="truncate font-headline text-label-md text-on-surface">{user?.email ?? t.nav.yourStore}</span>
+          <span className="truncate font-headline text-label-md text-on-surface">
+            {user?.email ?? t.nav.yourStore}
+          </span>
           <span className="font-body text-label-sm text-on-surface-variant">{brand}</span>
         </span>
         <span className="material-symbols-outlined ms-auto text-[18px] text-on-surface-variant">
@@ -269,7 +283,9 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader, noti
             <div className="flex items-center gap-gutter-sm px-2">
               <BrandMark size={40} />
               <div className="flex min-w-0 flex-col">
-                <span className="truncate font-headline text-title-md text-on-surface">{displayName}</span>
+                <span className="truncate font-headline text-title-md text-on-surface">
+                  {displayName}
+                </span>
                 {!storeLabel && (
                   <span className="truncate font-body text-label-sm text-on-surface-variant">
                     {brand} • {displayWilaya}
@@ -289,13 +305,15 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader, noti
               <button
                 type="button"
                 onClick={() => setMenuOpen(true)}
-                aria-label="menu"
+                aria-label={t.nav.more}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
               >
                 <span className="material-symbols-outlined text-[20px]">menu</span>
               </button>
               <div className="flex min-w-0 flex-col">
-                <span className="truncate font-headline text-title-md text-on-surface">{displayName}</span>
+                <span className="truncate font-headline text-title-md text-on-surface">
+                  {displayName}
+                </span>
                 {!storeLabel && (
                   <span className="truncate font-body text-label-sm text-on-surface-variant">
                     {brand} • {displayWilaya}
@@ -343,7 +361,9 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader, noti
           ) : (
             <header className="sticky top-0 z-30 hidden items-center justify-between gap-gutter-md border-b border-outline-variant bg-surface px-6 py-4 lg:flex">
               <div className="min-w-0">
-                <h1 className="truncate font-headline text-headline-lg text-on-surface">{displayName}</h1>
+                <h1 className="truncate font-headline text-headline-lg text-on-surface">
+                  {displayName}
+                </h1>
                 {!storeLabel && (
                   <p className="font-body text-body-md text-on-surface-variant">
                     {brand} • {displayWilaya}
@@ -369,7 +389,9 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader, noti
             </header>
           )}
 
-          <main className="flex-1 px-page-margin py-5 pb-24 lg:px-6 lg:py-6 lg:pb-6">{children}</main>
+          <main className="flex-1 px-page-margin py-5 pb-24 lg:px-6 lg:py-6 lg:pb-6">
+            {children}
+          </main>
         </div>
       </div>
 
@@ -403,11 +425,16 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader, noti
         <div className="fixed inset-0 z-40 lg:hidden">
           <button
             type="button"
-            aria-label="close"
+            aria-label={t.common.close}
             onClick={() => setMenuOpen(false)}
             className="absolute inset-0 bg-black/30"
           />
           <div
+            ref={drawerRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.nav.home}
             className={`absolute inset-y-0 flex w-72 max-w-[85%] flex-col justify-between gap-gutter-xl border-outline-variant bg-surface-container-lowest p-5 shadow-xl ${
               lang === "ar" ? "right-0 border-l" : "left-0 border-r"
             }`}
@@ -421,7 +448,7 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader, noti
                 <button
                   type="button"
                   onClick={() => setMenuOpen(false)}
-                  aria-label="close"
+                  aria-label={t.common.close}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-md text-on-surface-variant"
                 >
                   <span className="material-symbols-outlined text-[20px]">close</span>
@@ -447,6 +474,8 @@ export function DashboardShell({ children, storeLabel, renderDesktopHeader, noti
             className="absolute inset-0 bg-black/30"
           />
           <div
+            ref={moreRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={t.nav.more}

@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { EmptyState } from "@/components/empty-state";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { getProductImage, PRODUCT_IMAGES } from "@/lib/coddz";
 import { downloadCsv } from "@/lib/csv";
 import { Money } from "@/components/money";
@@ -68,9 +69,9 @@ function ProductsPage() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [editOpen, setEditOpen] = useState(false);
+  const editDialogRef = useModalA11y<HTMLDivElement>(editOpen, () => setEditOpen(false));
   const [editing, setEditing] = useState<Product | null>(null);
   const [form, setForm] = useState({ ...emptyForm });
-  const [codEnabled, setCodEnabled] = useState(true);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   useEffect(() => {
@@ -239,11 +240,23 @@ function ProductsPage() {
             {t.common.loading}
           </div>
         ) : filtered.length === 0 ? (
-          <EmptyState
-            title={t.products.emptyTitle}
-            subtitle={t.products.emptySub}
-            illustration="products-empty"
-          />
+          <div className="flex flex-col gap-gutter-md">
+            <EmptyState
+              title={t.products.emptyTitle}
+              subtitle={t.products.emptySub}
+              illustration="products-empty"
+            />
+            {hasNextPage && (
+              <button
+                type="button"
+                onClick={() => fetchNextPage()}
+                disabled={isFetchingNextPage}
+                className="self-center rounded-md border border-outline-variant bg-surface-container-lowest px-5 py-2.5 font-body text-body-md text-on-surface transition-colors duration-state-change hover:bg-surface-container-low disabled:opacity-50"
+              >
+                {isFetchingNextPage ? t.common.loading : t.common.loadMore}
+              </button>
+            )}
+          </div>
         ) : (
           <div className="grid gap-gutter-lg sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((product) => (
@@ -352,18 +365,22 @@ function ProductsPage() {
 
       {editOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="product-edit-title"
         >
-          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl">
+          <div
+            ref={editDialogRef}
+            tabIndex={-1}
+            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl outline-none"
+          >
             {/* header */}
             <div className="flex items-center justify-between gap-gutter-md">
               <button
                 type="button"
                 onClick={() => setEditOpen(false)}
-                aria-label="close"
+                aria-label={t.common.close}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
@@ -571,29 +588,6 @@ function ProductsPage() {
                   }
                 />
               </label>
-            </div>
-
-            {/* COD toggle row */}
-            <div className="mt-5 flex items-center justify-between gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-low p-4">
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-[24px] text-primary">
-                  check_circle
-                </span>
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-headline text-label-lg text-on-surface">
-                    {t.products.codEnabled}
-                  </span>
-                  <span className="font-body text-body-md text-on-surface-variant">
-                    {t.products.quickOrderHint}
-                  </span>
-                </div>
-              </div>
-              <input
-                type="checkbox"
-                checked={codEnabled}
-                onChange={(e) => setCodEnabled(e.target.checked)}
-                className="h-5 w-5 rounded border-outline-variant text-primary focus:ring-primary"
-              />
             </div>
 
             {/* footer */}

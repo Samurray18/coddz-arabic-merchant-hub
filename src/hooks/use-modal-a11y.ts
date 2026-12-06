@@ -9,6 +9,8 @@ export function useModalA11y<T extends HTMLElement>(
   onClose: () => void,
 ): RefObject<T | null> {
   const ref = useRef<T | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!active) return;
@@ -28,7 +30,7 @@ export function useModalA11y<T extends HTMLElement>(
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== "Tab") return;
@@ -56,7 +58,7 @@ export function useModalA11y<T extends HTMLElement>(
       document.body.style.overflow = prevOverflow;
       previouslyFocused?.focus?.();
     };
-  }, [active, onClose]);
+  }, [active]);
 
   return ref;
 }

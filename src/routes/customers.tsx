@@ -9,6 +9,7 @@ import { useCustomers, useCustomerOrders } from "@/hooks/use-data";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { EmptyState } from "@/components/empty-state";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { Money } from "@/components/money";
 import { LocalDate } from "@/components/local-date";
 import { wilayaLabel } from "@/lib/coddz";
@@ -71,6 +72,10 @@ function CustomersPage() {
   const newCustomers = customers.filter((c) => customerSegment(c) === "new").length;
 
   const selectedCustomer = customers.find((c) => c.phone === selectedPhone) ?? null;
+  const customerDialogRef = useModalA11y<HTMLDivElement>(Boolean(selectedCustomer), () => {
+    setSelectedPhone(null);
+    setShowBlacklist(false);
+  });
 
   const handleBlacklist = async () => {
     if (!selectedCustomer) return;
@@ -261,7 +266,11 @@ function CustomersPage() {
             aria-modal="true"
             aria-labelledby="customer-detail-title"
           >
-            <div className="h-full w-full max-w-md overflow-y-auto bg-surface-container-lowest p-5 shadow-xl">
+            <div
+              ref={customerDialogRef}
+              tabIndex={-1}
+              className="h-full w-full max-w-md overflow-y-auto bg-surface-container-lowest p-5 shadow-xl outline-none"
+            >
               <div className="flex items-center justify-between">
                 <h2
                   id="customer-detail-title"
@@ -275,6 +284,7 @@ function CustomersPage() {
                     setSelectedPhone(null);
                     setShowBlacklist(false);
                   }}
+                  aria-label={t.common.close}
                   className="text-on-surface-variant hover:text-on-surface"
                 >
                   <span className="material-symbols-outlined text-[20px]">close</span>
