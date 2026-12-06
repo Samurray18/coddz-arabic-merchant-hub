@@ -39,6 +39,7 @@ import {
   buildActivities,
   buildAttentionItems,
   buildCollection,
+  buildDailySeries,
   dateKey,
   buildTopProducts,
   confirmRateFromCounts,
@@ -1237,7 +1238,15 @@ function DashboardPage() {
     [dailyRows],
   );
   const sparkWindow = period === "today" ? 7 : period === "7d" ? 7 : 30;
-  const sparkSeries = dailySeries.slice(-sparkWindow);
+  const orderRateByDay = useMemo(() => {
+    const series = buildDailySeries(orders ?? [], flowStats, sparkWindow, now);
+    return new Map(series.map((p) => [p.key, p]));
+  }, [orders, flowStats, sparkWindow, now]);
+  const sparkSeries = dailySeries.slice(-sparkWindow).map((d) => ({
+    ...d,
+    confirmRate: orderRateByDay.get(d.key)?.confirmRate ?? d.confirmRate,
+    returnRate: orderRateByDay.get(d.key)?.returnRate ?? d.returnRate,
+  }));
   const valuesFor = (key: DailyPointKey) => sparkSeries.map((point) => point[key]);
 
   const kpis: Array<{
