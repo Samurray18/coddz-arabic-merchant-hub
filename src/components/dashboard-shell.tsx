@@ -136,7 +136,9 @@ export function DashboardShell({
     else root.classList.remove("dark");
     try {
       localStorage.setItem("theme", dark ? "dark" : "light");
-    } catch {}
+    } catch {
+      // Ignore storage errors (private mode / quota / unavailable).
+    }
   }, [dark]);
 
   const brand = lang === "ar" ? BRAND_NAME_AR : BRAND_NAME;

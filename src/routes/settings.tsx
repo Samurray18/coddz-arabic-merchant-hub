@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
@@ -37,7 +37,17 @@ export const Route = createFileRoute("/settings")({
 const fieldClass =
   "w-full rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none";
 
-function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange: (value: boolean) => void; label: string; hint: string }) {
+function Toggle({
+  checked,
+  onChange,
+  label,
+  hint,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  label: string;
+  hint: string;
+}) {
   return (
     <label className="flex cursor-pointer items-center justify-between gap-4 rounded-lg bg-surface-container-low p-3.5">
       <div className="flex flex-col gap-0.5">
@@ -71,11 +81,18 @@ function SettingsPage() {
   const [templateKind, setTemplateKind] = useState<WhatsAppTemplateKind>("confirmation");
   const [templateDraft, setTemplateDraft] = useState("");
 
-  const templateDefaults: Record<WhatsAppTemplateKind, string> = {
-    confirmation: t.orders.whatsappTemplate,
-    shipped: t.orders.whatsappShippedTemplate,
-    delivered: t.orders.whatsappDeliveredTemplate,
-  };
+  const templateDefaults: Record<WhatsAppTemplateKind, string> = useMemo(
+    () => ({
+      confirmation: t.orders.whatsappTemplate,
+      shipped: t.orders.whatsappShippedTemplate,
+      delivered: t.orders.whatsappDeliveredTemplate,
+    }),
+    [
+      t.orders.whatsappTemplate,
+      t.orders.whatsappShippedTemplate,
+      t.orders.whatsappDeliveredTemplate,
+    ],
+  );
   const templateLabels: Record<WhatsAppTemplateKind, string> = {
     confirmation: t.settings.whatsappConfirmation,
     shipped: t.settings.whatsappShipped,
@@ -92,13 +109,7 @@ function SettingsPage() {
   // Keep the editor aligned with the selected template and any saved overrides.
   useEffect(() => {
     setTemplateDraft(templates[templateKind] ?? templateDefaults[templateKind]);
-  }, [
-    templateKind,
-    templates,
-    t.orders.whatsappTemplate,
-    t.orders.whatsappShippedTemplate,
-    t.orders.whatsappDeliveredTemplate,
-  ]);
+  }, [templateKind, templates, templateDefaults]);
 
   const updateAutoConfirm = (value: boolean) => {
     setAutoConfirm(value);
@@ -136,17 +147,14 @@ function SettingsPage() {
     toast.success(t.settings.templateResetDone);
   };
 
-  const preview = renderWhatsAppTemplate(
-    templateDraft.trim() || templateDefaults[templateKind],
-    {
-      name: lang === "ar" ? "أمين" : "Amine",
-      number: "1042",
-      product: t.settings.templateSampleProduct,
-      amount: formatDA(4500, lang),
-      wilaya: lang === "ar" ? "الجزائر" : "Alger",
-      store: storeName || t.nav.yourStore,
-    },
-  );
+  const preview = renderWhatsAppTemplate(templateDraft.trim() || templateDefaults[templateKind], {
+    name: lang === "ar" ? "أمين" : "Amine",
+    number: "1042",
+    product: t.settings.templateSampleProduct,
+    amount: formatDA(4500, lang),
+    wilaya: lang === "ar" ? "الجزائر" : "Alger",
+    store: storeName || t.nav.yourStore,
+  });
 
   const displayName = name || storeName || t.nav.yourStore;
   const displayPhone = phone || storePhone || "—";
@@ -162,7 +170,11 @@ function SettingsPage() {
     try {
       const { error } = await supabase
         .from("stores")
-        .update({ name: name.trim() || storeName, wilaya: wilaya || storeWilaya, phone: phone.trim() || null } as any)
+        .update({
+          name: name.trim() || storeName,
+          wilaya: wilaya || storeWilaya,
+          phone: phone.trim() || null,
+        } as any)
         .eq("id", storeId);
       if (error) throw error;
       await queryClient.invalidateQueries({ queryKey: ["store", storeId] });
@@ -227,7 +239,9 @@ function SettingsPage() {
             <h3 className="font-headline text-title-lg text-on-surface">{t.settings.basicData}</h3>
 
             <label className="flex flex-col gap-1.5">
-              <span className="font-headline text-label-md text-on-surface">{t.settings.storeName}</span>
+              <span className="font-headline text-label-md text-on-surface">
+                {t.settings.storeName}
+              </span>
               <input
                 type="text"
                 value={name}
@@ -237,8 +251,14 @@ function SettingsPage() {
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="font-headline text-label-md text-on-surface">{t.settings.defaultWilaya}</span>
-              <select value={wilaya} onChange={(event) => setWilaya(event.target.value)} className={fieldClass}>
+              <span className="font-headline text-label-md text-on-surface">
+                {t.settings.defaultWilaya}
+              </span>
+              <select
+                value={wilaya}
+                onChange={(event) => setWilaya(event.target.value)}
+                className={fieldClass}
+              >
                 <option value="">{t.settings.defaultWilayaValue}</option>
                 {WILAYAS.map((item) => (
                   <option key={item.code} value={item.latin}>
@@ -249,7 +269,9 @@ function SettingsPage() {
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="font-headline text-label-md text-on-surface">{t.settings.supportPhone}</span>
+              <span className="font-headline text-label-md text-on-surface">
+                {t.settings.supportPhone}
+              </span>
               <input
                 type="tel"
                 dir="ltr"
@@ -262,7 +284,9 @@ function SettingsPage() {
           </article>
 
           <article className="flex h-full flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
-            <h3 className="font-headline text-title-lg text-on-surface">{t.settings.preferences}</h3>
+            <h3 className="font-headline text-title-lg text-on-surface">
+              {t.settings.preferences}
+            </h3>
 
             <Toggle
               checked={autoConfirm}
@@ -394,11 +418,15 @@ function SettingsPage() {
         <section className="flex items-center justify-between gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
           <div className="flex flex-col gap-0.5">
             <h3 className="font-headline text-title-md text-error">{t.settings.accountMgmt}</h3>
-            <p className="font-body text-body-md text-on-surface-variant">{t.settings.accountMgmtSub}</p>
+            <p className="font-body text-body-md text-on-surface-variant">
+              {t.settings.accountMgmtSub}
+            </p>
           </div>
           <button
             type="button"
-            onClick={() => toast(t.settings.pauseStore, { description: t.settings.pauseStoreDescription })}
+            onClick={() =>
+              toast(t.settings.pauseStore, { description: t.settings.pauseStoreDescription })
+            }
             className="rounded-md bg-error-container px-4 py-2 font-headline text-label-md text-on-error-container transition-colors duration-state-change hover:bg-error hover:text-on-error"
           >
             {t.settings.pauseStore}

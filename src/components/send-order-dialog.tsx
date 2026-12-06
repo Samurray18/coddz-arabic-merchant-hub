@@ -113,7 +113,7 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
   });
 
   const resolution = locations.data?.resolution;
-  const territories = locations.data?.territories ?? [];
+  const territories = useMemo(() => locations.data?.territories ?? [], [locations.data]);
 
   const cityChoices = useMemo(() => {
     if (!resolution) return [];

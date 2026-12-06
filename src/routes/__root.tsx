@@ -56,26 +56,26 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
       <h1 className="text-xl font-semibold tracking-tight text-foreground">
         This page didn't load
       </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
-        </div>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Something went wrong on our end. You can try refreshing or head back home.
+      </p>
+      <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <button
+          onClick={() => {
+            router.invalidate();
+            reset();
+          }}
+          className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          Try again
+        </button>
+        <a
+          href="/"
+          className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+        >
+          Go home
+        </a>
+      </div>
     </div>
   );
 }
@@ -154,7 +154,16 @@ function RootComponent() {
 
   const refreshStore = async (userId: string | null) => {
     if (!userId) {
-      setAuthState((prev) => ({ ...prev, storeLoaded: true, storeId: null, storeName: null, storeWilaya: null, storePhone: null, onboardingCompleted: false, onboardingStep: 0 }));
+      setAuthState((prev) => ({
+        ...prev,
+        storeLoaded: true,
+        storeId: null,
+        storeName: null,
+        storeWilaya: null,
+        storePhone: null,
+        onboardingCompleted: false,
+        onboardingStep: 0,
+      }));
       return;
     }
     setAuthState((prev) => ({ ...prev, storeLoaded: false }));
@@ -186,12 +195,21 @@ function RootComponent() {
             .maybeSingle();
           if (profile && !profile.display_name) {
             const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
-            const displayName = meta["full_name"] ? String(meta["full_name"]) : meta["name"] ? String(meta["name"]) : null;
+            const displayName = meta["full_name"]
+              ? String(meta["full_name"])
+              : meta["name"]
+                ? String(meta["name"])
+                : null;
             if (displayName) {
-              await (supabase as any).from("profiles").update({ display_name: displayName }).eq("id", user.id);
+              await (supabase as any)
+                .from("profiles")
+                .update({ display_name: displayName })
+                .eq("id", user.id);
             }
           }
-        } catch {}
+        } catch {
+          // Ignore storage errors (private mode / quota / unavailable).
+        }
       }
       const storeId = store?.id ?? null;
       // Backfill from signup metadata if needed
@@ -209,9 +227,14 @@ function RootComponent() {
             .eq("id", storeId);
         }
         if (carriers.length) {
-          const { data: existing } = await (supabase as any).from("store_delivery_companies").select("company").eq("store_id", storeId);
+          const { data: existing } = await (supabase as any)
+            .from("store_delivery_companies")
+            .select("company")
+            .eq("store_id", storeId);
           const existingSet = new Set((existing ?? []).map((r: any) => r.company));
-          const toInsert = carriers.filter((c) => !existingSet.has(c)).map((c) => ({ store_id: storeId, company: c }));
+          const toInsert = carriers
+            .filter((c) => !existingSet.has(c))
+            .map((c) => ({ store_id: storeId, company: c }));
           if (toInsert.length) {
             await (supabase as any).from("store_delivery_companies").insert(toInsert);
           }
@@ -228,7 +251,16 @@ function RootComponent() {
         onboardingStep: store?.onboarding_step ?? 0,
       }));
     } catch {
-      setAuthState((prev) => ({ ...prev, storeLoaded: true, storeId: null, storeName: null, storeWilaya: null, storePhone: null, onboardingCompleted: false, onboardingStep: 0 }));
+      setAuthState((prev) => ({
+        ...prev,
+        storeLoaded: true,
+        storeId: null,
+        storeName: null,
+        storeWilaya: null,
+        storePhone: null,
+        onboardingCompleted: false,
+        onboardingStep: 0,
+      }));
     }
   };
 
@@ -274,7 +306,7 @@ function RootComponent() {
       mounted = false;
       subscription.subscription.unsubscribe();
     };
-  }, []);
+  }, [router]);
 
   const signOut = async () => {
     await queryClient.cancelQueries();

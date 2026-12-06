@@ -450,7 +450,9 @@ function ProductsPage() {
                             return;
                           }
                         }
-                      } catch {}
+                      } catch {
+                        // Ignore storage errors (private mode / quota / unavailable).
+                      }
                       // Fallback to a resized data URL if storage upload is unavailable.
                       const reader = new FileReader();
                       reader.onload = () => {

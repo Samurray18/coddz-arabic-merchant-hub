@@ -51,7 +51,9 @@ function persist(storeId: string | null, templates: WhatsAppTemplates): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(whatsappTemplatesStorageKey(storeId), JSON.stringify(templates));
-  } catch {}
+  } catch {
+    // Ignore storage errors (private mode / quota / unavailable).
+  }
 }
 
 /** Saving an empty template clears the override and restores the default. */
@@ -67,20 +69,14 @@ export function writeWhatsAppTemplate(
   persist(storeId, templates);
 }
 
-export function resetWhatsAppTemplate(
-  storeId: string | null,
-  kind: WhatsAppTemplateKind,
-): void {
+export function resetWhatsAppTemplate(storeId: string | null, kind: WhatsAppTemplateKind): void {
   const templates = readWhatsAppTemplates(storeId);
   delete templates[kind];
   persist(storeId, templates);
 }
 
 /** Replace known placeholders and leave any unknown braces untouched. */
-export function renderWhatsAppTemplate(
-  template: string,
-  values: WhatsAppTemplateValues,
-): string {
+export function renderWhatsAppTemplate(template: string, values: WhatsAppTemplateValues): string {
   return template.replace(
     /\{(name|number|product|amount|wilaya|store)\}/g,
     (_match, key: keyof WhatsAppTemplateValues) => String(values[key] ?? ""),

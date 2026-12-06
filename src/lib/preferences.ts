@@ -30,7 +30,9 @@ export function writeFlag(key: string, value: boolean): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(key, value ? "1" : "0");
-  } catch {}
+  } catch {
+    // Ignore storage errors (private mode / quota / unavailable).
+  }
 }
 
 export function readSettingsPreferences(): SettingsPreferences {

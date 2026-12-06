@@ -12,9 +12,9 @@ export function GlobalSearch() {
   const ref = useRef<HTMLDivElement>(null);
 
   const { data: ordersData } = useOrders();
-  const orders = ordersData?.pages.flat() ?? [];
+  const orders = useMemo(() => ordersData?.pages.flat() ?? [], [ordersData]);
   const { data: productsData } = useProducts();
-  const products = productsData?.pages.flat() ?? [];
+  const products = useMemo(() => productsData?.pages.flat() ?? [], [productsData]);
   const { data: customers = [] } = useCustomers({ enabled: query.trim().length >= 1 });
 
   useEffect(() => {
@@ -29,23 +29,25 @@ export function GlobalSearch() {
 
   const orderResults = useMemo(() => {
     if (!q) return [];
-    return orders.filter((o) =>
-      `${o.number} ${o.name} ${o.phone} ${o.product} ${o.wilaya}`.toLowerCase().includes(q),
-    ).slice(0, 5);
+    return orders
+      .filter((o) =>
+        `${o.number} ${o.name} ${o.phone} ${o.product} ${o.wilaya}`.toLowerCase().includes(q),
+      )
+      .slice(0, 5);
   }, [orders, q]);
 
   const productResults = useMemo(() => {
     if (!q) return [];
-    return products.filter((p) =>
-      `${p.name} ${p.sku} ${p.category}`.toLowerCase().includes(q),
-    ).slice(0, 5);
+    return products
+      .filter((p) => `${p.name} ${p.sku} ${p.category}`.toLowerCase().includes(q))
+      .slice(0, 5);
   }, [products, q]);
 
   const customerResults = useMemo(() => {
     if (!q) return [];
-    return customers.filter((c) =>
-      `${c.name} ${c.phone} ${c.wilaya}`.toLowerCase().includes(q),
-    ).slice(0, 5);
+    return customers
+      .filter((c) => `${c.name} ${c.phone} ${c.wilaya}`.toLowerCase().includes(q))
+      .slice(0, 5);
   }, [customers, q]);
 
   const hasResults = orderResults.length || productResults.length || customerResults.length;
@@ -59,7 +61,10 @@ export function GlobalSearch() {
         <input
           type="search"
           value={query}
-          onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
           onFocus={() => setOpen(true)}
           placeholder={t.search.placeholder}
           className="w-full rounded-md border border-outline-variant bg-surface-container-lowest py-2 pl-3 pr-10 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-primary"
@@ -68,52 +73,85 @@ export function GlobalSearch() {
       {open && q && (
         <div className="absolute z-50 mt-1 w-full rounded-xl border border-outline-variant bg-surface-container-lowest shadow-lg">
           {!hasResults && (
-            <p className="p-4 text-center font-body text-body-md text-on-surface-variant">{t.search.noResults}</p>
+            <p className="p-4 text-center font-body text-body-md text-on-surface-variant">
+              {t.search.noResults}
+            </p>
           )}
           {orderResults.length > 0 && (
             <div className="p-2">
-              <p className="px-2 py-1 font-body text-label-sm text-on-surface-variant">{t.search.orders}</p>
+              <p className="px-2 py-1 font-body text-label-sm text-on-surface-variant">
+                {t.search.orders}
+              </p>
               {orderResults.map((o) => (
                 <button
                   key={o.id}
                   type="button"
-                  onClick={() => { setOpen(false); setQuery(""); navigate({ to: "/orders" }); }}
+                  onClick={() => {
+                    setOpen(false);
+                    setQuery("");
+                    navigate({ to: "/orders" });
+                  }}
                   className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-2 text-start hover:bg-surface-container-low"
                 >
-                  <span className="font-body text-body-md text-on-surface">#{o.number} — {o.name}</span>
-                  <span className="font-mono text-mono-md tabular-nums text-on-surface-variant"><Money value={o.amount} /></span>
+                  <span className="font-body text-body-md text-on-surface">
+                    #{o.number} — {o.name}
+                  </span>
+                  <span className="font-mono text-mono-md tabular-nums text-on-surface-variant">
+                    <Money value={o.amount} />
+                  </span>
                 </button>
               ))}
             </div>
           )}
           {productResults.length > 0 && (
             <div className="p-2">
-              <p className="px-2 py-1 font-body text-label-sm text-on-surface-variant">{t.search.products}</p>
+              <p className="px-2 py-1 font-body text-label-sm text-on-surface-variant">
+                {t.search.products}
+              </p>
               {productResults.map((p) => (
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => { setOpen(false); setQuery(""); navigate({ to: "/products" }); }}
+                  onClick={() => {
+                    setOpen(false);
+                    setQuery("");
+                    navigate({ to: "/products" });
+                  }}
                   className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-2 text-start hover:bg-surface-container-low"
                 >
                   <span className="font-body text-body-md text-on-surface">{p.name}</span>
-                  <span className="font-mono text-mono-md tabular-nums text-on-surface-variant">{p.sku}</span>
+                  <span className="font-mono text-mono-md tabular-nums text-on-surface-variant">
+                    {p.sku}
+                  </span>
                 </button>
               ))}
             </div>
           )}
           {customerResults.length > 0 && (
             <div className="p-2">
-              <p className="px-2 py-1 font-body text-label-sm text-on-surface-variant">{t.search.customers}</p>
+              <p className="px-2 py-1 font-body text-label-sm text-on-surface-variant">
+                {t.search.customers}
+              </p>
               {customerResults.map((c) => (
                 <button
                   key={c.phone}
                   type="button"
-                  onClick={() => { setOpen(false); setQuery(""); navigate({ to: "/customers" }); }}
+                  onClick={() => {
+                    setOpen(false);
+                    setQuery("");
+                    navigate({ to: "/customers" });
+                  }}
                   className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-2 text-start hover:bg-surface-container-low"
                 >
-                  <span className="font-body text-body-md text-on-surface">{c.name || c.phone}</span>
-                  <span className="font-mono text-mono-md tabular-nums text-on-surface-variant" dir="ltr">{c.phone}</span>
+                  <span className="font-body text-body-md text-on-surface">
+                    {c.name || c.phone}
+                  </span>
+                  <span
+                    className="font-mono text-mono-md tabular-nums text-on-surface-variant"
+                    dir="ltr"
+                  >
+                    {c.phone}
+                  </span>
                 </button>
               ))}
             </div>

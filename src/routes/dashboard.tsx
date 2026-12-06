@@ -405,7 +405,9 @@ export function WelcomeChecklist({
     setDismissed(true);
     try {
       localStorage.setItem("welcome_checklist_dismissed", "1");
-    } catch {}
+    } catch {
+      // Ignore storage errors (private mode / quota / unavailable).
+    }
   };
 
   return (
@@ -941,7 +943,9 @@ function DashboardPage() {
     try {
       const raw = localStorage.getItem("dashboard_notifications_read");
       if (raw) setReadNotifications(new Set(JSON.parse(raw)));
-    } catch {}
+    } catch {
+      // Ignore storage errors (private mode / quota / unavailable).
+    }
   }, []);
   const attentionRef = useRef<HTMLElement>(null);
   const [period, setPeriod] = useState<DashboardPeriod>("today");
@@ -952,7 +956,7 @@ function DashboardPage() {
   const { templates: whatsappTemplates } = useWhatsAppTemplates(storeId);
 
   const { data: productsData, isLoading: productsLoading, isError: productsError } = useProducts();
-  const products = productsData?.pages.flat() ?? [];
+  const products = useMemo(() => productsData?.pages.flat() ?? [], [productsData]);
 
   const currentRange = useMemo(() => getStatsRange(period, now), [period, now]);
   const todayRange = useMemo(() => getStatsRange("today", now), [now]);
@@ -1207,7 +1211,9 @@ function DashboardPage() {
     setReadNotifications(next);
     try {
       localStorage.setItem("dashboard_notifications_read", JSON.stringify([...next]));
-    } catch {}
+    } catch {
+      // Ignore storage errors (private mode / quota / unavailable).
+    }
   };
   const currentKpis = computeDashboardKpis(currentStats);
   const previousKpis = computeDashboardKpis(previousStats);

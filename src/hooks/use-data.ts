@@ -590,7 +590,9 @@ export function useSaveOrder() {
             to_status: status,
             user_id: user?.id ?? null,
           });
-        } catch {}
+        } catch {
+          // Ignore storage errors (private mode / quota / unavailable).
+        }
         return;
       }
 
