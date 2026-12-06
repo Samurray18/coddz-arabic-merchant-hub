@@ -36,6 +36,8 @@ export interface OrderQueryParams {
 export interface ProductQueryParams {
   search?: string;
   category?: string | "all";
+  /** out = stock<=0 (exact server-side); low = stock>0 server-side, exact per-product threshold applied by caller. */
+  stock?: "all" | "low" | "out";
 }
 
 function applyOrderFilters<T>(query: T, params: OrderQueryParams): T {
@@ -54,6 +56,8 @@ function applyOrderFilters<T>(query: T, params: OrderQueryParams): T {
 function applyProductFilters<T>(query: T, params: ProductQueryParams): T {
   const q: any = query;
   if (params.category && params.category !== "all") q.eq("category", params.category);
+  if (params.stock === "out") q.lte("stock", 0);
+  else if (params.stock === "low") q.gt("stock", 0);
   const term = sanitizeSearchTerm(params.search ?? "");
   if (term) {
     const pattern = `%${term}%`;
@@ -310,8 +314,9 @@ export function useProducts(params: ProductQueryParams = {}) {
   const { storeId } = useAuth();
   const search = params.search ?? "";
   const category = params.category ?? "all";
+  const stock = params.stock ?? "all";
   return useInfiniteQuery({
-    queryKey: ["products", storeId, search, category],
+    queryKey: ["products", storeId, search, category, stock],
     enabled: !!storeId,
     initialPageParam: 0,
     queryFn: async ({ pageParam }): Promise<Product[]> => {
@@ -321,7 +326,7 @@ export function useProducts(params: ProductQueryParams = {}) {
           .select("*")
           .eq("store_id", storeId!)
           .order("created_at", { ascending: false }),
-        { search, category },
+        { search, category, stock },
       );
       const { data, error } = await query.range(
         pageParam as number,

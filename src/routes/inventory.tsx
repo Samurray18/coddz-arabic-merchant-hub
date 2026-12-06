@@ -61,7 +61,7 @@ function InventoryPage() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useProducts({ search: deferredSearch });
+  } = useProducts({ search: deferredSearch, stock: filter });
   const products = productsData?.pages.flat() ?? [];
   const { data: productStats } = useProductStats();
   const { data: movements = [], isLoading: movementsLoading } = useStockMovements();
@@ -83,10 +83,10 @@ function InventoryPage() {
     productStats?.stockValue ??
     products.reduce((sum: number, p: any) => sum + p.price * p.stock, 0);
 
+  // Search + out-of-stock are server-side; low applies the exact per-product
+  // threshold on top of the server-side stock>0 narrowing.
   const filtered = products.filter((p: any) => {
     if (filter === "low" && !(p.stock > 0 && p.stock <= lowThreshold(p))) return false;
-    if (filter === "out" && p.stock > 0) return false;
-    if (search && !`${p.name} ${p.sku}`.toLowerCase().includes(search.toLowerCase())) return false;
     return true;
   });
 

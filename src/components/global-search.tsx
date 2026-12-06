@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef, useEffect, useDeferredValue } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
 import { useOrders, useProducts, useCustomers } from "@/hooks/use-data";
@@ -11,9 +11,10 @@ export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  const { data: ordersData } = useOrders();
+  const deferredQuery = useDeferredValue(query.trim());
+  const { data: ordersData } = useOrders({ search: deferredQuery });
   const orders = useMemo(() => ordersData?.pages.flat() ?? [], [ordersData]);
-  const { data: productsData } = useProducts();
+  const { data: productsData } = useProducts({ search: deferredQuery });
   const products = useMemo(() => productsData?.pages.flat() ?? [], [productsData]);
   const { data: customers = [] } = useCustomers({ enabled: query.trim().length >= 1 });
 
@@ -27,21 +28,10 @@ export function GlobalSearch() {
 
   const q = query.trim().toLowerCase();
 
-  const orderResults = useMemo(() => {
-    if (!q) return [];
-    return orders
-      .filter((o) =>
-        `${o.number} ${o.name} ${o.phone} ${o.product} ${o.wilaya}`.toLowerCase().includes(q),
-      )
-      .slice(0, 5);
-  }, [orders, q]);
+  // Orders/products are filtered server-side by useOrders/useProducts.
+  const orderResults = useMemo(() => (q ? orders.slice(0, 5) : []), [orders, q]);
 
-  const productResults = useMemo(() => {
-    if (!q) return [];
-    return products
-      .filter((p) => `${p.name} ${p.sku} ${p.category}`.toLowerCase().includes(q))
-      .slice(0, 5);
-  }, [products, q]);
+  const productResults = useMemo(() => (q ? products.slice(0, 5) : []), [products, q]);
 
   const customerResults = useMemo(() => {
     if (!q) return [];
