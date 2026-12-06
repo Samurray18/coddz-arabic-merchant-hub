@@ -102,7 +102,9 @@ function CustomersPage() {
     <DashboardShell>
       <div className="flex flex-col gap-gutter-xl">
         <div>
-          <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">{t.customers.title}</h1>
+          <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
+            {t.customers.title}
+          </h1>
           <p className="font-body text-body-md text-on-surface-variant">{t.customers.subtitle}</p>
         </div>
 
@@ -128,8 +130,26 @@ function CustomersPage() {
             type="button"
             onClick={() => {
               const rows = [
-                [t.customers.csvName, t.customers.csvPhone, t.customers.csvWilaya, t.customers.csvOrders, t.customers.csvSales, t.customers.csvDelivered, t.customers.csvReturns, t.customers.csvLastOrder],
-                ...customers.map((c) => [c.name, c.phone, c.wilaya, String(c.orders), String(c.total), String(c.delivered), String(c.returned), c.lastDate]),
+                [
+                  t.customers.csvName,
+                  t.customers.csvPhone,
+                  t.customers.csvWilaya,
+                  t.customers.csvOrders,
+                  t.customers.csvSales,
+                  t.customers.csvDelivered,
+                  t.customers.csvReturns,
+                  t.customers.csvLastOrder,
+                ],
+                ...customers.map((c) => [
+                  c.name,
+                  c.phone,
+                  c.wilaya,
+                  String(c.orders),
+                  String(c.total),
+                  String(c.delivered),
+                  String(c.returned),
+                  c.lastDate,
+                ]),
               ];
               downloadCsv("customers.csv", rows);
             }}
@@ -154,16 +174,25 @@ function CustomersPage() {
           />
         </div>
 
-        <p className="font-body text-label-md text-on-surface-variant">{t.customers.count.replace("{count}", String(filtered.length))}</p>
+        <p className="font-body text-label-md text-on-surface-variant">
+          {t.customers.count.replace("{count}", String(filtered.length))}
+        </p>
 
         {isLoading ? (
           <div className="grid grid-cols-1 gap-gutter-lg lg:grid-cols-2">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-28 animate-pulse rounded-xl border border-outline-variant bg-surface-container-lowest" />
+              <div
+                key={i}
+                className="h-28 animate-pulse rounded-xl border border-outline-variant bg-surface-container-lowest"
+              />
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <EmptyState title={t.customers.emptyTitle} subtitle={t.customers.emptySub} illustration="customers-empty" />
+          <EmptyState
+            title={t.customers.emptyTitle}
+            subtitle={t.customers.emptySub}
+            illustration="customers-empty"
+          />
         ) : (
           <div className="grid grid-cols-1 gap-gutter-lg lg:grid-cols-2">
             {filtered.map((c) => {
@@ -177,31 +206,46 @@ function CustomersPage() {
                 >
                   <div className="flex items-center justify-between gap-gutter-md">
                     <div className="flex min-w-0 items-center gap-gutter-md">
-                      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-headline text-title-md ${segmentToneClass(seg)}`}>
+                      <span
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-headline text-title-md ${segmentToneClass(seg)}`}
+                      >
                         {initials(c.name, lang)}
                       </span>
                       <div className="min-w-0 flex flex-col gap-1">
                         <div className="flex min-w-0 items-center gap-2">
-                          <h3 className="truncate font-headline text-title-md text-on-surface">{c.name || c.phone}</h3>
+                          <h3 className="truncate font-headline text-title-md text-on-surface">
+                            {c.name || c.phone}
+                          </h3>
                           <span className="shrink-0 rounded-full bg-surface-container-low px-2 py-0.5 font-body text-label-sm text-on-surface-variant">
                             {wilayaLabel(c.wilaya, lang as any)}
                           </span>
                         </div>
-                        <span className="truncate font-mono text-mono-md tabular-nums text-on-surface-variant" dir="ltr">
+                        <span
+                          className="truncate font-mono text-mono-md tabular-nums text-on-surface-variant"
+                          dir="ltr"
+                        >
                           {c.phone}
                         </span>
                       </div>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
-                      <span className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${seg === "blacklisted" ? "bg-error-container text-on-error-container" : seg === "risk" ? "bg-warning-container text-on-warning-container" : seg === "repeat" ? "bg-accent-container text-on-accent-container" : "bg-surface-container-low text-on-surface-variant"}`}>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${seg === "blacklisted" ? "bg-error-container text-on-error-container" : seg === "risk" ? "bg-warning-container text-on-warning-container" : seg === "repeat" ? "bg-accent-container text-on-accent-container" : "bg-surface-container-low text-on-surface-variant"}`}
+                      >
                         {segmentLabel(seg, lang)}
                       </span>
                       <Money value={c.total} className="font-headline text-title-md text-primary" />
-                      <span className="font-body text-label-sm text-on-surface-variant">{t.customers.ordersCount.replace("{count}", String(c.orders))}</span>
+                      <span className="font-body text-label-sm text-on-surface-variant">
+                        {t.customers.ordersCount.replace("{count}", String(c.orders))}
+                      </span>
                     </div>
                   </div>
                   <div className="flex items-center justify-between border-t border-outline-variant pt-2 text-on-surface-variant">
-                    <span className="font-body text-label-sm">{t.customers.deliveryReturns.replace("{delivered}", String(c.delivered)).replace("{returned}", String(c.returned))}</span>
+                    <span className="font-body text-label-sm">
+                      {t.customers.deliveryReturns
+                        .replace("{delivered}", String(c.delivered))
+                        .replace("{returned}", String(c.returned))}
+                    </span>
                     <LocalDate value={c.lastDate} className="font-body text-label-sm" />
                   </div>
                 </button>
@@ -211,18 +255,38 @@ function CustomersPage() {
         )}
 
         {selectedCustomer && (
-          <div className="fixed inset-0 z-50 flex justify-end bg-black/40" role="dialog" aria-modal="true" aria-labelledby="customer-detail-title">
+          <div
+            className="fixed inset-0 z-50 flex justify-end bg-black/40"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="customer-detail-title"
+          >
             <div className="h-full w-full max-w-md overflow-y-auto bg-surface-container-lowest p-5 shadow-xl">
               <div className="flex items-center justify-between">
-                <h2 id="customer-detail-title" className="font-headline text-title-lg text-on-surface">{selectedCustomer.name || selectedCustomer.phone}</h2>
-                <button type="button" onClick={() => { setSelectedPhone(null); setShowBlacklist(false); }} className="text-on-surface-variant hover:text-on-surface">
+                <h2
+                  id="customer-detail-title"
+                  className="font-headline text-title-lg text-on-surface"
+                >
+                  {selectedCustomer.name || selectedCustomer.phone}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedPhone(null);
+                    setShowBlacklist(false);
+                  }}
+                  className="text-on-surface-variant hover:text-on-surface"
+                >
                   <span className="material-symbols-outlined text-[20px]">close</span>
                 </button>
               </div>
 
               <div className="mt-4 flex gap-gutter-sm">
                 {selectedCustomer.phone && (
-                  <a href={`tel:${selectedCustomer.phone}`} className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-headline text-label-md text-on-primary">
+                  <a
+                    href={`tel:${selectedCustomer.phone}`}
+                    className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-headline text-label-md text-on-primary"
+                  >
                     <span className="material-symbols-outlined text-[16px]">call</span>
                     {t.common.call}
                   </a>
@@ -239,11 +303,17 @@ function CustomersPage() {
               </div>
 
               {selectedCustomer.blacklisted ? (
-                <p className="mt-3 rounded-md bg-error-container px-3 py-2 font-body text-body-md text-on-error-container">{t.customers.blacklisted}</p>
+                <p className="mt-3 rounded-md bg-error-container px-3 py-2 font-body text-body-md text-on-error-container">
+                  {t.customers.blacklisted}
+                </p>
               ) : (
                 <div className="mt-3">
                   {!showBlacklist ? (
-                    <button type="button" onClick={() => setShowBlacklist(true)} className="rounded-md bg-error-container px-3 py-1.5 font-headline text-label-md text-on-error-container">
+                    <button
+                      type="button"
+                      onClick={() => setShowBlacklist(true)}
+                      className="rounded-md bg-error-container px-3 py-1.5 font-headline text-label-md text-on-error-container"
+                    >
                       {t.customers.addToBlacklist}
                     </button>
                   ) : (
@@ -276,23 +346,37 @@ function CustomersPage() {
               )}
 
               <section className="mt-4">
-                <h3 className="font-headline text-title-md text-on-surface">{t.customers.orders}</h3>
+                <h3 className="font-headline text-title-md text-on-surface">
+                  {t.customers.orders}
+                </h3>
                 <ul className="mt-2 flex flex-col gap-gutter-sm">
                   {ordersLoading ? (
-                    <li className="font-body text-body-md text-on-surface-variant">{t.common.loading}</li>
+                    <li className="font-body text-body-md text-on-surface-variant">
+                      {t.common.loading}
+                    </li>
                   ) : ordersError ? (
                     <li className="font-body text-body-md text-error">{t.common.error}</li>
                   ) : customerOrders.length === 0 ? (
-                    <li className="font-body text-body-md text-on-surface-variant">{t.customers.noOrders}</li>
+                    <li className="font-body text-body-md text-on-surface-variant">
+                      {t.customers.noOrders}
+                    </li>
                   ) : (
                     customerOrders.map((o) => (
-                      <li key={o.id} className="rounded-md border border-outline-variant bg-surface p-3">
+                      <li
+                        key={o.id}
+                        className="rounded-md border border-outline-variant bg-surface p-3"
+                      >
                         <div className="flex items-center justify-between">
-                          <span className="font-mono text-mono-md tabular-nums text-on-surface">#{o.number}</span>
-                          <Money value={o.amount} className="font-headline text-label-md text-primary" />
+                          <span className="font-mono text-mono-md tabular-nums text-on-surface">
+                            #{o.number}
+                          </span>
+                          <Money
+                            value={o.amount}
+                            className="font-headline text-label-md text-primary"
+                          />
                         </div>
                         <div className="mt-1 flex items-center justify-between font-body text-label-sm text-on-surface-variant">
-                          <span>{o.status}</span>
+                          <span>{(t.status as Record<string, string>)[o.status] ?? o.status}</span>
                           <LocalDate value={o.date} />
                         </div>
                       </li>

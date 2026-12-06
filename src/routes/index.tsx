@@ -6,7 +6,7 @@ export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     meta: [
-      { title: "COD YOU" },
+      { title: getStoredT().landing.metaTitle },
       { name: "description", content: getStoredT().landing.metaDescription },
     ],
   }),

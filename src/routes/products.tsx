@@ -1,4 +1,4 @@
-﻿import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
@@ -52,7 +52,13 @@ const emptyForm = {
 function ProductsPage() {
   const { t } = useLanguage();
   const { storeId } = useAuth();
-  const { data: productsData, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useProducts();
+  const {
+    data: productsData,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useProducts();
   const { data: role } = useUserRole();
   const canManageProducts = role !== "agent";
   const products = productsData?.pages.flat() ?? [];
@@ -77,7 +83,14 @@ function ProductsPage() {
 
   const exportCSV = () => {
     const rows = [
-      [t.products.csvName, t.products.csvSku, t.products.csvCategory, t.products.csvPrice, t.products.csvCost, t.products.csvStock],
+      [
+        t.products.csvName,
+        t.products.csvSku,
+        t.products.csvCategory,
+        t.products.csvPrice,
+        t.products.csvCost,
+        t.products.csvStock,
+      ],
       ...products.map((p) => [
         p.name,
         p.sku,
@@ -109,6 +122,7 @@ function ProductsPage() {
   const openNew = () => {
     setEditing(null);
     setForm({ ...emptyForm });
+    setImagePreview(null);
     setEditOpen(true);
   };
 
@@ -123,8 +137,7 @@ function ProductsPage() {
       sku: product.sku,
       image: product.image ?? "watch",
       variants: product.variants ?? "",
-      lowStockThreshold:
-        product.lowStockThreshold != null ? String(product.lowStockThreshold) : "",
+      lowStockThreshold: product.lowStockThreshold != null ? String(product.lowStockThreshold) : "",
     });
     setImagePreview(product.image ? getProductImage(product.image) : null);
     setEditOpen(true);
@@ -226,7 +239,11 @@ function ProductsPage() {
             {t.common.loading}
           </div>
         ) : filtered.length === 0 ? (
-          <EmptyState title={t.products.emptyTitle} subtitle={t.products.emptySub} illustration="products-empty" />
+          <EmptyState
+            title={t.products.emptyTitle}
+            subtitle={t.products.emptySub}
+            illustration="products-empty"
+          />
         ) : (
           <div className="grid gap-gutter-lg sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((product) => (
@@ -258,7 +275,9 @@ function ProductsPage() {
                           : "bg-success-container text-on-success-container"
                       }`}
                     >
-                      {product.stock <= productThreshold(product) ? t.products.lowStock : t.products.inStock}
+                      {product.stock <= productThreshold(product)
+                        ? t.products.lowStock
+                        : t.products.inStock}
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-2">
@@ -290,29 +309,29 @@ function ProductsPage() {
                   <p className="font-body text-body-md text-on-surface-variant">
                     {t.products.stock}: {product.stock}
                   </p>
-                   {canManageProducts && (
-                     <div className="flex items-center gap-gutter-sm border-t border-outline-variant pt-3">
-                     <button
-                       type="button"
-                       onClick={() => openEdit(product)}
-                      className="inline-flex items-center gap-1 rounded-md border border-outline-variant px-3 py-1.5 font-headline text-label-md text-primary transition-colors hover:bg-surface-container-low"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">edit</span>
-                      {t.products.edit}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (window.confirm(t.products.delete)) deleteProduct.mutate(product.id);
-                      }}
-                      className="inline-flex items-center gap-1 rounded-md bg-error-container px-3 py-1.5 font-headline text-label-md text-on-error-container transition-colors hover:bg-error-container/80"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">delete</span>
-                      {t.products.delete}
-                    </button>
-                   </div>
-                   )}
-                  </div>
+                  {canManageProducts && (
+                    <div className="flex items-center gap-gutter-sm border-t border-outline-variant pt-3">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(product)}
+                        className="inline-flex items-center gap-1 rounded-md border border-outline-variant px-3 py-1.5 font-headline text-label-md text-primary transition-colors hover:bg-surface-container-low"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">edit</span>
+                        {t.products.edit}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm(t.products.delete)) deleteProduct.mutate(product.id);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-md bg-error-container px-3 py-1.5 font-headline text-label-md text-on-error-container transition-colors hover:bg-error-container/80"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">delete</span>
+                        {t.products.delete}
+                      </button>
+                    </div>
+                  )}
+                </div>
               </article>
             ))}
             {hasNextPage && (
@@ -351,9 +370,14 @@ function ProductsPage() {
               </button>
               <div className="flex items-center gap-2">
                 <div>
-                  <h2 id="product-edit-title" className="font-headline text-title-lg text-on-surface">{t.products.addProduct}</h2>
+                  <h2
+                    id="product-edit-title"
+                    className="font-headline text-title-lg text-on-surface"
+                  >
+                    {editing ? t.products.editProduct : t.products.addProduct}
+                  </h2>
                   <p className="font-body text-body-md text-on-surface-variant">
-                    {t.products.addProductSub}
+                    {editing ? t.products.subtitle : t.products.addProductSub}
                   </p>
                 </div>
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent-container text-on-accent-container">
@@ -455,7 +479,9 @@ function ProductsPage() {
             {/* 2-column form grid */}
             <div className="mt-5 grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
               <label className="flex flex-col gap-1">
-                <span className="font-body text-label-md text-on-surface-variant">{t.products.name}</span>
+                <span className="font-body text-label-md text-on-surface-variant">
+                  {t.products.name}
+                </span>
                 <input
                   className={fieldClass}
                   placeholder={t.products.namePlaceholder}
@@ -464,7 +490,9 @@ function ProductsPage() {
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="font-body text-label-md text-on-surface-variant">{t.products.sku}</span>
+                <span className="font-body text-label-md text-on-surface-variant">
+                  {t.products.sku}
+                </span>
                 <input
                   className={fieldClass}
                   dir="ltr"
@@ -474,7 +502,9 @@ function ProductsPage() {
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="font-body text-label-md text-on-surface-variant">{t.products.category}</span>
+                <span className="font-body text-label-md text-on-surface-variant">
+                  {t.products.category}
+                </span>
                 <select
                   className={fieldClass}
                   value={form.category}
@@ -498,6 +528,19 @@ function ProductsPage() {
                   placeholder={t.products.pricePlaceholder}
                   value={form.price}
                   onChange={(event) => setForm({ ...form, price: event.target.value })}
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="font-body text-label-md text-on-surface-variant">
+                  {t.products.cost}
+                </span>
+                <input
+                  type="number"
+                  min="0"
+                  className={fieldClass}
+                  placeholder="0"
+                  value={form.cost}
+                  onChange={(event) => setForm({ ...form, cost: event.target.value })}
                 />
               </label>
               <label className="flex flex-col gap-1">

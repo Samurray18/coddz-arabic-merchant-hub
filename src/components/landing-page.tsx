@@ -216,7 +216,7 @@ export function LandingPage() {
             <select
               value={lang}
               onChange={(event) => setLang(event.target.value as "ar" | "fr" | "en")}
-              aria-label="Language"
+              aria-label={lang === "ar" ? "اللغة" : lang === "fr" ? "Langue" : "Language"}
               className="rounded-md border border-outline-variant bg-surface px-1.5 py-1 font-body text-label-sm text-on-surface-variant sm:px-2"
             >
               <option value="ar">AR</option>
@@ -381,7 +381,10 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="features" className="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 py-12">
+        <section
+          id="features"
+          className="mx-auto flex max-w-[1200px] scroll-mt-24 flex-col gap-6 px-6 py-12"
+        >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-1">
               <span className="font-headline text-label-md text-primary">
@@ -456,7 +459,7 @@ export function LandingPage() {
 
         <section
           id="workflow"
-          className="border-y border-outline-variant bg-surface-container-lowest"
+          className="scroll-mt-24 border-y border-outline-variant bg-surface-container-lowest"
         >
           <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 py-10">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -502,7 +505,10 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="carriers" className="mx-auto flex max-w-[1200px] flex-col gap-5 px-6 py-10">
+        <section
+          id="carriers"
+          className="mx-auto flex max-w-[1200px] scroll-mt-24 flex-col gap-5 px-6 py-10"
+        >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h2 className="font-headline text-headline-md text-on-surface">
               {t.landing.carriersStripTitle}
@@ -602,7 +608,10 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="pricing" className="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 pb-14">
+        <section
+          id="pricing"
+          className="mx-auto flex max-w-[1200px] scroll-mt-24 flex-col gap-6 px-6 pb-14"
+        >
           <div className="flex flex-col gap-1">
             <span className="font-headline text-label-md text-primary">
               {t.landing.pricingEyebrow}

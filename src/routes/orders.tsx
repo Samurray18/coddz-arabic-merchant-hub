@@ -421,7 +421,11 @@ function OrdersPage() {
             {t.common.loading}
           </div>
         ) : filtered.length === 0 ? (
-          <EmptyState title={t.orders.emptyTitle} subtitle={t.orders.emptySub} illustration="orders-empty" />
+          <EmptyState
+            title={t.orders.emptyTitle}
+            subtitle={t.orders.emptySub}
+            illustration="orders-empty"
+          />
         ) : (
           <>
             {selectedCount > 0 && (
@@ -467,7 +471,7 @@ function OrdersPage() {
               </div>
             )}
             <div className="w-full overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
-              <table className="w-full min-w-[760px] border-collapse text-right">
+              <table className="w-full min-w-[760px] border-collapse text-start">
                 <thead className="border-b border-outline-variant bg-surface-container-low">
                   <tr>
                     <th
@@ -590,7 +594,10 @@ function OrdersPage() {
                               setSelectedId(order.id);
                               setNotesDraft(order.notes ?? "");
                               const known = WILAYAS.find(
-                                (w) => w.latin === order.wilaya || w.ar === order.wilaya || w.code === order.wilaya,
+                                (w) =>
+                                  w.latin === order.wilaya ||
+                                  w.ar === order.wilaya ||
+                                  w.code === order.wilaya,
                               );
                               setWilayaDraft(known?.latin ?? "");
                             }}
@@ -604,7 +611,9 @@ function OrdersPage() {
                               onClick={() => setSendOrderId(order.id)}
                               className="inline-flex items-center gap-1 rounded-md bg-accent-container px-2.5 py-1.5 font-headline text-label-sm text-on-accent-container transition-colors hover:bg-primary-container"
                             >
-                              <span className="material-symbols-outlined text-[16px]">local_shipping</span>
+                              <span className="material-symbols-outlined text-[16px]">
+                                local_shipping
+                              </span>
                               {t.orders.sendToCarrier}
                             </button>
                           )}
@@ -622,10 +631,7 @@ function OrdersPage() {
                           )}
                           {order.phone && (
                             <a
-                              href={buildWhatsAppLink(
-                                order.phone,
-                                whatsappMessage(order),
-                              )}
+                              href={buildWhatsAppLink(order.phone, whatsappMessage(order))}
                               className="inline-flex items-center gap-1 rounded-md bg-surface-container-low px-2.5 py-1.5 font-body text-label-sm text-on-surface transition-colors hover:bg-surface-container"
                             >
                               <span className="material-symbols-outlined text-[16px]">call</span>
@@ -674,7 +680,10 @@ function OrdersPage() {
               </button>
               <div className="flex items-center gap-2">
                 <div>
-                  <h2 id="orders-create-title" className="font-headline text-title-lg text-on-surface">
+                  <h2
+                    id="orders-create-title"
+                    className="font-headline text-title-lg text-on-surface"
+                  >
                     {t.orders.newOrder}
                   </h2>
                   <p className="font-body text-body-md text-on-surface-variant">
@@ -822,7 +831,7 @@ function OrdersPage() {
           <div className="h-full w-full max-w-md overflow-y-auto bg-surface-container-lowest p-5 shadow-xl">
             <div className="flex items-center justify-between">
               <h2 id="orders-detail-title" className="font-headline text-title-lg text-on-surface">
-                {t.orders.productDetails} #{selectedOrder.number}
+                {t.orders.details} #{selectedOrder.number}
               </h2>
               <button
                 type="button"
@@ -860,10 +869,7 @@ function OrdersPage() {
                 )}
                 {selectedOrder.phone && (
                   <a
-                    href={buildWhatsAppLink(
-                      selectedOrder.phone,
-                      whatsappMessage(selectedOrder),
-                    )}
+                    href={buildWhatsAppLink(selectedOrder.phone, whatsappMessage(selectedOrder))}
                     className="inline-flex items-center gap-1 rounded-md bg-accent-container px-3 py-1.5 font-headline text-label-md text-on-accent-container"
                   >
                     <span className="material-symbols-outlined text-[16px]">chat</span>
@@ -885,7 +891,9 @@ function OrdersPage() {
 
             {/* items */}
             <section className="mt-4">
-              <h3 className="font-headline text-title-md text-on-surface">{t.orders.productsSection}</h3>
+              <h3 className="font-headline text-title-md text-on-surface">
+                {t.orders.productsSection}
+              </h3>
               <p className="mt-1 font-body text-body-md text-on-surface-variant">
                 {selectedOrder.product}
               </p>
@@ -895,7 +903,9 @@ function OrdersPage() {
             <section className="mt-4 rounded-xl border border-outline-variant bg-surface p-4">
               <div className="flex justify-between font-body text-body-md text-on-surface">
                 <span>{t.orders.total}</span>
-                <span className="tabular-nums"><Money value={selectedOrder.amount} /></span>
+                <span className="tabular-nums">
+                  <Money value={selectedOrder.amount} />
+                </span>
               </div>
               {selectedOrder.delivery_price != null && (
                 <div className="flex justify-between font-body text-body-md text-on-surface-variant">
@@ -935,7 +945,9 @@ function OrdersPage() {
 
             {selectedOrder.flags?.wilaya_unverified && (
               <section className="mt-4 rounded-xl border border-outline-variant bg-surface p-4">
-                <h3 className="font-headline text-title-md text-on-surface">{t.orders.correctWilaya}</h3>
+                <h3 className="font-headline text-title-md text-on-surface">
+                  {t.orders.correctWilaya}
+                </h3>
                 <select
                   aria-label={t.orders.correctWilaya}
                   value={wilayaDraft}
@@ -1025,7 +1037,9 @@ function OrdersPage() {
 
             {showReturn && (
               <section className="mt-4 rounded-xl border border-outline-variant bg-surface p-4">
-                <h3 className="font-headline text-title-md text-on-surface">{t.orders.recordReturn}</h3>
+                <h3 className="font-headline text-title-md text-on-surface">
+                  {t.orders.recordReturn}
+                </h3>
                 <textarea
                   rows={2}
                   value={returnReason}
@@ -1138,7 +1152,9 @@ function OrdersPage() {
 
             {/* timeline */}
             <section className="mt-4">
-              <h3 className="font-headline text-title-md text-on-surface">{t.orders.timelineSection}</h3>
+              <h3 className="font-headline text-title-md text-on-surface">
+                {t.orders.timelineSection}
+              </h3>
               <ul className="mt-2 flex flex-col gap-gutter-sm">
                 {events.map((ev) => (
                   <li
@@ -1167,7 +1183,9 @@ function OrdersPage() {
                   </li>
                 ))}
                 {events.length === 0 && (
-                  <p className="font-body text-body-md text-on-surface-variant">{t.orders.noEvents}</p>
+                  <p className="font-body text-body-md text-on-surface-variant">
+                    {t.orders.noEvents}
+                  </p>
                 )}
               </ul>
             </section>

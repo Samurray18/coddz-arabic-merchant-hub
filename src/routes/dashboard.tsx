@@ -373,10 +373,25 @@ export function WelcomeChecklist({
   });
 
   const tasks = [
-    { key: "product", label: t.dashboard.taskAddProduct, done: products.length > 0, to: "/products" },
-    { key: "carrier", label: t.dashboard.taskConnectCarrier, done: carriers.length > 0, to: "/integrations" },
+    {
+      key: "product",
+      label: t.dashboard.taskAddProduct,
+      done: products.length > 0,
+      to: "/products",
+    },
+    {
+      key: "carrier",
+      label: t.dashboard.taskConnectCarrier,
+      done: carriers.length > 0,
+      to: "/integrations",
+    },
     { key: "order", label: t.dashboard.taskCreateOrder, done: hasOrders, to: "/orders" },
-    { key: "shipment", label: t.dashboard.taskCreateShipment, done: shipments.length > 0, to: "/shipments" },
+    {
+      key: "shipment",
+      label: t.dashboard.taskCreateShipment,
+      done: shipments.length > 0,
+      to: "/shipments",
+    },
     { key: "team", label: t.dashboard.taskInviteTeam, done: roles.length > 1, to: "/team" },
   ];
   const doneCount = tasks.filter((task) => task.done).length;
@@ -447,7 +462,10 @@ export function WelcomeChecklist({
                 style={{ width: `${(doneCount / tasks.length) * 100}%` }}
               />
             </div>
-            <span dir="ltr" className="font-headline text-label-md text-on-surface-variant tabular-nums">
+            <span
+              dir="ltr"
+              className="font-headline text-label-md text-on-surface-variant tabular-nums"
+            >
               {doneCount}/{tasks.length}
             </span>
           </div>
@@ -502,11 +520,13 @@ function SalesTooltip({
   payload,
   label,
   copy,
+  lang,
 }: {
   active?: boolean;
   payload?: Array<{ name?: string; value?: number; color?: string }>;
   label?: string;
   copy: MorningCopy;
+  lang: "ar" | "fr" | "en";
 }) {
   if (!active || !payload?.length) return null;
   return (
@@ -517,15 +537,26 @@ function SalesTooltip({
       <p className="font-body text-label-sm text-on-surface-variant">{label}</p>
       {payload.map((entry) => (
         <p key={entry.name} className="font-headline text-label-md text-on-surface tabular-nums">
-          <span className="me-2 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: entry.color }} />
-          {entry.name}: {formatDA(Number(entry.value ?? 0))}
+          <span
+            className="me-2 inline-block h-2 w-2 rounded-full"
+            style={{ backgroundColor: entry.color }}
+          />
+          {entry.name}: {formatDA(Number(entry.value ?? 0), lang)}
         </p>
       ))}
     </div>
   );
 }
 
-function SalesChartCard({ data, copy }: { data: DailyPoint[]; copy: MorningCopy }) {
+function SalesChartCard({
+  data,
+  copy,
+  lang,
+}: {
+  data: DailyPoint[];
+  copy: MorningCopy;
+  lang: "ar" | "fr" | "en";
+}) {
   const [days, setDays] = useState<7 | 30>(30);
   const visible = useMemo(() => data.slice(-days), [data, days]);
 
@@ -567,7 +598,7 @@ function SalesChartCard({ data, copy }: { data: DailyPoint[]; copy: MorningCopy 
               tickLine={false}
             />
             <Tooltip
-              content={<SalesTooltip copy={copy} />}
+              content={<SalesTooltip copy={copy} lang={lang} />}
               cursor={{ stroke: "#DBE5DB", strokeWidth: 1 }}
             />
             <Area
@@ -623,7 +654,10 @@ function StatusFlowCard({
             item.count > 0 ? (
               <span
                 key={item.key}
-                style={{ width: `${(item.count / total) * 100}%`, backgroundColor: FLOW_COLORS[item.key] }}
+                style={{
+                  width: `${(item.count / total) * 100}%`,
+                  backgroundColor: FLOW_COLORS[item.key],
+                }}
                 title={`${item.label}: ${item.count}`}
               />
             ) : null,
@@ -839,14 +873,25 @@ function TopProductsCard({ rows, copy }: { rows: TopProductRow[]; copy: MorningC
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-surface-container-low font-body text-label-sm text-on-surface-variant">
                     {index + 1}
                   </span>
-                  <span className="truncate font-body text-body-md text-on-surface">{row.name}</span>
+                  <span className="truncate font-body text-body-md text-on-surface">
+                    {row.name}
+                  </span>
                 </span>
-                <span dir="ltr" className="shrink-0 font-headline text-label-md text-on-surface-variant tabular-nums">
+                <span
+                  dir="ltr"
+                  className="shrink-0 font-headline text-label-md text-on-surface-variant tabular-nums"
+                >
                   {row.units}
                 </span>
               </div>
-              <div dir="ltr" className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-low">
-                <div className="h-full rounded-full bg-accent" style={{ width: `${row.percent}%` }} />
+              <div
+                dir="ltr"
+                className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-low"
+              >
+                <div
+                  className="h-full rounded-full bg-accent"
+                  style={{ width: `${row.percent}%` }}
+                />
               </div>
             </li>
           ))}
@@ -886,7 +931,11 @@ function DashboardPage() {
   const { storeId, storeName, storeWilaya, user } = useAuth();
   const queryClient = useQueryClient();
   const copy = t.dashboard.morning;
-  const now = useMemo(() => new Date(), []);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 60000);
+    return () => clearInterval(id);
+  }, []);
   useEffect(() => {
     try {
       const raw = localStorage.getItem("dashboard_notifications_read");
@@ -914,7 +963,11 @@ function DashboardPage() {
     isError: dashboardOrdersError,
   } = useDashboardOrders(chartRange);
 
-  const { data: flowStats, isLoading: statsLoading, isError: statsError } = useQuery({
+  const {
+    data: flowStats,
+    isLoading: statsLoading,
+    isError: statsError,
+  } = useQuery({
     queryKey: ["dashboard_stats", storeId, "all"],
     enabled: !!storeId,
     queryFn: async () => {
@@ -1015,7 +1068,7 @@ function DashboardPage() {
       for (;;) {
         const { data, error } = await (supabase as any)
           .from("shipments")
-          .select("carrier, cod_amount, collected, created_at")
+          .select("carrier, cod_amount, collected, created_at, status")
           .eq("store_id", storeId!)
           .order("created_at", { ascending: false })
           .range(offset, offset + pageSize - 1);
@@ -1076,7 +1129,9 @@ function DashboardPage() {
     void queryClient.invalidateQueries({ queryKey: ["dashboard_order_events", storeId] });
     void queryClient.invalidateQueries({ queryKey: ["dashboard_shipments", storeId] });
     void queryClient.invalidateQueries({ queryKey: ["dashboard_profiles", storeId] });
-    void queryClient.invalidateQueries({ queryKey: ["dashboard_merchant_profile", storeId, user?.id] });
+    void queryClient.invalidateQueries({
+      queryKey: ["dashboard_merchant_profile", storeId, user?.id],
+    });
   };
 
   const metadata = (user?.user_metadata ?? {}) as Record<string, unknown>;
@@ -1108,12 +1163,25 @@ function DashboardPage() {
     [orders, currentRange, now],
   );
   const inProgressCount = inProgressOrders.length;
-  const inProgressAmount = inProgressOrders.reduce((sum, order) => sum + Number(order.amount ?? 0), 0);
-  const returnedShipmentsCount = shipments.filter((shipment: any) => String(shipment.status) === "returned").length;
-  const lowStockCount = products.filter((product) => Number(product.stock ?? 0) <= Number(product.lowStockThreshold ?? 5)).length;
+  const inProgressAmount = inProgressOrders.reduce(
+    (sum, order) => sum + Number(order.amount ?? 0),
+    0,
+  );
+  const returnedShipmentsCount = shipments.filter(
+    (shipment: any) => String(shipment.status) === "returned",
+  ).length;
+  const lowStockCount = products.filter(
+    (product) => Number(product.stock ?? 0) <= Number(product.lowStockThreshold ?? 5),
+  ).length;
   const flowCounts = getStatusCounts(flowStats);
   const notificationItems = [
-    { id: "pending-confirmation", label: copy.pendingConfirmation, count: flowCounts.new, to: "/confirmation", tone: "warning" },
+    {
+      id: "pending-confirmation",
+      label: copy.pendingConfirmation,
+      count: flowCounts.new,
+      to: "/confirmation",
+      tone: "warning",
+    },
     {
       id: "returned-shipments",
       label: copy.returnedShipments,
@@ -1121,9 +1189,17 @@ function DashboardPage() {
       to: "/shipments",
       tone: "error",
     },
-    { id: "low-stock", label: copy.lowStock, count: lowStockCount, to: "/inventory", tone: "error" },
+    {
+      id: "low-stock",
+      label: copy.lowStock,
+      count: lowStockCount,
+      to: "/inventory",
+      tone: "error",
+    },
   ].filter((item) => item.count > 0);
-  const unreadNotificationCount = notificationItems.filter((item) => !readNotifications.has(item.id)).length;
+  const unreadNotificationCount = notificationItems.filter(
+    (item) => !readNotifications.has(item.id),
+  ).length;
   const markNotificationsRead = () => {
     const next = new Set(readNotifications);
     notificationItems.forEach((item) => next.add(item.id));
@@ -1143,13 +1219,18 @@ function DashboardPage() {
     () =>
       (dailyRows ?? []).map((row: any) => {
         const date = new Date(`${row.day}T00:00:00`);
+        const total = Number(row.total_orders ?? 0);
+        const delivered = Number(row.delivered_count ?? 0);
+        // get_dashboard_daily_series returns { day, sales, profit, total_orders, delivered_count }.
+        // Only delivery rate can be computed per day from that payload.
+        const deliveryRate = total > 0 ? Math.round((delivered / total) * 1000) / 10 : 0;
         return {
           key: dateKey(date),
           label: `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`,
           sales: Number(row.sales ?? 0),
           profit: Number(row.profit ?? 0),
           confirmRate: 0,
-          deliveryRate: 0,
+          deliveryRate,
           returnRate: 0,
         };
       }),
@@ -1177,7 +1258,12 @@ function DashboardPage() {
       secondary: hasOrders
         ? copy.inProgress
             .replace("{count}", String(inProgressCount))
-            .replace("{amount}", formatDA(inProgressAmount, lang))
+            .replace(
+              "{amount}",
+              new Intl.NumberFormat(lang === "ar" ? "ar-DZ" : "fr-DZ").format(
+                Math.round(inProgressAmount),
+              ),
+            )
         : undefined,
     },
     {
@@ -1296,9 +1382,11 @@ function DashboardPage() {
               />
             )}
             {notificationsOpen && (
-              <div className="absolute end-0 top-12 z-40 w-80 rounded-xl border border-outline-variant bg-surface-container-lowest p-3 shadow-xl">
+              <div className="fixed end-4 top-16 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-outline-variant bg-surface-container-lowest p-3 shadow-xl lg:absolute lg:end-0 lg:top-12">
                 <div className="mb-2 flex items-center justify-between">
-                  <h3 className="font-headline text-title-md text-on-surface">{copy.notifications}</h3>
+                  <h3 className="font-headline text-title-md text-on-surface">
+                    {copy.notifications}
+                  </h3>
                   <button
                     type="button"
                     aria-label={t.common.close}
@@ -1321,7 +1409,9 @@ function DashboardPage() {
                             }}
                             className="flex items-center justify-between rounded-md px-3 py-2 hover:bg-surface-container-low"
                           >
-                            <span className="font-body text-body-md text-on-surface">{item.label}</span>
+                            <span className="font-body text-body-md text-on-surface">
+                              {item.label}
+                            </span>
                             <span
                               className={`font-headline text-label-md tabular-nums ${
                                 item.tone === "warning" ? "text-warning" : "text-error"
@@ -1413,7 +1503,7 @@ function DashboardPage() {
 
         <section className="grid items-stretch gap-gutter-lg lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <SalesChartCard data={dailySeries} copy={copy} />
+            <SalesChartCard data={dailySeries} copy={copy} lang={lang} />
           </div>
           <div className="lg:col-span-4">
             <StatusFlowCard counts={flowCounts} copy={copy} />
@@ -1424,7 +1514,10 @@ function DashboardPage() {
           <div className="flex flex-col gap-gutter-md lg:col-span-8">
             <div className="flex items-center justify-between gap-gutter-md">
               <h2 className="font-headline text-title-lg text-on-surface">{copy.pendingOrders}</h2>
-              <Link to="/orders" className="font-headline text-label-md text-primary hover:text-success">
+              <Link
+                to="/orders"
+                className="font-headline text-label-md text-primary hover:text-success"
+              >
                 {t.dashboard.viewAll}
               </Link>
             </div>
@@ -1444,7 +1537,11 @@ function DashboardPage() {
                 />
               ))
             ) : (
-              <EmptyState title={t.orders.emptyTitle} subtitle={t.orders.emptySub} illustration="orders-empty" />
+              <EmptyState
+                title={t.orders.emptyTitle}
+                subtitle={t.orders.emptySub}
+                illustration="orders-empty"
+              />
             )}
           </div>
 

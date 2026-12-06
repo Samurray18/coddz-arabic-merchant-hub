@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Money } from "@/components/money";
 import { toast } from "sonner";
+import { wilayaLabel } from "@/lib/coddz";
 
 export const Route = createFileRoute("/confirmation")({
   component: () => (
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/confirmation")({
 });
 
 function ConfirmationPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const CONFIRMATION_LABEL: Record<string, string> = {
     pending: t.confirmation.pendingCalls,
     answered: t.confirmation.answered,
@@ -28,7 +29,8 @@ function ConfirmationPage() {
     refused: t.confirmation.refused,
   };
   const { storeId } = useAuth();
-  const { data: pendingData, isLoading } = useOrdersByStatus(["new", "confirmed"]);
+  // Only "new" orders need confirmation; confirmed orders leave the queue.
+  const { data: pendingData, isLoading } = useOrdersByStatus(["new"]);
   const pending = pendingData ?? [];
   const updateStatus = useUpdateOrderStatus();
   const recordConfirmation = useRecordConfirmation();
@@ -87,8 +89,12 @@ function ConfirmationPage() {
         <section className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-3 items-stretch">
           <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
             <div className="flex flex-col gap-1">
-              <span className="font-body text-label-md text-on-surface-variant">{t.confirmation.pendingCalls}</span>
-              <span className="font-headline text-headline-md tabular-nums text-on-surface">{t.confirmation.ordersCount.replace("{count}", String(pending.length))}</span>
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.confirmation.pendingCalls}
+              </span>
+              <span className="font-headline text-headline-md tabular-nums text-on-surface">
+                {t.confirmation.ordersCount.replace("{count}", String(pending.length))}
+              </span>
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-md bg-warning-container text-on-warning-container">
               <span className="material-symbols-outlined text-[20px]">phone_callback</span>
@@ -96,8 +102,12 @@ function ConfirmationPage() {
           </article>
           <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
             <div className="flex flex-col gap-1">
-              <span className="font-body text-label-md text-on-surface-variant">{t.confirmation.confirmedToday}</span>
-              <span className="font-headline text-headline-md tabular-nums text-primary">{t.confirmation.ordersCount.replace("{count}", String(confirmedToday))}</span>
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.confirmation.confirmedToday}
+              </span>
+              <span className="font-headline text-headline-md tabular-nums text-primary">
+                {t.confirmation.ordersCount.replace("{count}", String(confirmedToday))}
+              </span>
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-md bg-accent-container text-on-accent-container">
               <span className="material-symbols-outlined text-[20px]">check_circle</span>
@@ -105,8 +115,12 @@ function ConfirmationPage() {
           </article>
           <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
             <div className="flex flex-col gap-1">
-              <span className="font-body text-label-md text-on-surface-variant">{t.confirmation.confirmRate}</span>
-              <span className="font-headline text-headline-md tabular-nums text-on-surface">{rate}%</span>
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.confirmation.confirmRate}
+              </span>
+              <span className="font-headline text-headline-md tabular-nums text-on-surface">
+                {rate}%
+              </span>
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-md bg-primary-container text-on-primary-container">
               <span className="material-symbols-outlined text-[20px]">trending_up</span>
@@ -131,18 +145,29 @@ function ConfirmationPage() {
               >
                 <header className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-mono-md text-on-surface">#{order.number || "—"}</span>
+                    <span className="font-mono text-mono-md text-on-surface">
+                      #{order.number || "—"}
+                    </span>
                     <span className="rounded-full bg-warning-container px-2.5 py-0.5 font-body text-label-sm text-on-warning-container">
-                      {CONFIRMATION_LABEL[order.confirmation_status ?? "pending"] ?? t.confirmation.pendingCalls}
+                      {CONFIRMATION_LABEL[order.confirmation_status ?? "pending"] ??
+                        t.confirmation.pendingCalls}
                     </span>
                   </div>
-                  <span className="font-headline text-title-md tabular-nums text-primary"><Money value={order.amount} /></span>
+                  <span className="font-headline text-title-md tabular-nums text-primary">
+                    <Money value={order.amount} />
+                  </span>
                 </header>
                 <div className="flex flex-col gap-1.5">
                   <h2 className="font-headline text-title-md text-on-surface">{order.name}</h2>
-                  <p className="font-mono text-mono-md tabular-nums text-on-surface-variant" dir="ltr">{order.phone}</p>
+                  <p
+                    className="font-mono text-mono-md tabular-nums text-on-surface-variant"
+                    dir="ltr"
+                  >
+                    {order.phone}
+                  </p>
                   <p className="font-body text-body-md text-on-surface-variant">
-                    {order.wilaya} • {t.confirmation.via} {order.carrier || "Yalidine"}
+                    {wilayaLabel(order.wilaya, lang)} • {t.confirmation.via}{" "}
+                    {order.carrier || "Yalidine"}
                   </p>
                 </div>
                 <footer className="flex flex-wrap items-center gap-2 border-t border-outline-variant pt-3">
