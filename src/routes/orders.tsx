@@ -13,6 +13,7 @@ import { LocalDate } from "@/components/local-date";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { EmptyState } from "@/components/empty-state";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { SendOrderDialog } from "@/components/send-order-dialog";
 import type { Order } from "@/lib/domain";
 import {
@@ -76,6 +77,7 @@ function OrdersPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "all">("all");
   const [createOpen, setCreateOpen] = useState(false);
+  const createDialogRef = useModalA11y<HTMLDivElement>(createOpen, () => setCreateOpen(false));
   const [phoneError, setPhoneError] = useState("");
   const [form, setForm] = useState({ ...emptyForm });
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -389,7 +391,8 @@ function OrdersPage() {
             <button
               type="button"
               onClick={() => setStatusFilter("all")}
-              aria-pressed={statusFilter === "all"}
+              role="tab"
+              aria-selected={statusFilter === "all"}
               className={`rounded-full border px-3 py-1.5 font-body text-label-md transition-colors duration-state-change ${
                 statusFilter === "all"
                   ? "border-accent bg-accent-container text-on-accent-container"
@@ -403,7 +406,8 @@ function OrdersPage() {
                 key={status}
                 type="button"
                 onClick={() => setStatusFilter(status)}
-                aria-pressed={statusFilter === status}
+                role="tab"
+                aria-selected={statusFilter === status}
                 className={`rounded-full border px-3 py-1.5 font-body text-label-md transition-colors duration-state-change ${
                   statusFilter === status
                     ? "border-accent bg-accent-container text-on-accent-container"
@@ -421,11 +425,23 @@ function OrdersPage() {
             {t.common.loading}
           </div>
         ) : filtered.length === 0 ? (
-          <EmptyState
-            title={t.orders.emptyTitle}
-            subtitle={t.orders.emptySub}
-            illustration="orders-empty"
-          />
+          <div className="flex flex-col gap-gutter-md">
+            <EmptyState
+              title={t.orders.emptyTitle}
+              subtitle={t.orders.emptySub}
+              illustration="orders-empty"
+            />
+            {hasNextPage && (
+              <button
+                type="button"
+                onClick={() => fetchNextPage()}
+                disabled={isFetchingNextPage}
+                className="self-center rounded-md border border-outline-variant bg-surface-container-lowest px-5 py-2.5 font-body text-body-md text-on-surface transition-colors duration-state-change hover:bg-surface-container-low disabled:opacity-50"
+              >
+                {isFetchingNextPage ? t.common.loading : t.common.loadMore}
+              </button>
+            )}
+          </div>
         ) : (
           <>
             {selectedCount > 0 && (
@@ -663,17 +679,20 @@ function OrdersPage() {
 
       {createOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="orders-create-title"
         >
-          <div className="w-full max-w-lg rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl">
+          <div
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl"
+            ref={createDialogRef}
+          >
             <div className="mb-4 flex items-center justify-between gap-gutter-md">
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                aria-label="close"
+                aria-label={t.common.close}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
