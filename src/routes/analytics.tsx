@@ -50,15 +50,24 @@ function AnalyticsPage() {
     queryKey: ["return_events", storeId],
     enabled: !!storeId,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("order_events")
-        .select("*")
-        .eq("store_id", storeId!)
-        .eq("type", "return")
-        .order("created_at", { ascending: false })
-        .limit(20);
-      if (error) throw error;
-      return data ?? [];
+      const all: Database["public"]["Tables"]["order_events"]["Row"][] = [];
+      let offset = 0;
+      const pageSize = 500;
+      for (;;) {
+        const { data, error } = await supabase
+          .from("order_events")
+          .select("*")
+          .eq("store_id", storeId!)
+          .eq("type", "return")
+          .order("created_at", { ascending: false })
+          .range(offset, offset + pageSize - 1);
+        if (error) throw error;
+        const rows = data ?? [];
+        all.push(...rows);
+        if (rows.length < pageSize) break;
+        offset += rows.length;
+      }
+      return all;
     },
   });
   const { data: stats } = useQuery({
@@ -109,6 +118,35 @@ function AnalyticsPage() {
     : 0;
   const deliveryChange = thisMonthDelivery - prevMonthDelivery;
   const wilayaCount = new Set(orders.map((o) => o.wilaya).filter(Boolean)).size;
+
+  // Return-reason breakdown: notes are "<reason> <restock suffix>" in the
+  // recording user's language, so strip the known suffixes from all locales.
+  const RESTOCK_SUFFIXES = [
+    "(إعادة للمخزون)",
+    "(بدون إعادة)",
+    "(réapprovisionnement)",
+    "(sans réapprovisionnement)",
+    "(restocked)",
+    "(no restock)",
+  ];
+  const returnReasonGroups = (() => {
+    const groups = new Map<string, { label: string; count: number }>();
+    for (const ev of returnEvents) {
+      let reason = String(ev.note ?? "").trim();
+      for (const suffix of RESTOCK_SUFFIXES) {
+        if (reason.endsWith(suffix)) reason = reason.slice(0, -suffix.length).trim();
+      }
+      const label = reason || t.orders.returned;
+      const key = label.toLowerCase();
+      const cur = groups.get(key) ?? { label, count: 0 };
+      cur.count += 1;
+      groups.set(key, cur);
+    }
+    const total = returnEvents.length;
+    return [...groups.values()]
+      .sort((a, b) => b.count - a.count)
+      .map((g) => ({ ...g, percent: total ? Math.round((g.count / total) * 100) : 0 }));
+  })();
   const totalExpenses = expenses.reduce((s: number, e: any) => s + Number(e.amount ?? 0), 0);
   const totalAdSpend = adSpend.reduce((s: number, a: any) => s + Number(a.amount ?? 0), 0);
   const statsRevenue = Number(stats?.revenue ?? 0);
@@ -468,18 +506,45 @@ function AnalyticsPage() {
               {t.analytics.noReturns}
             </p>
           ) : (
-            <ul className="mt-3 flex flex-col gap-gutter-sm">
-              {returnEvents.map((ev: Database["public"]["Tables"]["order_events"]["Row"]) => (
-                <li key={ev.id} className="rounded-md border border-outline-variant bg-surface p-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-body text-body-md text-on-surface">{ev.note}</span>
-                    <span className="font-body text-label-sm text-on-surface-variant">
-                      <LocalDate value={ev.created_at} />
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="mt-4 flex flex-col gap-gutter-md">
+                {returnReasonGroups.map((g) => (
+                  <li key={g.label}>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="min-w-0 truncate font-body text-body-md text-on-surface">
+                        {g.label}
+                      </span>
+                      <span className="shrink-0 font-headline text-label-md tabular-nums text-on-surface">
+                        {g.count} · {g.percent}%
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-container-low">
+                      <div
+                        className="h-full rounded-full bg-error"
+                        style={{ width: `${Math.max(g.percent, 2)}%` }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <ul className="mt-4 flex flex-col gap-gutter-sm">
+                {returnEvents
+                  .slice(0, 5)
+                  .map((ev: Database["public"]["Tables"]["order_events"]["Row"]) => (
+                    <li
+                      key={ev.id}
+                      className="rounded-md border border-outline-variant bg-surface p-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-body text-body-md text-on-surface">{ev.note}</span>
+                        <span className="font-body text-label-sm text-on-surface-variant">
+                          <LocalDate value={ev.created_at} />
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+              </ul>
+            </>
           )}
         </section>
       </div>
