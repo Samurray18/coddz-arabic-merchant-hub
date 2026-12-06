@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { LocalDate } from "@/components/local-date";
 import { IntegrationsIllustration } from "@/components/integrations-illustration";
 import { IntegrationsAppIcon } from "@/components/integrations-app-icons";
@@ -450,6 +451,7 @@ function ApiTab({ storeId }: { storeId: string }) {
   });
 
   const [showCreate, setShowCreate] = useState(false);
+  const createKeyDialogRef = useModalA11y<HTMLDivElement>(showCreate, () => setShowCreate(false));
   const [keyName, setKeyName] = useState("");
   const [creating, setCreating] = useState(false);
   const [newKey, setNewKey] = useState<string | null>(null);
@@ -540,7 +542,7 @@ function ApiTab({ storeId }: { storeId: string }) {
           </p>
         ) : (
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full border-collapse text-right">
+            <table className="w-full border-collapse text-start">
               <thead className="border-b border-outline-variant bg-surface-container-low">
                 <tr>
                   {[
@@ -635,7 +637,7 @@ function ApiTab({ storeId }: { storeId: string }) {
           {t.integrations.fields}
         </h3>
         <div className="mt-2 overflow-x-auto">
-          <table className="w-full border-collapse text-right">
+          <table className="w-full border-collapse text-start">
             <thead className="border-b border-outline-variant bg-surface-container-low">
               <tr>
                 {[
@@ -677,9 +679,19 @@ function ApiTab({ storeId }: { storeId: string }) {
       </section>
 
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl">
-            <h2 className="font-headline text-title-lg text-on-surface">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
+          <div
+            ref={createKeyDialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="integration-create-title"
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl outline-none"
+          >
+            <h2
+              id="integration-create-title"
+              className="font-headline text-title-lg text-on-surface"
+            >
               {t.integrations.createKeyTitle}
             </h2>
             {newKey ? (
@@ -907,6 +919,7 @@ function WebhookTab({ storeId, type }: { storeId: string; type: "shopify" | "woo
 function LogsTab({ storeId }: { storeId: string }) {
   const { t } = useLanguage();
   const [selected, setSelected] = useState<any>(null);
+  const payloadDialogRef = useModalA11y<HTMLDivElement>(Boolean(selected), () => setSelected(null));
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["intake_logs", storeId],
     queryFn: async () => {
@@ -935,7 +948,7 @@ function LogsTab({ storeId }: { storeId: string }) {
           </p>
         ) : (
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full border-collapse text-right">
+            <table className="w-full border-collapse text-start">
               <thead className="border-b border-outline-variant bg-surface-container-low">
                 <tr>
                   {[
@@ -989,15 +1002,26 @@ function LogsTab({ storeId }: { storeId: string }) {
       </section>
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-2xl rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
+          <div
+            ref={payloadDialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="integration-payload-title"
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl outline-none"
+          >
             <div className="flex items-center justify-between">
-              <h2 className="font-headline text-title-lg text-on-surface">
+              <h2
+                id="integration-payload-title"
+                className="font-headline text-title-lg text-on-surface"
+              >
                 {t.integrations.payload}
               </h2>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
+                aria-label={t.integrations.close}
                 className="text-on-surface-variant hover:text-on-surface"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>

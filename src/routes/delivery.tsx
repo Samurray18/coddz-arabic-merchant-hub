@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { CarrierTile } from "@/components/carrier-logo";
 import { isUuid } from "@/lib/utils";
 import { functionErrorMessage } from "@/lib/carrier-errors";
@@ -128,6 +129,7 @@ function DeliveryPage() {
     setTenantId("");
     setFormError(null);
   };
+  const connectDialogRef = useModalA11y<HTMLFormElement>(connectOpen, closeConnect);
 
   const submitConnect = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -145,7 +147,9 @@ function DeliveryPage() {
   };
 
   const statsFor = (name: string) => {
-    const rows = (shipments as any[]).filter((s) => String(s.carrier).toLowerCase() === name.toLowerCase());
+    const rows = (shipments as any[]).filter(
+      (s) => String(s.carrier).toLowerCase() === name.toLowerCase(),
+    );
     const total = rows.length;
     const delivered = rows.filter((s) => s.status === "delivered" || s.collected === true).length;
     const rate = total ? Math.round((delivered / total) * 100) : 0;
@@ -168,7 +172,9 @@ function DeliveryPage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-headline text-title-lg text-on-surface">{t.delivery.subtitle}</h2>
-              <p className="font-body text-label-md text-on-surface-variant">{t.delivery.successRate}</p>
+              <p className="font-body text-label-md text-on-surface-variant">
+                {t.delivery.successRate}
+              </p>
             </div>
             <span className="rounded-full bg-accent-container px-3 py-1 font-headline text-label-md tabular-nums text-on-accent-container">
               {t.delivery.avg} {avgRate}%
@@ -181,7 +187,10 @@ function DeliveryPage() {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <div className="grid min-w-[640px] grid-cols-8 items-end gap-gutter-md pt-4" style={{ height: "9rem" }}>
+              <div
+                className="grid min-w-[640px] grid-cols-8 items-end gap-gutter-md pt-4"
+                style={{ height: "9rem" }}
+              >
                 {rates.map((r) => (
                   <div key={r.name} className="flex h-full flex-col items-center justify-end gap-2">
                     <span className="font-mono text-label-sm tabular-nums text-on-surface-variant">
@@ -212,7 +221,9 @@ function DeliveryPage() {
                   <CarrierTile carrier={c.name} size="md" alt="" />
                   <span
                     className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${
-                      live ? "bg-success-container text-on-success-container" : "bg-surface-container-low text-on-surface-variant"
+                      live
+                        ? "bg-success-container text-on-success-container"
+                        : "bg-surface-container-low text-on-surface-variant"
                     }`}
                   >
                     {live ? t.delivery.connected : t.delivery.ready}
@@ -223,7 +234,9 @@ function DeliveryPage() {
                   <div className="flex items-end justify-between gap-2">
                     <p className="font-body text-label-sm tabular-nums text-on-surface-variant">
                       {total > 0
-                        ? t.delivery.shipmentRate.replace("{count}", String(total)).replace("{rate}", String(rate))
+                        ? t.delivery.shipmentRate
+                            .replace("{count}", String(total))
+                            .replace("{rate}", String(rate))
                         : t.delivery.noShipments}
                     </p>
                     {c.name === ZR_NAME && (
@@ -248,7 +261,7 @@ function DeliveryPage() {
 
       {connectOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeConnect();
           }}
@@ -258,14 +271,18 @@ function DeliveryPage() {
             aria-modal="true"
             aria-labelledby="zr-connect-title"
             onSubmit={submitConnect}
-            className="w-full max-w-md rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-lg"
+            ref={connectDialogRef}
+            tabIndex={-1}
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-lg outline-none"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 id="zr-connect-title" className="font-headline text-title-lg text-on-surface">
                   {t.delivery.connectTitle}
                 </h2>
-                <p className="mt-1 font-body text-body-md text-on-surface-variant">{t.delivery.connectHint}</p>
+                <p className="mt-1 font-body text-body-md text-on-surface-variant">
+                  {t.delivery.connectHint}
+                </p>
               </div>
               <button
                 type="button"
@@ -280,7 +297,9 @@ function DeliveryPage() {
 
             <div className="mt-5 flex flex-col gap-4">
               <label className="flex flex-col gap-1.5">
-                <span className="font-headline text-label-md text-on-surface">{t.delivery.apiKey}</span>
+                <span className="font-headline text-label-md text-on-surface">
+                  {t.delivery.apiKey}
+                </span>
                 <input
                   type="password"
                   autoComplete="off"
@@ -291,7 +310,9 @@ function DeliveryPage() {
                 />
               </label>
               <label className="flex flex-col gap-1.5">
-                <span className="font-headline text-label-md text-on-surface">{t.delivery.tenantId}</span>
+                <span className="font-headline text-label-md text-on-surface">
+                  {t.delivery.tenantId}
+                </span>
                 <input
                   type="text"
                   dir="ltr"

@@ -3,9 +3,15 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
-import { useOrdersByStatus, useShipments, useCreateShipment, useUpdateShipment } from "@/hooks/use-data";
+import {
+  useOrdersByStatus,
+  useShipments,
+  useCreateShipment,
+  useUpdateShipment,
+} from "@/hooks/use-data";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { downloadCsv } from "@/lib/csv";
 import { Money } from "@/components/money";
 import { EmptyState } from "@/components/empty-state";
@@ -41,11 +47,14 @@ function ShipmentsPage() {
   const updateShipment = useUpdateShipment();
 
   const [open, setOpen] = useState(false);
+  const shipmentDialogRef = useModalA11y<HTMLDivElement>(open, () => setOpen(false));
   const [orderId, setOrderId] = useState("");
   const [carrier, setCarrier] = useState("Yalidine");
   const [tracking, setTracking] = useState("");
   const [cod, setCod] = useState("");
-  const [filter, setFilter] = useState<"all" | "stuck" | "pending" | "delivered" | "returned" | "collected">("all");
+  const [filter, setFilter] = useState<
+    "all" | "stuck" | "pending" | "delivered" | "returned" | "collected"
+  >("all");
 
   const isStuck = (s: any) => {
     if (["delivered", "returned", "canceled"].includes(String(s.status))) return false;
@@ -70,8 +79,20 @@ function ShipmentsPage() {
 
   const exportCSV = () => {
     const rows = [
-      [t.shipments.order, t.shipments.carrier, t.shipments.tracking, t.shipments.cod, t.shipments.status],
-      ...shipments.map((s: any) => [s.order_id, s.carrier, s.tracking_number ?? "", String(s.cod_amount), s.status]),
+      [
+        t.shipments.order,
+        t.shipments.carrier,
+        t.shipments.tracking,
+        t.shipments.cod,
+        t.shipments.status,
+      ],
+      ...shipments.map((s: any) => [
+        s.order_id,
+        s.carrier,
+        s.tracking_number ?? "",
+        String(s.cod_amount),
+        s.status,
+      ]),
     ];
     downloadCsv("shipments.csv", rows);
   };
@@ -104,7 +125,9 @@ function ShipmentsPage() {
       <div className="flex flex-col gap-gutter-xl">
         <div className="flex items-center justify-between gap-gutter-md">
           <div>
-            <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">{t.shipments.title}</h1>
+            <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
+              {t.shipments.title}
+            </h1>
             <p className="font-body text-body-md text-on-surface-variant">{t.shipments.subtitle}</p>
           </div>
           <div className="flex shrink-0 items-center gap-gutter-sm">
@@ -128,14 +151,16 @@ function ShipmentsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-gutter-sm">
-          {([
-            ["all", t.orders.allStatuses],
-            ["stuck", t.shipments.stuck],
-            ["pending", statusLabel("pending")],
-            ["delivered", statusLabel("delivered")],
-            ["returned", statusLabel("returned")],
-            ["collected", t.shipments.codCollected],
-          ] as const).map(([key, label]) => (
+          {(
+            [
+              ["all", t.orders.allStatuses],
+              ["stuck", t.shipments.stuck],
+              ["pending", statusLabel("pending")],
+              ["delivered", statusLabel("delivered")],
+              ["returned", statusLabel("returned")],
+              ["collected", t.shipments.codCollected],
+            ] as const
+          ).map(([key, label]) => (
             <button
               key={key}
               type="button"
@@ -162,40 +187,72 @@ function ShipmentsPage() {
           />
         ) : (
           <div className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
-            <table className="w-full min-w-[640px] border-collapse text-right">
+            <table className="w-full min-w-[640px] border-collapse text-start">
               <thead className="border-b border-outline-variant bg-surface-container-low">
                 <tr>
-                  {[t.shipments.order, t.shipments.carrier, t.shipments.tracking, "COD", t.shipments.status, t.shipments.date, t.shipments.actions].map((h) => (
-                    <th key={h} className="px-4 py-3.5 font-body text-label-md text-on-surface-variant">{h}</th>
+                  {[
+                    t.shipments.order,
+                    t.shipments.carrier,
+                    t.shipments.tracking,
+                    "COD",
+                    t.shipments.status,
+                    t.shipments.date,
+                    t.shipments.actions,
+                  ].map((h) => (
+                    <th
+                      key={h}
+                      className="px-4 py-3.5 font-body text-label-md text-on-surface-variant"
+                    >
+                      {h}
+                    </th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
                 {filteredShipments.map((s: any) => (
                   <tr key={s.id}>
-                    <td className="px-4 py-3.5 font-mono text-mono-md tabular-nums text-on-surface">#{s.order_id?.slice(0, 8)}</td>
+                    <td className="px-4 py-3.5 font-mono text-mono-md tabular-nums text-on-surface">
+                      #{s.order_id?.slice(0, 8)}
+                    </td>
                     <td className="px-4 py-3.5 font-body text-body-md text-on-surface">
                       <span className="flex items-center gap-2">
                         <CarrierTile carrier={String(s.carrier ?? "")} size="xs" alt="" />
                         <span>{s.carrier}</span>
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant" dir="ltr">{s.tracking_number || "—"}</td>
+                    <td
+                      className="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant"
+                      dir="ltr"
+                    >
+                      {s.tracking_number || "—"}
+                    </td>
                     <td className="px-4 py-3.5 font-headline text-label-lg tabular-nums text-on-surface">
                       <div className="flex flex-col gap-1">
                         <Money value={Number(s.cod_amount)} />
-                        {s.collected && <span className="w-fit rounded-full bg-accent-container px-2 py-0.5 font-body text-label-sm text-on-accent-container">{t.shipments.collected}</span>}
+                        {s.collected && (
+                          <span className="w-fit rounded-full bg-accent-container px-2 py-0.5 font-body text-label-sm text-on-accent-container">
+                            {t.shipments.collected}
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="flex flex-wrap gap-1">
-                        <span className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${STATUS_CLASS[s.status] ?? "bg-surface-container-low text-on-surface-variant"}`}>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 font-body text-label-sm ${STATUS_CLASS[s.status] ?? "bg-surface-container-low text-on-surface-variant"}`}
+                        >
                           {statusLabel(s.status)}
                         </span>
-                        {isStuck(s) && <span className="rounded-full bg-warning-container px-2 py-0.5 font-body text-label-sm text-on-warning-container">{t.shipments.stuck}</span>}
+                        {isStuck(s) && (
+                          <span className="rounded-full bg-warning-container px-2 py-0.5 font-body text-label-sm text-on-warning-container">
+                            {t.shipments.stuck}
+                          </span>
+                        )}
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 font-body text-label-sm text-on-surface-variant"><LocalDate value={s.created_at} /></td>
+                    <td className="px-4 py-3.5 font-body text-label-sm text-on-surface-variant">
+                      <LocalDate value={s.created_at} />
+                    </td>
                     <td className="px-4 py-3.5">
                       <div className="flex flex-wrap gap-gutter-xs">
                         <button
@@ -207,7 +264,13 @@ function ShipmentsPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => updateShipment.mutate({ id: s.id, status: "delivered", collected: true })}
+                          onClick={() =>
+                            updateShipment.mutate({
+                              id: s.id,
+                              status: "delivered",
+                              collected: true,
+                            })
+                          }
                           className="rounded-md bg-accent-container px-2.5 py-1.5 font-headline text-label-sm text-on-accent-container"
                         >
                           {t.shipments.deliver}
@@ -229,12 +292,23 @@ function ShipmentsPage() {
         )}
 
         {open && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl">
-              <h2 className="font-headline text-title-lg text-on-surface">{t.shipments.new}</h2>
+          <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
+            <div
+              ref={shipmentDialogRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="shipment-new-title"
+              className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-xl outline-none"
+            >
+              <h2 id="shipment-new-title" className="font-headline text-title-lg text-on-surface">
+                {t.shipments.new}
+              </h2>
               <div className="mt-4 flex flex-col gap-gutter-md">
                 <label className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-on-surface-variant">{t.shipments.order}</span>
+                  <span className="font-body text-label-md text-on-surface-variant">
+                    {t.shipments.order}
+                  </span>
                   <select
                     value={orderId}
                     onChange={(e) => setOrderId(e.target.value)}
@@ -249,19 +323,34 @@ function ShipmentsPage() {
                   </select>
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-on-surface-variant">{t.shipments.carrier}</span>
+                  <span className="font-body text-label-md text-on-surface-variant">
+                    {t.shipments.carrier}
+                  </span>
                   <select
                     value={carrier}
                     onChange={(e) => setCarrier(e.target.value)}
                     className="w-full rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none"
                   >
-                    {["Yalidine", "ZR Express", "DHD", "Noest", "Maystro", "Procolis", "Ecotrack", "Guepex"].map((c) => (
-                      <option key={c} value={c}>{c}</option>
+                    {[
+                      "Yalidine",
+                      "ZR Express",
+                      "DHD",
+                      "Noest",
+                      "Maystro",
+                      "Procolis",
+                      "Ecotrack",
+                      "Guepex",
+                    ].map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
                     ))}
                   </select>
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-on-surface-variant">{t.shipments.trackingNumber}</span>
+                  <span className="font-body text-label-md text-on-surface-variant">
+                    {t.shipments.trackingNumber}
+                  </span>
                   <input
                     value={tracking}
                     onChange={(e) => setTracking(e.target.value)}
@@ -269,7 +358,9 @@ function ShipmentsPage() {
                   />
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-on-surface-variant">{t.shipments.codAmount}</span>
+                  <span className="font-body text-label-md text-on-surface-variant">
+                    {t.shipments.codAmount}
+                  </span>
                   <input
                     type="number"
                     value={cod}

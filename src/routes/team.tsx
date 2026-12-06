@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import {
   useCancelTeamInvite,
   useCreateTeamInvite,
@@ -62,6 +63,7 @@ export function TeamPage() {
 
   const [filter, setFilter] = useState<TeamMemberFilter>("all");
   const [inviteOpen, setInviteOpen] = useState(false);
+  const inviteDialogRef = useModalA11y<HTMLDivElement>(inviteOpen, () => setInviteOpen(false));
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<TeamInviteRole>("agent");
   const [inviteError, setInviteError] = useState("");
@@ -88,7 +90,10 @@ export function TeamPage() {
 
   const confirmationsByUser = new Map<string, number>();
   for (const o of orders as any[]) {
-    if (o.assigned_to && (o.status === "confirmed" || o.status === "shipped" || o.status === "delivered")) {
+    if (
+      o.assigned_to &&
+      (o.status === "confirmed" || o.status === "shipped" || o.status === "delivered")
+    ) {
       confirmationsByUser.set(o.assigned_to, (confirmationsByUser.get(o.assigned_to) ?? 0) + 1);
     }
   }
@@ -103,7 +108,10 @@ export function TeamPage() {
     phone: user?.email ?? "",
     status: "active",
     tone: "primary",
-    metric: ownerConfirmations > 0 ? t.team.confirmationsCount.replace("{count}", String(ownerConfirmations)) : undefined,
+    metric:
+      ownerConfirmations > 0
+        ? t.team.confirmationsCount.replace("{count}", String(ownerConfirmations))
+        : undefined,
   });
   for (const invite of invites) {
     members.push({
@@ -190,8 +198,12 @@ export function TeamPage() {
         <section className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-3 items-stretch">
           <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
             <div className="flex flex-col gap-1">
-              <span className="font-body text-label-md text-on-surface-variant">{t.team.totalMembers}</span>
-              <span className="font-headline text-headline-md tabular-nums text-on-surface">{t.team.membersCount.replace("{count}", String(total))}</span>
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.team.totalMembers}
+              </span>
+              <span className="font-headline text-headline-md tabular-nums text-on-surface">
+                {t.team.membersCount.replace("{count}", String(total))}
+              </span>
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-md bg-primary-container text-on-primary-container">
               <span className="material-symbols-outlined text-[20px]">group</span>
@@ -199,8 +211,12 @@ export function TeamPage() {
           </article>
           <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
             <div className="flex flex-col gap-1">
-              <span className="font-body text-label-md text-on-surface-variant">{t.team.activeAgents}</span>
-              <span className="font-headline text-headline-md tabular-nums text-primary">{t.team.activeAgentsCount.replace("{count}", String(activeAgents))}</span>
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.team.activeAgents}
+              </span>
+              <span className="font-headline text-headline-md tabular-nums text-primary">
+                {t.team.activeAgentsCount.replace("{count}", String(activeAgents))}
+              </span>
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-md bg-accent-container text-on-accent-container">
               <span className="material-symbols-outlined text-[20px]">support_agent</span>
@@ -208,9 +224,13 @@ export function TeamPage() {
           </article>
           <article className="flex h-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
             <div className="flex flex-col gap-1">
-              <span className="font-body text-label-md text-on-surface-variant">{t.team.pendingInvites}</span>
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.team.pendingInvites}
+              </span>
               <span className="font-headline text-headline-md tabular-nums text-warning">
-                {pending === 1 ? t.team.oneInvite : t.team.invitesCount.replace("{count}", String(pending))}
+                {pending === 1
+                  ? t.team.oneInvite
+                  : t.team.invitesCount.replace("{count}", String(pending))}
               </span>
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-md bg-warning-container text-on-warning-container">
@@ -261,7 +281,9 @@ export function TeamPage() {
               className="flex h-full items-center justify-between gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm"
             >
               <div className="flex items-center gap-gutter-md">
-                <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-headline text-title-md ${toneClass(m.tone)}`}>
+                <span
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-headline text-title-md ${toneClass(m.tone)}`}
+                >
                   {initials(m.name, t.team.initialFallback)}
                 </span>
                 <div className="flex flex-col gap-1">
@@ -276,14 +298,25 @@ export function TeamPage() {
                       </span>
                     )}
                   </div>
-                  <span className="font-mono text-mono-md tabular-nums text-on-surface-variant" dir="ltr">{m.phone}</span>
+                  <span
+                    className="font-mono text-mono-md tabular-nums text-on-surface-variant"
+                    dir="ltr"
+                  >
+                    {m.phone}
+                  </span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 {m.metric ? (
-                  <span className="font-headline text-label-md tabular-nums text-primary">{m.metric} {t.team.today}</span>
+                  <span className="font-headline text-label-md tabular-nums text-primary">
+                    {m.metric} {t.team.today}
+                  </span>
                 ) : (
-                  <span className={`rounded-full px-3 py-1 font-body text-label-sm ${statusBadge(m)}`}>{statusLabel(m)}</span>
+                  <span
+                    className={`rounded-full px-3 py-1 font-body text-label-sm ${statusBadge(m)}`}
+                  >
+                    {statusLabel(m)}
+                  </span>
                 )}
                 {canManage && m.inviteId && m.status === "pending" && (
                   <button
@@ -305,16 +338,24 @@ export function TeamPage() {
 
       {inviteOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="team-invite-title"
         >
-          <div className="w-full max-w-md rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl">
+          <div
+            ref={inviteDialogRef}
+            tabIndex={-1}
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-xl outline-none"
+          >
             <div className="flex items-start justify-between gap-gutter-md">
               <div className="flex flex-col gap-1">
-                <h2 id="team-invite-title" className="font-headline text-title-lg text-on-surface">{t.team.inviteDialogTitle}</h2>
-                <p className="font-body text-body-md text-on-surface-variant">{t.team.inviteDialogSub}</p>
+                <h2 id="team-invite-title" className="font-headline text-title-lg text-on-surface">
+                  {t.team.inviteDialogTitle}
+                </h2>
+                <p className="font-body text-body-md text-on-surface-variant">
+                  {t.team.inviteDialogSub}
+                </p>
               </div>
               <button
                 type="button"
@@ -328,7 +369,9 @@ export function TeamPage() {
 
             <div className="mt-5 flex flex-col gap-gutter-md">
               <label className="flex flex-col gap-1.5">
-                <span className="font-headline text-label-md text-on-surface">{t.team.inviteEmail}</span>
+                <span className="font-headline text-label-md text-on-surface">
+                  {t.team.inviteEmail}
+                </span>
                 <input
                   type="email"
                   dir="ltr"
@@ -343,7 +386,9 @@ export function TeamPage() {
               </label>
 
               <label className="flex flex-col gap-1.5">
-                <span className="font-headline text-label-md text-on-surface">{t.team.inviteRole}</span>
+                <span className="font-headline text-label-md text-on-surface">
+                  {t.team.inviteRole}
+                </span>
                 <select
                   value={inviteRole}
                   onChange={(event) => setInviteRole(event.target.value as TeamInviteRole)}
