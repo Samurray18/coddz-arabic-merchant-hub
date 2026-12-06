@@ -115,16 +115,26 @@ function AnalyticsPage() {
   const statsNetProfit = Number(stats?.net_profit ?? 0);
   const statsExpenses = Number(stats?.expenses ?? totalExpenses);
   const statsAdSpend = Number(stats?.ad_spend ?? totalAdSpend);
-  const statsProductCosts = Math.max(0, statsRevenue - statsExpenses - statsAdSpend - statsNetProfit);
-  const topProducts = [...orders.reduce((map, order) => {
-    const name = String(order.product ?? "").split("+")[0]?.trim() || "—";
-    const cur = map.get(name) ?? { name, revenue: 0, count: 0, delivered: 0 };
-    cur.count += 1;
-    cur.revenue += Number(order.amount ?? 0);
-    if (order.status === "delivered") cur.delivered += 1;
-    map.set(name, cur);
-    return map;
-  }, new Map<string, { name: string; revenue: number; count: number; delivered: number }>()).values()]
+  const statsProductCosts = Math.max(
+    0,
+    statsRevenue - statsExpenses - statsAdSpend - statsNetProfit,
+  );
+  const topProducts = [
+    ...orders
+      .reduce((map, order) => {
+        const name =
+          String(order.product ?? "")
+            .split("+")[0]
+            ?.trim() || "—";
+        const cur = map.get(name) ?? { name, revenue: 0, count: 0, delivered: 0 };
+        cur.count += 1;
+        cur.revenue += Number(order.amount ?? 0);
+        if (order.status === "delivered") cur.delivered += 1;
+        map.set(name, cur);
+        return map;
+      }, new Map<string, { name: string; revenue: number; count: number; delivered: number }>())
+      .values(),
+  ]
     .sort((a, b) => b.revenue - a.revenue)
     .slice(0, 5);
 
@@ -202,7 +212,9 @@ function AnalyticsPage() {
             </span>
           </article>
           <article className="flex h-full flex-col gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
-            <span className="font-body text-label-md text-on-surface-variant">{t.analytics.returnRate}</span>
+            <span className="font-body text-label-md text-on-surface-variant">
+              {t.analytics.returnRate}
+            </span>
             <span className="font-headline text-headline-md tabular-nums text-warning">
               {returnRate.toFixed(1)}%
             </span>
@@ -222,12 +234,15 @@ function AnalyticsPage() {
             </span>
           </article>
           <article className="flex h-full flex-col gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
-            <span className="font-body text-label-md text-on-surface-variant">{t.analytics.netProfit}</span>
+            <span className="font-body text-label-md text-on-surface-variant">
+              {t.analytics.netProfit}
+            </span>
             <span className="font-headline text-headline-md tabular-nums text-primary">
               <Money value={kpis.netProfit} />
             </span>
             <span className="font-body text-label-sm tabular-nums text-on-surface-variant">
-              {t.analytics.revenueLabel} <Money value={Number(stats?.revenue ?? revenue)} /> • {t.analytics.expensesLabel}{" "}
+              {t.analytics.revenueLabel} <Money value={Number(stats?.revenue ?? revenue)} /> •{" "}
+              {t.analytics.expensesLabel}{" "}
               <Money value={Number(stats?.expenses ?? 0) + Number(stats?.ad_spend ?? 0)} />
             </span>
           </article>
@@ -291,7 +306,9 @@ function AnalyticsPage() {
                       tickFormatter={(value) => `${Math.round(value / 1000)}k`}
                     />
                     <ChartTooltip
-                      content={<ChartTooltipContent formatter={(val) => formatDA(Number(val), lang)} />}
+                      content={
+                        <ChartTooltipContent formatter={(val) => formatDA(Number(val), lang)} />
+                      }
                     />
                     <Area
                       type="monotone"
@@ -308,7 +325,9 @@ function AnalyticsPage() {
 
             <article className="flex h-full flex-col justify-between gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
               <div>
-                <h2 className="font-headline text-title-lg text-on-surface">{t.analytics.topWilayas}</h2>
+                <h2 className="font-headline text-title-lg text-on-surface">
+                  {t.analytics.topWilayas}
+                </h2>
                 <p className="font-body text-body-md text-on-surface-variant">
                   {t.analytics.topWilayasSub}
                 </p>
@@ -363,37 +382,72 @@ function AnalyticsPage() {
             <div className="mt-4 flex flex-col gap-3">
               {[
                 { label: t.analytics.revenueLabel, value: statsRevenue, tone: "text-on-surface" },
-                { label: t.analytics.productCosts, value: statsProductCosts, tone: "text-on-surface-variant" },
-                { label: t.analytics.expensesLabel, value: statsExpenses, tone: "text-on-surface-variant" },
-                { label: t.analytics.adSpend, value: statsAdSpend, tone: "text-on-surface-variant" },
-                { label: t.analytics.netProfit, value: statsNetProfit, tone: statsNetProfit >= 0 ? "text-primary" : "text-error" },
+                {
+                  label: t.analytics.productCosts,
+                  value: statsProductCosts,
+                  tone: "text-on-surface-variant",
+                },
+                {
+                  label: t.analytics.expensesLabel,
+                  value: statsExpenses,
+                  tone: "text-on-surface-variant",
+                },
+                {
+                  label: t.analytics.adSpend,
+                  value: statsAdSpend,
+                  tone: "text-on-surface-variant",
+                },
+                {
+                  label: t.analytics.netProfit,
+                  value: statsNetProfit,
+                  tone: statsNetProfit >= 0 ? "text-primary" : "text-error",
+                },
               ].map((row) => (
-                <div key={row.label} className="flex items-center justify-between gap-3 border-b border-outline-variant/60 pb-2 last:border-0 last:pb-0">
-                  <span className="font-body text-body-md text-on-surface-variant">{row.label}</span>
-                  <span className={`font-headline text-label-lg tabular-nums ${row.tone}`}><Money value={row.value} /></span>
+                <div
+                  key={row.label}
+                  className="flex items-center justify-between gap-3 border-b border-outline-variant/60 pb-2 last:border-0 last:pb-0"
+                >
+                  <span className="font-body text-body-md text-on-surface-variant">
+                    {row.label}
+                  </span>
+                  <span className={`font-headline text-label-lg tabular-nums ${row.tone}`}>
+                    <Money value={row.value} />
+                  </span>
                 </div>
               ))}
             </div>
           </article>
 
           <article className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
-            <h2 className="font-headline text-title-lg text-on-surface">{t.analytics.topProducts}</h2>
+            <h2 className="font-headline text-title-lg text-on-surface">
+              {t.analytics.topProducts}
+            </h2>
             <p className="font-body text-body-md text-on-surface-variant">
               {t.analytics.topProductsSub}
             </p>
             {topProducts.length === 0 ? (
-              <p className="mt-4 font-body text-body-md text-on-surface-variant">{t.analytics.noData}</p>
+              <p className="mt-4 font-body text-body-md text-on-surface-variant">
+                {t.analytics.noData}
+              </p>
             ) : (
               <ul className="mt-4 flex flex-col gap-3">
                 {topProducts.map((product) => (
-                  <li key={product.name} className="flex items-center justify-between gap-3 border-b border-outline-variant/60 pb-2 last:border-0 last:pb-0">
+                  <li
+                    key={product.name}
+                    className="flex items-center justify-between gap-3 border-b border-outline-variant/60 pb-2 last:border-0 last:pb-0"
+                  >
                     <div className="min-w-0">
-                      <p className="truncate font-body text-body-md text-on-surface">{product.name}</p>
+                      <p className="truncate font-body text-body-md text-on-surface">
+                        {product.name}
+                      </p>
                       <p className="font-body text-label-sm text-on-surface-variant">
-                        {product.count} {t.analytics.ordersLabel.toLowerCase()} • {product.delivered} {t.analytics.deliveredLabel}
+                        {product.count} {t.analytics.ordersLabel.toLowerCase()} •{" "}
+                        {product.delivered} {t.analytics.deliveredLabel}
                       </p>
                     </div>
-                    <span className="shrink-0 font-headline text-label-lg tabular-nums text-primary"><Money value={product.revenue} /></span>
+                    <span className="shrink-0 font-headline text-label-lg tabular-nums text-primary">
+                      <Money value={product.revenue} />
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -404,10 +458,15 @@ function AnalyticsPage() {
         <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
           <h2 className="font-headline text-title-lg text-on-surface">{t.analytics.returns}</h2>
           <p className="font-body text-body-md text-on-surface-variant">
-            {t.analytics.returnsCount.replace("{count}", String(orders.filter((o) => o.status === "returned").length))}
+            {t.analytics.returnsCount.replace(
+              "{count}",
+              String(orders.filter((o) => o.status === "returned").length),
+            )}
           </p>
           {returnEvents.length === 0 ? (
-            <p className="mt-3 font-body text-body-md text-on-surface-variant">{t.analytics.noReturns}</p>
+            <p className="mt-3 font-body text-body-md text-on-surface-variant">
+              {t.analytics.noReturns}
+            </p>
           ) : (
             <ul className="mt-3 flex flex-col gap-gutter-sm">
               {returnEvents.map((ev: Database["public"]["Tables"]["order_events"]["Row"]) => (

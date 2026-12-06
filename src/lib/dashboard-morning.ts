@@ -160,7 +160,9 @@ export function buildAttentionItems({
   const pendingOrders = orders.filter((order) => order.status === "new");
   const oldest = pendingOrders.reduce<Order | null>((current, order) => {
     if (!current) return order;
-    return parseOrderDate(order, now).getTime() < parseOrderDate(current, now).getTime() ? order : current;
+    return parseOrderDate(order, now).getTime() < parseOrderDate(current, now).getTime()
+      ? order
+      : current;
   }, null);
   const oldestDetail = oldest
     ? copy.oldestWaiting.replace("{count}", String(orderAgeMinutes(oldest, now)))
@@ -280,7 +282,9 @@ export function buildDailySeries(
     sales: Math.round(bucket.sales),
     profit: Math.round(bucket.profit),
     confirmRate: bucket.total ? confirmRateFromCounts(bucket.counts) : 0,
-    deliveryRate: bucket.total ? Math.round((bucket.counts.delivered / bucket.total) * 1000) / 10 : 0,
+    deliveryRate: bucket.total
+      ? Math.round((bucket.counts.delivered / bucket.total) * 1000) / 10
+      : 0,
     returnRate: bucket.total ? Math.round((bucket.counts.returned / bucket.total) * 1000) / 10 : 0,
   }));
 }
@@ -306,7 +310,11 @@ export function buildCollection(orders: Order[], shipments: any[]): CollectionSu
       const amount = Number(order.amount ?? 0);
       if (order.status === "delivered") {
         collected += amount;
-      } else if (order.status === "new" || order.status === "confirmed" || order.status === "shipped") {
+      } else if (
+        order.status === "new" ||
+        order.status === "confirmed" ||
+        order.status === "shipped"
+      ) {
         pending += amount;
         const carrier = String(order.carrier ?? "").trim() || "—";
         carrierMap.set(carrier, (carrierMap.get(carrier) ?? 0) + amount);
@@ -387,9 +395,9 @@ export function buildActivities({
 
   for (const event of events) {
     if (event.type !== "status_change" || event.to_status !== "confirmed") continue;
-    const number = orderById.get(String(event.order_id))?.number ?? String(event.order_id).slice(0, 8);
-    const actor =
-      (event.user_id ? profileById.get(String(event.user_id)) : "") || copy.teamActor;
+    const number =
+      orderById.get(String(event.order_id))?.number ?? String(event.order_id).slice(0, 8);
+    const actor = (event.user_id ? profileById.get(String(event.user_id)) : "") || copy.teamActor;
     const created = new Date(String(event.created_at ?? ""));
     activities.push({
       id: String(event.id ?? `${event.order_id}-${event.created_at}`),

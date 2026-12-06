@@ -1,7 +1,13 @@
 import { useLanguage } from "@/hooks/use-language";
 import { formatDate, type Lang3 } from "@/lib/coddz";
 
-export function LocalDate({ value, className }: { value: string | Date | null | undefined; className?: string }) {
+export function LocalDate({
+  value,
+  className,
+}: {
+  value: string | Date | null | undefined;
+  className?: string;
+}) {
   const { lang } = useLanguage();
   const l = (lang as Lang3) || "ar";
   return (

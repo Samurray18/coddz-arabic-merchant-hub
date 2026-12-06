@@ -33,7 +33,10 @@ export function algeriaDateISO(date: Date = new Date()): string {
 }
 
 /** Inclusive timestamp bounds for an Algeria calendar-day range. */
-export function algeriaRangeBounds(range: { from: string; to: string }): { from: string; to: string } {
+export function algeriaRangeBounds(range: { from: string; to: string }): {
+  from: string;
+  to: string;
+} {
   return {
     from: `${range.from}T00:00:00${ALGERIA_UTC_OFFSET}`,
     to: `${range.to}T23:59:59.999999${ALGERIA_UTC_OFFSET}`,

@@ -5,7 +5,8 @@ import { AuthContext, type AuthContextValue } from "@/lib/auth-context";
 import { LanguageProvider } from "@/hooks/use-language";
 
 vi.mock("@tanstack/react-router", async () => {
-  const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
+  const actual =
+    await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
   return {
     ...actual,
     useNavigate: () => vi.fn(),
@@ -73,7 +74,8 @@ vi.mock("@/integrations/supabase/client", () => {
         insert: () => chain,
         update: () => chain,
         delete: () => chain,
-        then: (resolve: any, reject: any) => Promise.resolve({ data: rows, error: null }).then(resolve, reject),
+        then: (resolve: any, reject: any) =>
+          Promise.resolve({ data: rows, error: null }).then(resolve, reject),
       };
       return chain;
     },
@@ -135,14 +137,18 @@ describe("Localized display components in order surfaces", () => {
     fireEvent.click(viewButton);
 
     const drawer = await screen.findByRole("dialog");
-    const amount = Array.from(drawer.querySelectorAll("bdi")).find((el) => /345/.test(el.textContent ?? ""));
+    const amount = Array.from(drawer.querySelectorAll("bdi")).find((el) =>
+      /345/.test(el.textContent ?? ""),
+    );
     expect(amount?.tagName).toBe("BDI");
     expect(amount?.getAttribute("dir")).toBe("rtl");
     expect(amount?.textContent).toContain("دج");
 
     let eventDate: HTMLElement | undefined;
     await waitFor(() => {
-      eventDate = Array.from(drawer.querySelectorAll("bdi")).find((el) => /2026/.test(el.textContent ?? ""));
+      eventDate = Array.from(drawer.querySelectorAll("bdi")).find((el) =>
+        /2026/.test(el.textContent ?? ""),
+      );
       expect(eventDate).toBeDefined();
     });
     expect(eventDate?.tagName).toBe("BDI");
@@ -154,7 +160,10 @@ describe("Localized display components in order surfaces", () => {
     renderPage(Page);
 
     await waitFor(() => expect(screen.getAllByText(/345/).length).toBeGreaterThan(0));
-    const amount = screen.getAllByText(/345/).map((el) => el.closest("bdi")).find(Boolean);
+    const amount = screen
+      .getAllByText(/345/)
+      .map((el) => el.closest("bdi"))
+      .find(Boolean);
     expect(amount?.tagName).toBe("BDI");
     expect(amount?.getAttribute("dir")).toBe("rtl");
     expect(amount?.textContent).toContain("دج");

@@ -8,7 +8,8 @@ const inviteInserts: any[] = [];
 const tables: Record<string, any[]> = {};
 
 vi.mock("@tanstack/react-router", async () => {
-  const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
+  const actual =
+    await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
   return {
     ...actual,
     useNavigate: () => vi.fn(),

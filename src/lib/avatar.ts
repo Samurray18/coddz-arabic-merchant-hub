@@ -9,7 +9,11 @@ export function initials(name: string, lang: Lang = "ar"): string {
   return trimmed.charAt(0).toUpperCase();
 }
 
-export function customerSegment(c: { orders: number; returned: number; blacklisted: boolean }): CustomerSegment {
+export function customerSegment(c: {
+  orders: number;
+  returned: number;
+  blacklisted: boolean;
+}): CustomerSegment {
   if (c.blacklisted) return "blacklisted";
   if (c.orders >= 2 && c.orders > 0 && c.returned / c.orders >= 0.4) return "risk";
   if (c.orders >= 2) return "repeat";

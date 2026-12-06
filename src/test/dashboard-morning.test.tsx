@@ -155,7 +155,10 @@ describe("Dashboard exactness with more than 50 orders", () => {
     const orders = makeOrders(60);
     const summary = buildCollection(orders, []);
     const total = orders
-      .filter((order) => order.status === "new" || order.status === "confirmed" || order.status === "shipped")
+      .filter(
+        (order) =>
+          order.status === "new" || order.status === "confirmed" || order.status === "shipped",
+      )
       .reduce((sum, order) => sum + Number(order.amount ?? 0), 0);
     expect(summary.pending).toBe(total);
     expect(summary.carriers.length).toBeGreaterThan(0);
@@ -164,9 +167,22 @@ describe("Dashboard exactness with more than 50 orders", () => {
   it("uses aggregate pending count instead of loaded order length", () => {
     const orders = makeOrders(60);
     const stats = {
-      orders_by_status: { new: 70, confirmed: 5, shipped: 10, delivered: 20, returned: 2, canceled: 3 },
+      orders_by_status: {
+        new: 70,
+        confirmed: 5,
+        shipped: 10,
+        delivered: 20,
+        returned: 2,
+        canceled: 3,
+      },
     };
-    const items = buildAttentionItems({ stats, orders, products: [], copy: getStoredT().dashboard.morning, now: new Date("2026-11-30T12:00:00.000Z") });
+    const items = buildAttentionItems({
+      stats,
+      orders,
+      products: [],
+      copy: getStoredT().dashboard.morning,
+      now: new Date("2026-11-30T12:00:00.000Z"),
+    });
     const pending = items.find((item) => item.key === "confirm");
     expect(pending?.count).toBe(70);
   });

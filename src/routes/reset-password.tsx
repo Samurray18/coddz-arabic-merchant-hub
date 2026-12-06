@@ -65,16 +65,25 @@ function ResetPasswordPage() {
         <CardHeader className="text-center space-y-4">
           <div className="flex items-center justify-center gap-2">
             <BrandMark size={40} />
-            <span className="font-display text-title-lg text-on-surface" style={{ fontWeight: 800 }}>{brand}</span>
+            <span
+              className="font-display text-title-lg text-on-surface"
+              style={{ fontWeight: 800 }}
+            >
+              {brand}
+            </span>
           </div>
-          <CardTitle className="font-headline text-headline-md text-on-surface">{t.auth.resetTitle}</CardTitle>
+          <CardTitle className="font-headline text-headline-md text-on-surface">
+            {t.auth.resetTitle}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
             <Label>{t.auth.newPassword}</Label>
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
-          {error && <div className="text-sm text-error bg-error-container/40 rounded-md p-2">{error}</div>}
+          {error && (
+            <div className="text-sm text-error bg-error-container/40 rounded-md p-2">{error}</div>
+          )}
           {message && <div className="text-sm text-primary">{message}</div>}
           <Button className="w-full" onClick={handleUpdate} disabled={loading}>
             {loading ? "..." : t.auth.updatePasswordBtn}

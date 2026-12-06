@@ -12,7 +12,11 @@ interface WorkflowIllustrationProps {
  * Locally drawn illustrations for the three workflow cards. They replace the
  * remote Stitch image URLs so the artwork always renders, including offline.
  */
-export function WorkflowIllustration({ variant, title, className = "" }: WorkflowIllustrationProps) {
+export function WorkflowIllustration({
+  variant,
+  title,
+  className = "",
+}: WorkflowIllustrationProps) {
   const rawId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const gradientId = `workflow-${variant}-${rawId}`;
 
@@ -100,12 +104,50 @@ function ConnectScene({ gradientId }: { gradientId: string }) {
       />
       <rect x="193" y="36" width="82" height="18" rx="6" fill="var(--color-primary-container)" />
       <circle cx="203" cy="45" r="4" fill="var(--color-primary)" />
-      <rect x="212" y="43" width="45" height="4" rx="2" fill="var(--color-primary)" opacity="0.45" />
-      <rect x="193" y="63" width="82" height="20" rx="5" fill="var(--color-surface-container-low)" />
-      <rect x="199" y="70" width="28" height="5" rx="2.5" fill="var(--color-primary)" opacity="0.3" />
+      <rect
+        x="212"
+        y="43"
+        width="45"
+        height="4"
+        rx="2"
+        fill="var(--color-primary)"
+        opacity="0.45"
+      />
+      <rect
+        x="193"
+        y="63"
+        width="82"
+        height="20"
+        rx="5"
+        fill="var(--color-surface-container-low)"
+      />
+      <rect
+        x="199"
+        y="70"
+        width="28"
+        height="5"
+        rx="2.5"
+        fill="var(--color-primary)"
+        opacity="0.3"
+      />
       <rect x="245" y="69" width="24" height="7" rx="3.5" fill="var(--color-accent-container)" />
-      <rect x="193" y="89" width="82" height="20" rx="5" fill="var(--color-surface-container-low)" />
-      <rect x="199" y="96" width="34" height="5" rx="2.5" fill="var(--color-primary)" opacity="0.3" />
+      <rect
+        x="193"
+        y="89"
+        width="82"
+        height="20"
+        rx="5"
+        fill="var(--color-surface-container-low)"
+      />
+      <rect
+        x="199"
+        y="96"
+        width="34"
+        height="5"
+        rx="2.5"
+        fill="var(--color-primary)"
+        opacity="0.3"
+      />
       <rect x="245" y="95" width="24" height="7" rx="3.5" fill="var(--color-success-container)" />
       <circle cx="268" cy="121" r="11" fill="var(--color-primary)" />
       <path
@@ -124,17 +166,57 @@ function ConfirmScene({ gradientId }: { gradientId: string }) {
   return (
     <g>
       <circle cx="62" cy="62" r="19" fill="var(--color-primary-container)" />
-      <path d="M43 64 A19 19 0 0 1 81 64" stroke="var(--color-primary)" strokeWidth="4" fill="none" />
+      <path
+        d="M43 64 A19 19 0 0 1 81 64"
+        stroke="var(--color-primary)"
+        strokeWidth="4"
+        fill="none"
+      />
       <circle cx="43" cy="67" r="4.5" fill="var(--color-primary)" />
       <circle cx="81" cy="67" r="4.5" fill="var(--color-primary)" />
       <path d="M43 72 V82 Q43 88 49 88" stroke="var(--color-primary)" strokeWidth="3" fill="none" />
       <path d="M81 72 V82 Q81 88 75 88" stroke="var(--color-primary)" strokeWidth="3" fill="none" />
-      <rect x="29" y="92" width="66" height="36" rx="9" fill="var(--color-surface)" stroke="var(--color-outline-variant)" />
-      <path d="M40 104 H84" stroke="var(--color-primary)" strokeWidth="4" strokeLinecap="round" opacity="0.35" />
-      <path d="M40 114 H70" stroke="var(--color-primary)" strokeWidth="4" strokeLinecap="round" opacity="0.2" />
-      <rect x="98" y="48" width="62" height="34" rx="9" fill="#FFFFFF" stroke="var(--color-outline-variant)" />
+      <rect
+        x="29"
+        y="92"
+        width="66"
+        height="36"
+        rx="9"
+        fill="var(--color-surface)"
+        stroke="var(--color-outline-variant)"
+      />
+      <path
+        d="M40 104 H84"
+        stroke="var(--color-primary)"
+        strokeWidth="4"
+        strokeLinecap="round"
+        opacity="0.35"
+      />
+      <path
+        d="M40 114 H70"
+        stroke="var(--color-primary)"
+        strokeWidth="4"
+        strokeLinecap="round"
+        opacity="0.2"
+      />
+      <rect
+        x="98"
+        y="48"
+        width="62"
+        height="34"
+        rx="9"
+        fill="#FFFFFF"
+        stroke="var(--color-outline-variant)"
+      />
       <path d="M110 82 L106 91 L120 82 Z" fill="#FFFFFF" stroke="var(--color-outline-variant)" />
-      <path d="M119 65 L125 71 L137 57" stroke="var(--color-primary)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path
+        d="M119 65 L125 71 L137 57"
+        stroke="var(--color-primary)"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
 
       <FlowArrow />
 
@@ -154,8 +236,21 @@ function ConfirmScene({ gradientId }: { gradientId: string }) {
       <circle cx="207" cy="119" r="4" fill="var(--color-surface)" />
       <circle cx="268" cy="119" r="9" fill="var(--color-on-surface)" />
       <circle cx="268" cy="119" r="4" fill="var(--color-surface)" />
-      <path d="M200 92 H230" stroke="var(--color-primary)" strokeWidth="3" strokeLinecap="round" opacity="0.4" />
-      <path d="M252 90 L258 96 L270 82" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path
+        d="M200 92 H230"
+        stroke="var(--color-primary)"
+        strokeWidth="3"
+        strokeLinecap="round"
+        opacity="0.4"
+      />
+      <path
+        d="M252 90 L258 96 L270 82"
+        stroke="#FFFFFF"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
     </g>
   );
 }
@@ -187,16 +282,51 @@ function TrackScene({ gradientId }: { gradientId: string }) {
         strokeLinejoin="round"
         fill="none"
       />
-      <circle cx="119" cy="55" r="4.5" fill="var(--color-primary)" stroke="#FFFFFF" strokeWidth="2" />
+      <circle
+        cx="119"
+        cy="55"
+        r="4.5"
+        fill="var(--color-primary)"
+        stroke="#FFFFFF"
+        strokeWidth="2"
+      />
 
       <FlowArrow />
 
-      <ellipse cx="232" cy="119" rx="34" ry="10" fill="var(--color-accent-container)" stroke="var(--color-outline-variant)" />
+      <ellipse
+        cx="232"
+        cy="119"
+        rx="34"
+        ry="10"
+        fill="var(--color-accent-container)"
+        stroke="var(--color-outline-variant)"
+      />
       <path d="M198 100 V119 Q198 129 232 129 Q266 129 266 119 V100 Z" fill="var(--color-accent)" />
-      <ellipse cx="232" cy="100" rx="34" ry="10" fill="var(--color-accent-container)" stroke="var(--color-outline-variant)" />
-      <ellipse cx="232" cy="83" rx="28" ry="9" fill="var(--color-success-container)" stroke="var(--color-outline-variant)" />
+      <ellipse
+        cx="232"
+        cy="100"
+        rx="34"
+        ry="10"
+        fill="var(--color-accent-container)"
+        stroke="var(--color-outline-variant)"
+      />
+      <ellipse
+        cx="232"
+        cy="83"
+        rx="28"
+        ry="9"
+        fill="var(--color-success-container)"
+        stroke="var(--color-outline-variant)"
+      />
       <path d="M204 83 V99 Q204 108 232 108 Q260 108 260 99 V83" fill="#63D499" />
-      <ellipse cx="232" cy="83" rx="28" ry="9" fill="#D7F5E6" stroke="var(--color-outline-variant)" />
+      <ellipse
+        cx="232"
+        cy="83"
+        rx="28"
+        ry="9"
+        fill="#D7F5E6"
+        stroke="var(--color-outline-variant)"
+      />
       <path
         d="M221 83 L229 91 L244 76"
         stroke="var(--color-primary)"

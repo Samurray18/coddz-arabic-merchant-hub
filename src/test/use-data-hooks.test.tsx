@@ -53,7 +53,8 @@ vi.mock("@/integrations/supabase/client", () => {
         range: (from: number, to: number) =>
           Promise.resolve({ data: filteredRows().slice(from, to + 1), error: null }),
         limit: (n: number) => Promise.resolve({ data: rows.slice(0, n), error: null }),
-        maybeSingle: () => Promise.resolve({ data: table === "user_roles" ? { role: "owner" } : null, error: null }),
+        maybeSingle: () =>
+          Promise.resolve({ data: table === "user_roles" ? { role: "owner" } : null, error: null }),
         single: () => Promise.resolve({ data: { id: "created-1" }, error: null }),
         insert: (row: any) => {
           if (table === "team_invites") teamInviteInserts.push(row);
@@ -76,7 +77,8 @@ vi.mock("@/integrations/supabase/client", () => {
           return builder;
         },
       };
-      chain.then = (res: any, rej: any) => Promise.resolve({ data: rows, error: null }).then(res, rej);
+      chain.then = (res: any, rej: any) =>
+        Promise.resolve({ data: rows, error: null }).then(res, rej);
       return chain;
     },
     rpc: () => Promise.resolve({ data: null, error: null }),
@@ -198,7 +200,10 @@ describe("useDashboardOrders", () => {
     );
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(result.current.data.map((order) => order.id).sort()).toEqual(["inside", "start-of-range"]);
+    expect(result.current.data.map((order) => order.id).sort()).toEqual([
+      "inside",
+      "start-of-range",
+    ]);
     const gte = queryFilters.find((filter) => filter.table === "orders" && filter.op === "gte");
     const lte = queryFilters.find((filter) => filter.table === "orders" && filter.op === "lte");
     expect(gte?.value).toBe("2026-11-01T00:00:00+01:00");
@@ -253,7 +258,9 @@ describe("useOrdersByStatus", () => {
 
     expect(result.current.data).toHaveLength(60);
     expect(result.current.data?.every((order) => order.status === "shipped")).toBe(true);
-    const statusFilter = queryFilters.find((filter) => filter.table === "orders" && filter.op === "in");
+    const statusFilter = queryFilters.find(
+      (filter) => filter.table === "orders" && filter.op === "in",
+    );
     expect(statusFilter?.value).toEqual(["shipped", "delivered"]);
   });
 });
@@ -267,8 +274,24 @@ describe("useCustomers aggregation", () => {
 
   it("merges orders per phone and counts delivered/returned", async () => {
     fakeTables["orders"] = [
-      { id: "o1", phone: "0551234567", customer_name: "أحمد", wilaya: "16 - Alger", total: 5000, status: "delivered", created_at: "2026-01-02T10:00:00Z" },
-      { id: "o2", phone: "0551234567", customer_name: "", wilaya: "", total: 3000, status: "new", created_at: "2026-01-01T10:00:00Z" },
+      {
+        id: "o1",
+        phone: "0551234567",
+        customer_name: "أحمد",
+        wilaya: "16 - Alger",
+        total: 5000,
+        status: "delivered",
+        created_at: "2026-01-02T10:00:00Z",
+      },
+      {
+        id: "o2",
+        phone: "0551234567",
+        customer_name: "",
+        wilaya: "",
+        total: 3000,
+        status: "new",
+        created_at: "2026-01-01T10:00:00Z",
+      },
     ];
     fakeTables["blacklist"] = [];
 
@@ -287,7 +310,15 @@ describe("useCustomers aggregation", () => {
 
   it("marks blacklisted phones and aggregates returned orders", async () => {
     fakeTables["orders"] = [
-      { id: "o1", phone: "0559998888", customer_name: "سارة", wilaya: "31 - Oran", total: 12000, status: "returned", created_at: "2026-02-01T10:00:00Z" },
+      {
+        id: "o1",
+        phone: "0559998888",
+        customer_name: "سارة",
+        wilaya: "31 - Oran",
+        total: 12000,
+        status: "returned",
+        created_at: "2026-02-01T10:00:00Z",
+      },
     ];
     fakeTables["blacklist"] = [{ phone: "0559998888" }];
 
@@ -304,7 +335,15 @@ describe("useCustomers aggregation", () => {
 describe("useShipments", () => {
   it("returns the shipment list for the store", async () => {
     fakeTables["shipments"] = [
-      { id: "sh1", order_id: "o1", carrier: "Yalidine", tracking_number: "TRK123", cod_amount: 500, status: "pending", created_at: "2026-01-01T10:00:00Z" },
+      {
+        id: "sh1",
+        order_id: "o1",
+        carrier: "Yalidine",
+        tracking_number: "TRK123",
+        cod_amount: 500,
+        status: "pending",
+        created_at: "2026-01-01T10:00:00Z",
+      },
     ];
 
     const { result } = renderHook(() => useShipments(), { wrapper: makeWrapper() });
@@ -320,7 +359,12 @@ describe("useCreateShipment", () => {
   it("inserts the shipment with pending status and invalidates the list", async () => {
     const { result } = renderHook(() => useCreateShipment(), { wrapper: makeWrapper() });
     await act(async () => {
-      result.current.mutate({ orderId: "o1", carrier: "Yalidine", trackingNumber: "TRK123", codAmount: 500 });
+      result.current.mutate({
+        orderId: "o1",
+        carrier: "Yalidine",
+        trackingNumber: "TRK123",
+        codAmount: 500,
+      });
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 

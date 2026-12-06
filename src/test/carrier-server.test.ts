@@ -83,11 +83,14 @@ describe("carrier server helpers", () => {
     };
     const params = ["5c809fd6-dfca-4f72-a88a-10dd333339de", "zrexpress", "send"] as const;
     await expect(checkRateLimit(queryAdmin(29), ...params)).resolves.toBeUndefined();
-    await expect(checkRateLimit(queryAdmin(30), ...params)).rejects.toThrow(CARRIER_MESSAGES.rateLimit);
+    await expect(checkRateLimit(queryAdmin(30), ...params)).rejects.toThrow(
+      CARRIER_MESSAGES.rateLimit,
+    );
   });
 
   it("allows every header sent by the Supabase browser client", () => {
-    const allowed = carrierCorsHeaders("http://localhost:5173")["Access-Control-Allow-Headers"] ?? "";
+    const allowed =
+      carrierCorsHeaders("http://localhost:5173")["Access-Control-Allow-Headers"] ?? "";
     for (const header of ["authorization", "x-client-info", "apikey", "content-type"]) {
       expect(allowed.toLowerCase()).toContain(header);
     }

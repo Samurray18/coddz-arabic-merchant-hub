@@ -21,25 +21,43 @@ beforeAll(async () => {
       SELECT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = auth.uid() AND store_id = _store_id AND role = ANY(_roles));
     $$;
   `);
-  await db.exec(readFileSync("supabase/migrations/20261201210808_6f467d0f-4234-414e-8683-e9864b18c40f.sql", "utf8"));
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20261201210808_6f467d0f-4234-414e-8683-e9864b18c40f.sql",
+      "utf8",
+    ),
+  );
 }, 30_000);
 
 beforeEach(async () => {
-  await db.exec("DELETE FROM public.stock_movements; DELETE FROM public.products; DELETE FROM public.user_roles;");
+  await db.exec(
+    "DELETE FROM public.stock_movements; DELETE FROM public.products; DELETE FROM public.user_roles;",
+  );
   await db.query("SELECT set_config('request.jwt.claim.sub', $1, false)", [userId]);
   await db.query("INSERT INTO public.user_roles VALUES ($1, $2, 'owner')", [userId, storeId]);
-  await db.query("INSERT INTO public.products VALUES ($1, $2, 5, '{\"stock\":5,\"name\":\"Retained\"}')", [productId, storeId]);
+  await db.query(
+    'INSERT INTO public.products VALUES ($1, $2, 5, \'{"stock":5,"name":"Retained"}\')',
+    [productId, storeId],
+  );
 });
 
-afterAll(async () => { await db.close(); });
+afterAll(async () => {
+  await db.close();
+});
 
 async function adjust(delta: number | null, reason = "count correction") {
-  const result = await db.query<{ stock: number }>("SELECT public.adjust_stock($1, $2, $3) AS stock", [productId, delta, reason]);
+  const result = await db.query<{ stock: number }>(
+    "SELECT public.adjust_stock($1, $2, $3) AS stock",
+    [productId, delta, reason],
+  );
   return result.rows[0]?.stock;
 }
 
 async function state() {
-  const result = await db.query<{ stock: number; payload: { stock: number; name: string } }>("SELECT stock, payload FROM public.products WHERE id = $1", [productId]);
+  const result = await db.query<{ stock: number; payload: { stock: number; name: string } }>(
+    "SELECT stock, payload FROM public.products WHERE id = $1",
+    [productId],
+  );
   const movements = await db.query("SELECT * FROM public.stock_movements");
   return { product: result.rows[0], movements: movements.rows };
 }
@@ -47,7 +65,10 @@ async function state() {
 describe("deployed stock-adjustment SQL", () => {
   it("rejects 5 - 6 without changing stock, payload, or history", async () => {
     await expect(adjust(-6)).rejects.toMatchObject({ code: "22003" });
-    expect(await state()).toEqual({ product: { stock: 5, payload: { stock: 5, name: "Retained" } }, movements: [] });
+    expect(await state()).toEqual({
+      product: { stock: 5, payload: { stock: 5, name: "Retained" } },
+      movements: [],
+    });
   });
 
   it("permits exactly zero stock", async () => {
@@ -59,7 +80,15 @@ describe("deployed stock-adjustment SQL", () => {
     expect(await adjust(3, "  delivery received  ")).toBe(8);
     const saved = await state();
     expect(saved.product).toEqual({ stock: 8, payload: { stock: 8, name: "Retained" } });
-    expect(saved.movements).toEqual([{ store_id: storeId, product_id: productId, change: 3, reason: "delivery received", created_by: userId }]);
+    expect(saved.movements).toEqual([
+      {
+        store_id: storeId,
+        product_id: productId,
+        change: 3,
+        reason: "delivery received",
+        created_by: userId,
+      },
+    ]);
   });
 
   it.each(["owner", "manager", "stock_keeper"])("preserves %s adjustment access", async (role) => {
@@ -102,7 +131,9 @@ describe("deployed stock-adjustment SQL", () => {
   });
 
   it("keeps anonymous execution disabled", async () => {
-    const result = await db.query<{ allowed: boolean }>("SELECT has_function_privilege('anon', 'public.adjust_stock(uuid,integer,text)', 'EXECUTE') AS allowed");
+    const result = await db.query<{ allowed: boolean }>(
+      "SELECT has_function_privilege('anon', 'public.adjust_stock(uuid,integer,text)', 'EXECUTE') AS allowed",
+    );
     expect(result.rows[0]?.allowed).toBe(false);
   });
 });

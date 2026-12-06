@@ -43,7 +43,11 @@ function HealthPage() {
           detail: error ? error.message : data.session ? "Session available" : "No active session",
         });
       } catch (error) {
-        results.push({ label: "Supabase session", status: "error", detail: error instanceof Error ? error.message : "Unknown error" });
+        results.push({
+          label: "Supabase session",
+          status: "error",
+          detail: error instanceof Error ? error.message : "Unknown error",
+        });
       }
 
       try {
@@ -58,18 +62,28 @@ function HealthPage() {
           detail: error ? error.message : "RPC responded successfully",
         });
       } catch (error) {
-        results.push({ label: "Dashboard stats RPC", status: "error", detail: error instanceof Error ? error.message : "Unknown error" });
+        results.push({
+          label: "Dashboard stats RPC",
+          status: "error",
+          detail: error instanceof Error ? error.message : "Unknown error",
+        });
       }
 
       try {
-        const { error } = await supabase.storage.from("logos").list(`${storeId}/products`, { limit: 1 });
+        const { error } = await supabase.storage
+          .from("logos")
+          .list(`${storeId}/products`, { limit: 1 });
         results.push({
           label: "Product image storage",
           status: error ? "error" : "ok",
           detail: error ? error.message : "Storage bucket reachable",
         });
       } catch (error) {
-        results.push({ label: "Product image storage", status: "error", detail: error instanceof Error ? error.message : "Unknown error" });
+        results.push({
+          label: "Product image storage",
+          status: "error",
+          detail: error instanceof Error ? error.message : "Unknown error",
+        });
       }
 
       if (!cancelled) setChecks(results);
@@ -86,7 +100,10 @@ function HealthPage() {
         <h1 className="font-headline text-headline-lg text-on-surface">System health</h1>
         <div className="grid gap-gutter-md md:grid-cols-3">
           {checks.map((check) => (
-            <article key={check.label} className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+            <article
+              key={check.label}
+              className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm"
+            >
               <div className="flex items-center justify-between gap-gutter-sm">
                 <h2 className="font-headline text-title-md text-on-surface">{check.label}</h2>
                 <span

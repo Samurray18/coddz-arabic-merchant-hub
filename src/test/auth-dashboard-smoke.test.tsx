@@ -8,7 +8,8 @@ const navigateMock = vi.fn();
 const mockState = vi.hoisted(() => ({ failRpc: false }));
 
 vi.mock("@tanstack/react-router", async () => {
-  const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
+  const actual =
+    await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
   return {
     ...actual,
     useNavigate: () => navigateMock,
@@ -45,7 +46,14 @@ vi.mock("@/integrations/supabase/client", () => {
               total_orders: 10,
               revenue: 45000,
               net_profit: 12000,
-              orders_by_status: { new: 2, confirmed: 1, shipped: 2, delivered: 4, returned: 1, canceled: 0 },
+              orders_by_status: {
+                new: 2,
+                confirmed: 1,
+                shipped: 2,
+                delivered: 4,
+                returned: 1,
+                canceled: 0,
+              },
             },
           ],
           error: null,
@@ -53,7 +61,8 @@ vi.mock("@/integrations/supabase/client", () => {
       },
       auth: {
         getUser: () => Promise.resolve({ data: { user: null }, error: null }),
-        signInWithPassword: () => Promise.resolve({ data: { user: null, session: null }, error: null }),
+        signInWithPassword: () =>
+          Promise.resolve({ data: { user: null, session: null }, error: null }),
       },
     },
   };
@@ -145,7 +154,10 @@ describe("Auth redirect and dashboard render smoke tests", () => {
 
   it("redirects signed-in onboarded user from /auth directly to /dashboard once store loads", async () => {
     const AuthComponent = AuthRoute.options.component!;
-    renderWithProviders(<AuthComponent />, makeAuth({ storeLoaded: true, onboardingCompleted: true }));
+    renderWithProviders(
+      <AuthComponent />,
+      makeAuth({ storeLoaded: true, onboardingCompleted: true }),
+    );
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith({ to: "/dashboard", replace: true });
     });
@@ -153,12 +165,18 @@ describe("Auth redirect and dashboard render smoke tests", () => {
 
   it("waits for storeLoaded before redirecting from /auth", () => {
     const AuthComponent = AuthRoute.options.component!;
-    renderWithProviders(<AuthComponent />, makeAuth({ storeLoaded: false, onboardingCompleted: false }));
+    renderWithProviders(
+      <AuthComponent />,
+      makeAuth({ storeLoaded: false, onboardingCompleted: false }),
+    );
     expect(navigateMock).not.toHaveBeenCalled();
   });
 
   it("redirects signed-in onboarded user from /signup directly to /dashboard once store loads", async () => {
-    renderWithProviders(<SignupWizard />, makeAuth({ storeLoaded: true, onboardingCompleted: true }));
+    renderWithProviders(
+      <SignupWizard />,
+      makeAuth({ storeLoaded: true, onboardingCompleted: true }),
+    );
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith({ to: "/dashboard", replace: true });
     });
@@ -185,7 +203,11 @@ describe("Auth redirect and dashboard render smoke tests", () => {
       makeAuth({
         storeName: "متجر رمان",
         storeWilaya: "16 - Alger",
-        user: { id: "u1", email: "owner@example.com", user_metadata: { full_name: "أمينة" } } as any,
+        user: {
+          id: "u1",
+          email: "owner@example.com",
+          user_metadata: { full_name: "أمينة" },
+        } as any,
       }),
     );
     await waitFor(() => {

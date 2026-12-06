@@ -37,7 +37,12 @@ export interface Order {
   date: string;
   notes?: string;
   source?: string;
-  flags?: { blacklisted?: boolean; duplicate?: boolean; previous_returns?: number; wilaya_unverified?: boolean } | null;
+  flags?: {
+    blacklisted?: boolean;
+    duplicate?: boolean;
+    previous_returns?: number;
+    wilaya_unverified?: boolean;
+  } | null;
   created_at?: string;
 }
 
@@ -57,7 +62,10 @@ export function rowToProduct(row: {
   const p = (row.payload ?? {}) as Record<string, unknown>;
   const name = row.name && String(row.name).trim() ? String(row.name) : String(p["name"] ?? "");
   const sku = row.sku && String(row.sku).trim() ? String(row.sku) : String(p["sku"] ?? "");
-  const category = row.category && String(row.category).trim() ? String(row.category) : String(p["category"] ?? "");
+  const category =
+    row.category && String(row.category).trim()
+      ? String(row.category)
+      : String(p["category"] ?? "");
   const price = row.price != null && row.price !== "" ? Number(row.price) : Number(p["price"] ?? 0);
   const cost = row.cost != null && row.cost !== "" ? Number(row.cost) : Number(p["cost"] ?? 0);
   const stock = row.stock != null ? Number(row.stock) : Number(p["stock"] ?? 0);
@@ -116,7 +124,8 @@ export function rowToOrder(row: {
     product = items[0]?.name ?? "";
     if (items.length > 1) product = product + " +" + (items.length - 1);
   }
-  const wilaya = row.wilaya && String(row.wilaya).trim() ? String(row.wilaya) : String(p["wilaya"] ?? "");
+  const wilaya =
+    row.wilaya && String(row.wilaya).trim() ? String(row.wilaya) : String(p["wilaya"] ?? "");
   const result: Order = {
     id: row.id,
     store_id: row.store_id,
@@ -127,11 +136,17 @@ export function rowToOrder(row: {
     commune: row.commune ?? (p["commune"] as string) ?? null,
     address: row.address ?? (p["address"] as string) ?? null,
     delivery_type: row.delivery_type ?? (p["delivery_type"] as string) ?? null,
-    delivery_price: row.delivery_price != null ? Number(row.delivery_price) : (p["delivery_price"] != null ? Number(p["delivery_price"]) : null),
+    delivery_price:
+      row.delivery_price != null
+        ? Number(row.delivery_price)
+        : p["delivery_price"] != null
+          ? Number(p["delivery_price"])
+          : null,
     product,
     amount: Number(row.total ?? p["amount"] ?? 0),
     status: (row.status as OrderStatus) ?? (p["status"] as OrderStatus) ?? "new",
-    confirmation_status: row.confirmation_status ?? (p["confirmation_status"] as string) ?? "pending",
+    confirmation_status:
+      row.confirmation_status ?? (p["confirmation_status"] as string) ?? "pending",
     return_restock: row.return_restock ?? (p["return_restock"] as boolean) ?? null,
     carrier: String(row.carrier ?? p["carrier"] ?? ""),
     tracking_number:

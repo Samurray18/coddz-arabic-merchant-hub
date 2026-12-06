@@ -32,8 +32,13 @@ function AuthCallback() {
         <div className="flex flex-col items-center gap-gutter-md text-center">
           <span className="material-symbols-outlined text-[48px] text-error">error</span>
           <h1 className="font-headline text-headline-md text-on-surface">{t.auth.signInFailed}</h1>
-          <p className="font-body text-body-md text-on-surface-variant">{t.auth.sessionNotConfirmed}</p>
-          <Link to="/auth" className="rounded-md bg-primary px-4 py-2 font-headline text-label-md text-on-primary">
+          <p className="font-body text-body-md text-on-surface-variant">
+            {t.auth.sessionNotConfirmed}
+          </p>
+          <Link
+            to="/auth"
+            className="rounded-md bg-primary px-4 py-2 font-headline text-label-md text-on-primary"
+          >
             {t.auth.backToSignIn}
           </Link>
         </div>

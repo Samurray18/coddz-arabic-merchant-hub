@@ -238,9 +238,7 @@ export async function fetchShopifyProductByHandle(handle: string): Promise<Shopi
 }
 
 export type CartProbe =
-  | { status: "ok"; totalQuantity: number }
-  | { status: "missing" }
-  | { status: "unknown" };
+  { status: "ok"; totalQuantity: number } | { status: "missing" } | { status: "unknown" };
 
 /**
  * Asks Shopify how many units the cart still holds. "unknown" means the request

@@ -41,8 +41,6 @@ export function filterTeamMembers<T extends TeamFilterableMember>(
 /** The unique index on pending invites raises Postgres error 23505. */
 export function isInviteDuplicateError(error: unknown): boolean {
   return Boolean(
-    error &&
-      typeof error === "object" &&
-      (error as { code?: unknown }).code === "23505",
+    error && typeof error === "object" && (error as { code?: unknown }).code === "23505",
   );
 }

@@ -40,7 +40,15 @@ const MAP: Record<IllustrationName, React.ComponentType<{ className?: string; ti
   success: SuccessScene,
 };
 
-export function Illustration({ name, className, title }: { name: IllustrationName; className?: string; title?: string }) {
+export function Illustration({
+  name,
+  className,
+  title,
+}: {
+  name: IllustrationName;
+  className?: string;
+  title?: string;
+}) {
   const C = MAP[name];
   const props: { className?: string; title?: string } = {};
   if (className) props.className = className;

@@ -9,7 +9,11 @@ export const Route = createFileRoute("/loading")({
   head: () => ({ meta: [{ title: "Loading — COD YOU" }] }),
 });
 
-const CARD_IMAGES = ["/images/checkout-product.png", "/images/hero-box-phone.png", "/images/empty-state.svg"];
+const CARD_IMAGES = [
+  "/images/checkout-product.png",
+  "/images/hero-box-phone.png",
+  "/images/empty-state.svg",
+];
 const PROGRESS_WIDTHS = ["33%", "66%", "100%"];
 const POSITIONS = ["front", "right", "left"];
 
@@ -37,9 +41,7 @@ function LoadingScreen() {
     return () => clearTimeout(timer);
   }, [loading, user, storeLoaded, onboardingCompleted, navigate]);
 
-  const storeLabel = storeName
-    ? `${storeName}${storeWilaya ? ` · ${storeWilaya}` : ""}`
-    : "…";
+  const storeLabel = storeName ? `${storeName}${storeWilaya ? ` · ${storeWilaya}` : ""}` : "…";
 
   return (
     <main
@@ -74,8 +76,12 @@ function LoadingScreen() {
               <img src={src} alt={t.loading.cardAlts[i]} className="w-full h-full object-cover" />
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="font-headline text-title-md text-on-surface">{t.loading.cardTitles[i]}</span>
-              <span className="font-body text-label-md text-on-surface-variant">{t.loading.cardSubtitles[i]}</span>
+              <span className="font-headline text-title-md text-on-surface">
+                {t.loading.cardTitles[i]}
+              </span>
+              <span className="font-body text-label-md text-on-surface-variant">
+                {t.loading.cardSubtitles[i]}
+              </span>
             </div>
           </article>
         ))}

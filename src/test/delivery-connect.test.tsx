@@ -10,7 +10,8 @@ const invokeMock = vi.fn();
 let connectionRow: { status: string } | null = null;
 
 vi.mock("@tanstack/react-router", async () => {
-  const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
+  const actual =
+    await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
   return { ...actual };
 });
 
@@ -31,7 +32,8 @@ vi.mock("@/integrations/supabase/client", () => {
         eq: () => chain,
         maybeSingle: () => Promise.resolve({ data: connectionRow, error: null }),
       };
-      chain.then = (resolve: any, reject: any) => Promise.resolve({ data: rows, error: null }).then(resolve, reject);
+      chain.then = (resolve: any, reject: any) =>
+        Promise.resolve({ data: rows, error: null }).then(resolve, reject);
       return chain;
     },
     functions: { invoke: (...args: any[]) => invokeMock(...args) },
@@ -80,7 +82,9 @@ async function openConnectForm() {
 
 function fillValidForm() {
   fireEvent.change(screen.getByLabelText("مفتاح API"), { target: { value: "zr-api-key" } });
-  fireEvent.change(screen.getByLabelText("معرّف المستأجر (UUID)"), { target: { value: TENANT_UUID } });
+  fireEvent.change(screen.getByLabelText("معرّف المستأجر (UUID)"), {
+    target: { value: TENANT_UUID },
+  });
 }
 
 describe("ZR Express connect form", () => {
@@ -103,7 +107,9 @@ describe("ZR Express connect form", () => {
     await openConnectForm();
 
     fireEvent.change(screen.getByLabelText("مفتاح API"), { target: { value: "zr-api-key" } });
-    fireEvent.change(screen.getByLabelText("معرّف المستأجر (UUID)"), { target: { value: "not-a-uuid" } });
+    fireEvent.change(screen.getByLabelText("معرّف المستأجر (UUID)"), {
+      target: { value: "not-a-uuid" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "حفظ الاتصال" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("معرّف المستأجر غير صالح");
@@ -131,7 +137,8 @@ describe("ZR Express connect form", () => {
   });
 
   it("shows the safe Arabic message returned by the Edge Function", async () => {
-    const message = "بيانات الوصول إلى ZR Express غير صحيحة أو غير مفعّلة. يرجى التواصل مع دعم ZR Express لتفعيل الوصول.";
+    const message =
+      "بيانات الوصول إلى ZR Express غير صحيحة أو غير مفعّلة. يرجى التواصل مع دعم ZR Express لتفعيل الوصول.";
     invokeMock.mockResolvedValueOnce({
       data: null,
       error: new FunctionsHttpError({ json: async () => ({ error: message }) } as any),

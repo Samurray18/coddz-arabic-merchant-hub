@@ -21,5 +21,15 @@ export function computeDashboardKpis(stats: any): DashboardKpis {
   const deliveryRate = totalOrders ? Math.round((deliveredCount / totalOrders) * 100) : 0;
   const returnRate = totalOrders ? Math.round((returnedCount / totalOrders) * 100) : 0;
   const netProfit = Number(stats?.net_profit ?? 0);
-  return { revenue, totalOrders, awaiting, inDelivery, deliveredCount, returnedCount, deliveryRate, returnRate, netProfit };
+  return {
+    revenue,
+    totalOrders,
+    awaiting,
+    inDelivery,
+    deliveredCount,
+    returnedCount,
+    deliveryRate,
+    returnRate,
+    netProfit,
+  };
 }

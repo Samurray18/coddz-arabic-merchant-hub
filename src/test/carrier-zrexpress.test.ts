@@ -1,8 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { hmacSha256Base64 } from "../../supabase/functions/_shared/helpers";
-import { zrexpressAdapter, resolveTerritories } from "../../supabase/functions/_shared/carriers/zrexpress";
+import {
+  zrexpressAdapter,
+  resolveTerritories,
+} from "../../supabase/functions/_shared/carriers/zrexpress";
 import { CARRIER_MESSAGES } from "../../supabase/functions/_shared/carriers/messages";
-import type { CarrierRequestContext, CarrierTerritory } from "../../supabase/functions/_shared/carriers/types";
+import type {
+  CarrierRequestContext,
+  CarrierTerritory,
+} from "../../supabase/functions/_shared/carriers/types";
 
 const UUID = "5c809fd6-dfca-4f72-a88a-10dd333339de";
 const PARCEL_ID = "11111111-1111-4111-8111-111111111111";
@@ -35,7 +41,9 @@ describe("ZR Express adapter", () => {
     expect(sentHeaders["Authorization"]).toBe("Bearer test-api-key");
 
     await expect(
-      zrexpressAdapter.testConnection(ctx({ credentials: { apiKey: "k", tenantId: "not-a-uuid" } })),
+      zrexpressAdapter.testConnection(
+        ctx({ credentials: { apiKey: "k", tenantId: "not-a-uuid" } }),
+      ),
     ).resolves.toEqual({ ok: false, message: CARRIER_MESSAGES.invalidTenant });
   });
 
@@ -108,7 +116,9 @@ describe("ZR Express adapter", () => {
     expect(created.trackingNumber).toBe("ZR-ALG-2501-000123");
     expect(created.providerId).toBe(PARCEL_ID);
 
-    const createCall = calls.find((call) => call.url.endsWith("/parcels") && call.init.method === "POST");
+    const createCall = calls.find(
+      (call) => call.url.endsWith("/parcels") && call.init.method === "POST",
+    );
     const body = JSON.parse(String(createCall?.init.body)) as Record<string, any>;
     expect(body["stateId"]).toBe("ready-state-id");
     expect(body["customer"].phone.number1).toBe("+213550050505");

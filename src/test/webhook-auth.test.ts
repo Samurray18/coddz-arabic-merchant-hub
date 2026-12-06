@@ -23,7 +23,15 @@ function createFakeAdmin(options: FakeAdminOptions = {}) {
     status: "active",
   };
   const secret = options.secret === undefined ? "webhook-secret" : options.secret;
-  const secretRows = secret ? [{ integration_id: integration?.id, webhook_secret: secret, updated_at: "2026-01-01T00:00:00Z" }] : [];
+  const secretRows = secret
+    ? [
+        {
+          integration_id: integration?.id,
+          webhook_secret: secret,
+          updated_at: "2026-01-01T00:00:00Z",
+        },
+      ]
+    : [];
   const logs: any[] = [];
   const queries: Query[] = [];
   const now = options.now ?? (() => Date.now());
@@ -52,7 +60,10 @@ function createFakeAdmin(options: FakeAdminOptions = {}) {
           },
           maybeSingle: async () => {
             queries.push({ table, select, filters });
-            const row = integration && filters.every((f) => integration[f.column] === f.value) ? { ...integration } : null;
+            const row =
+              integration && filters.every((f) => integration[f.column] === f.value)
+                ? { ...integration }
+                : null;
             return { data: row, error: null };
           },
         };
@@ -74,7 +85,10 @@ function createFakeAdmin(options: FakeAdminOptions = {}) {
           maybeSingle: async () => {
             queries.push({ table, select, filters });
             const secretRow: any = secretRows[0];
-            const row = secretRow && filters.every((f) => secretRow[f.column] === f.value) ? { ...secretRow } : null;
+            const row =
+              secretRow && filters.every((f) => secretRow[f.column] === f.value)
+                ? { ...secretRow }
+                : null;
             return { data: row, error: null };
           },
         };
@@ -100,14 +114,23 @@ function createFakeAdmin(options: FakeAdminOptions = {}) {
             return chain;
           },
           insert: (row: any) => {
-            const stored = { id: `log-${logs.length + 1}`, created_at: new Date(now()).toISOString(), ...row };
+            const stored = {
+              id: `log-${logs.length + 1}`,
+              created_at: new Date(now()).toISOString(),
+              ...row,
+            };
             logs.push(stored);
             queries.push({ table, row: stored });
             return Promise.resolve({ error: null });
           },
           then: (resolve: any, reject: any) => {
             const rows = matches(filters);
-            queries.push({ table, select, filters, ...(selectOptions ? { row: selectOptions } : {}) });
+            queries.push({
+              table,
+              select,
+              filters,
+              ...(selectOptions ? { row: selectOptions } : {}),
+            });
             return Promise.resolve({
               data: selectOptions?.head ? null : rows,
               count: rows.length,
@@ -133,8 +156,18 @@ function webhookRequest(store: string, headers: Record<string, string>, body: st
   });
 }
 
-const shopifyIntegration = { id: "int-shopify", store_id: "store-1", status: "active", type: "shopify" };
-const wooIntegration = { id: "int-woo", store_id: "store-1", status: "active", type: "woocommerce" };
+const shopifyIntegration = {
+  id: "int-shopify",
+  store_id: "store-1",
+  status: "active",
+  type: "shopify",
+};
+const wooIntegration = {
+  id: "int-woo",
+  store_id: "store-1",
+  status: "active",
+  type: "woocommerce",
+};
 
 afterEach(() => {
   vi.useRealTimers();
@@ -143,11 +176,18 @@ afterEach(() => {
 describe("Shopify webhook authentication", () => {
   it("reads webhook_secret by integration_id and accepts a valid HMAC", async () => {
     const body = JSON.stringify({ id: 1001 });
-    const { admin, logs, queries } = createFakeAdmin({ integration: shopifyIntegration, secret: "shopify-secret" });
+    const { admin, logs, queries } = createFakeAdmin({
+      integration: shopifyIntegration,
+      secret: "shopify-secret",
+    });
     const signature = await hmacSha256Base64("shopify-secret", body);
 
     const res = await handleShopifyWebhook(
-      webhookRequest("store-1", { "x-shopify-hmac-sha256": signature, "x-shopify-topic": "orders/updated" }, body),
+      webhookRequest(
+        "store-1",
+        { "x-shopify-hmac-sha256": signature, "x-shopify-topic": "orders/updated" },
+        body,
+      ),
       admin,
     );
 
@@ -162,10 +202,17 @@ describe("Shopify webhook authentication", () => {
   });
 
   it("returns 401 for an invalid HMAC", async () => {
-    const { admin, logs } = createFakeAdmin({ integration: shopifyIntegration, secret: "shopify-secret" });
+    const { admin, logs } = createFakeAdmin({
+      integration: shopifyIntegration,
+      secret: "shopify-secret",
+    });
 
     const res = await handleShopifyWebhook(
-      webhookRequest("store-1", { "x-shopify-hmac-sha256": "invalid", "x-shopify-topic": "orders/create" }, "{}"),
+      webhookRequest(
+        "store-1",
+        { "x-shopify-hmac-sha256": "invalid", "x-shopify-topic": "orders/create" },
+        "{}",
+      ),
       admin,
     );
 
@@ -184,7 +231,11 @@ describe("Shopify webhook authentication", () => {
     const { admin, logs } = createFakeAdmin({ integration: shopifyIntegration, secret: null });
 
     const res = await handleShopifyWebhook(
-      webhookRequest("store-1", { "x-shopify-hmac-sha256": "anything", "x-shopify-topic": "orders/create" }, "{}"),
+      webhookRequest(
+        "store-1",
+        { "x-shopify-hmac-sha256": "anything", "x-shopify-topic": "orders/create" },
+        "{}",
+      ),
       admin,
     );
 
@@ -196,10 +247,17 @@ describe("Shopify webhook authentication", () => {
   it("writes only one auth-failure row in 10 minutes", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
-    const { admin, logs } = createFakeAdmin({ integration: shopifyIntegration, secret: "shopify-secret" });
+    const { admin, logs } = createFakeAdmin({
+      integration: shopifyIntegration,
+      secret: "shopify-secret",
+    });
     const send = () =>
       handleShopifyWebhook(
-        webhookRequest("store-1", { "x-shopify-hmac-sha256": "invalid", "x-shopify-topic": "orders/create" }, "{}"),
+        webhookRequest(
+          "store-1",
+          { "x-shopify-hmac-sha256": "invalid", "x-shopify-topic": "orders/create" },
+          "{}",
+        ),
         admin,
       );
 
@@ -231,7 +289,10 @@ describe("Shopify webhook authentication", () => {
 describe("WooCommerce webhook authentication", () => {
   it("reads webhook_secret by integration_id and accepts a valid HMAC", async () => {
     const body = JSON.stringify({ id: 2001 });
-    const { admin, logs, queries } = createFakeAdmin({ integration: wooIntegration, secret: "woo-secret" });
+    const { admin, logs, queries } = createFakeAdmin({
+      integration: wooIntegration,
+      secret: "woo-secret",
+    });
     const signature = await hmacSha256Base64("woo-secret", body);
 
     const res = await handleWooCommerceWebhook(
@@ -323,7 +384,11 @@ describe("WooCommerce webhook authentication", () => {
     const { admin, logs } = createFakeAdmin({ integration: null, secret: null });
 
     const res = await handleWooCommerceWebhook(
-      webhookRequest("attacker-store", { "x-wc-webhook-topic": "order.created", "x-wc-webhook-signature": "invalid" }, "{}"),
+      webhookRequest(
+        "attacker-store",
+        { "x-wc-webhook-topic": "order.created", "x-wc-webhook-signature": "invalid" },
+        "{}",
+      ),
       admin,
     );
 

@@ -216,7 +216,9 @@ describe("ZR Express send-order dialog", () => {
 
     renderDialog();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("ZR Express access is not activated");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "ZR Express access is not activated",
+    );
     expect(invokeMock).toHaveBeenCalledTimes(1);
     expect(invokeMock.mock.calls[0]?.[0]).toBe("carrier-locations");
   });

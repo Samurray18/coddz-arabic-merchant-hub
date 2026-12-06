@@ -3,9 +3,7 @@
 // mirror the browser-safe VITE_* values into them before the client is used.
 const viteUrl =
   import.meta.env["VITE_SUPABASE_URL"] ||
-  (typeof process !== "undefined" && process.env
-    ? process.env["VITE_SUPABASE_URL"]
-    : undefined);
+  (typeof process !== "undefined" && process.env ? process.env["VITE_SUPABASE_URL"] : undefined);
 const vitePublishableKey =
   import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
   (typeof process !== "undefined" && process.env

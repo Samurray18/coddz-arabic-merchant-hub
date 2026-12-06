@@ -12,12 +12,19 @@ vi.mock("@/integrations/supabase/client", () => {
   const supabase: any = {
     from: () => ({
       update: () => ({ eq: () => Promise.resolve({ error: null }) }),
-      select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null, error: null }) }) }),
+      select: () => ({
+        eq: () => ({ maybeSingle: () => Promise.resolve({ data: null, error: null }) }),
+      }),
       insert: () => Promise.resolve({ error: null }),
       upsert: () => Promise.resolve({ error: null }),
     }),
     auth: { updateUser: () => Promise.resolve({ error: null }) },
-    storage: { from: () => ({ upload: () => Promise.resolve({ error: null }), getPublicUrl: () => ({ data: { publicUrl: "" } }) }) },
+    storage: {
+      from: () => ({
+        upload: () => Promise.resolve({ error: null }),
+        getPublicUrl: () => ({ data: { publicUrl: "" } }),
+      }),
+    },
   };
   return { supabase };
 });
@@ -43,7 +50,12 @@ function makeAuth(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
 
 describe("OnboardingWizard store-loaded timing", () => {
   it("a. loading false but storeLoaded false -> spinner, nothing decided", () => {
-    const auth = makeAuth({ loading: false, storeLoaded: false, storeName: "متجري", storeWilaya: null });
+    const auth = makeAuth({
+      loading: false,
+      storeLoaded: false,
+      storeName: "متجري",
+      storeWilaya: null,
+    });
     const { container } = render(
       <LanguageProvider>
         <AuthContext.Provider value={auth}>
@@ -57,7 +69,12 @@ describe("OnboardingWizard store-loaded timing", () => {
   });
 
   it("b. store loads as 'My Shop' with wilaya 'Alger' -> 5 steps, phone/business type first", async () => {
-    const auth = makeAuth({ loading: false, storeLoaded: true, storeName: "My Shop", storeWilaya: "Alger" });
+    const auth = makeAuth({
+      loading: false,
+      storeLoaded: true,
+      storeName: "My Shop",
+      storeWilaya: "Alger",
+    });
     render(
       <LanguageProvider>
         <AuthContext.Provider value={auth}>
@@ -74,7 +91,12 @@ describe("OnboardingWizard store-loaded timing", () => {
   });
 
   it("c. store loads as 'متجري' with no wilaya -> 6 steps, store-info first, name field empty", async () => {
-    const auth = makeAuth({ loading: false, storeLoaded: true, storeName: "متجري", storeWilaya: null });
+    const auth = makeAuth({
+      loading: false,
+      storeLoaded: true,
+      storeName: "متجري",
+      storeWilaya: null,
+    });
     render(
       <LanguageProvider>
         <AuthContext.Provider value={auth}>
@@ -91,7 +113,13 @@ describe("OnboardingWizard store-loaded timing", () => {
   });
 
   it("e. completes step 3 of 6, reloads with store complete, resumes right after", async () => {
-    const auth1 = makeAuth({ loading: false, storeLoaded: true, storeName: "متجري", storeWilaya: null, onboardingStep: 2 });
+    const auth1 = makeAuth({
+      loading: false,
+      storeLoaded: true,
+      storeName: "متجري",
+      storeWilaya: null,
+      onboardingStep: 2,
+    });
     const { unmount } = render(
       <LanguageProvider>
         <AuthContext.Provider value={auth1}>
@@ -104,7 +132,13 @@ describe("OnboardingWizard store-loaded timing", () => {
     });
     unmount();
 
-    const auth2 = makeAuth({ loading: false, storeLoaded: true, storeName: "My Shop", storeWilaya: "Alger", onboardingStep: 2 });
+    const auth2 = makeAuth({
+      loading: false,
+      storeLoaded: true,
+      storeName: "My Shop",
+      storeWilaya: "Alger",
+      onboardingStep: 2,
+    });
     render(
       <LanguageProvider>
         <AuthContext.Provider value={auth2}>
@@ -120,7 +154,12 @@ describe("OnboardingWizard store-loaded timing", () => {
   });
 
   it("d. after step 1 saves and context updates to real name/wilaya, still 6 steps and next is phone/business type", async () => {
-    const auth = makeAuth({ loading: false, storeLoaded: true, storeName: "متجري", storeWilaya: null });
+    const auth = makeAuth({
+      loading: false,
+      storeLoaded: true,
+      storeName: "متجري",
+      storeWilaya: null,
+    });
     const { rerender } = render(
       <LanguageProvider>
         <AuthContext.Provider value={auth}>

@@ -9,7 +9,14 @@ vi.mock("@/integrations/supabase/client", () => {
   const supabase: any = {
     from: () => ({
       update: () => ({ eq: () => ({ eq: () => Promise.resolve({ error: null }) }) }),
-      select: () => ({ eq: () => ({ eq: () => ({ single: () => Promise.resolve({ data: { status: "shipped", payload: {} }, error: null }) }) }) }),
+      select: () => ({
+        eq: () => ({
+          eq: () => ({
+            single: () =>
+              Promise.resolve({ data: { status: "shipped", payload: {} }, error: null }),
+          }),
+        }),
+      }),
       insert: () => Promise.resolve({ error: null }),
     }),
     auth: { getUser: () => Promise.resolve({ data: { user: null } }) },
@@ -44,7 +51,14 @@ describe("useRecordReturn", () => {
     supabase.from = (table: string) => {
       if (table === "orders") {
         return {
-          select: () => ({ eq: () => ({ eq: () => ({ single: () => Promise.resolve({ data: { status: "shipped", payload: {} }, error: null }) }) }) }),
+          select: () => ({
+            eq: () => ({
+              eq: () => ({
+                single: () =>
+                  Promise.resolve({ data: { status: "shipped", payload: {} }, error: null }),
+              }),
+            }),
+          }),
           update: (patch: any) => {
             captured.push(patch);
             return { eq: () => ({ eq: () => Promise.resolve({ error: null }) }) };
@@ -76,7 +90,14 @@ describe("useRecordReturn", () => {
     supabase.from = (table: string) => {
       if (table === "orders") {
         return {
-          select: () => ({ eq: () => ({ eq: () => ({ single: () => Promise.resolve({ data: { status: "new", payload: {} }, error: null }) }) }) }),
+          select: () => ({
+            eq: () => ({
+              eq: () => ({
+                single: () =>
+                  Promise.resolve({ data: { status: "new", payload: {} }, error: null }),
+              }),
+            }),
+          }),
           update: (patch: any) => {
             captured.push(patch);
             return { eq: () => ({ eq: () => Promise.resolve({ error: null }) }) };
@@ -107,7 +128,14 @@ describe("computeDashboardKpis", () => {
       total_orders: 120,
       revenue: 500000,
       net_profit: 120000,
-      orders_by_status: { new: 10, confirmed: 20, shipped: 30, delivered: 50, returned: 5, canceled: 5 },
+      orders_by_status: {
+        new: 10,
+        confirmed: 20,
+        shipped: 30,
+        delivered: 50,
+        returned: 5,
+        canceled: 5,
+      },
     };
     const kpis = computeDashboardKpis(stats);
     expect(kpis.totalOrders).toBe(120);
@@ -124,16 +152,39 @@ describe("error handling fake client", () => {
     const inserted: any = {};
     const fakeClient: any = {
       from: (table: string) => {
-        if (table === "blacklist") return { select: () => ({ eq: () => ({ eq: () => ({ limit: () => Promise.resolve({ data: [] }) }) }) }) };
+        if (table === "blacklist")
+          return {
+            select: () => ({
+              eq: () => ({ eq: () => ({ limit: () => Promise.resolve({ data: [] }) }) }),
+            }),
+          };
         if (table === "orders") {
           return {
-            select: () => ({ eq: () => ({ eq: () => ({ eq: () => ({ limit: () => ({ maybeSingle: () => Promise.resolve({ data: null }) }) }) }) }) }),
-            insert: () => ({ select: () => ({ single: () => Promise.resolve({ data: { id: "o1", number: "DZ-1", status: "new" }, error: null }) }) }),
+            select: () => ({
+              eq: () => ({
+                eq: () => ({
+                  eq: () => ({
+                    limit: () => ({ maybeSingle: () => Promise.resolve({ data: null }) }),
+                  }),
+                }),
+              }),
+            }),
+            insert: () => ({
+              select: () => ({
+                single: () =>
+                  Promise.resolve({
+                    data: { id: "o1", number: "DZ-1", status: "new" },
+                    error: null,
+                  }),
+              }),
+            }),
             delete: () => ({ eq: () => ({ eq: () => Promise.resolve({}) }) }),
           };
         }
-        if (table === "products") return { select: () => ({ eq: () => Promise.resolve({ data: [] }) }) };
-        if (table === "order_items") return { insert: () => Promise.resolve({ error: { message: "insert failed" } }) };
+        if (table === "products")
+          return { select: () => ({ eq: () => Promise.resolve({ data: [] }) }) };
+        if (table === "order_items")
+          return { insert: () => Promise.resolve({ error: { message: "insert failed" } }) };
         if (table === "order_events") return { insert: () => Promise.resolve({ error: null }) };
         if (table === "intake_logs") return { insert: () => Promise.resolve({}) };
         return { select: () => ({ eq: () => Promise.resolve({ data: [] }) }) };

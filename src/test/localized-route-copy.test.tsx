@@ -6,7 +6,8 @@ import { LanguageProvider } from "@/hooks/use-language";
 import { LANGUAGE_STORAGE_KEY, TRANSLATIONS } from "@/lib/i18n";
 
 vi.mock("@tanstack/react-router", async () => {
-  const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
+  const actual =
+    await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
   return {
     ...actual,
     useNavigate: () => vi.fn(),
@@ -175,9 +176,7 @@ describe("localized route copy", () => {
     const Page = AnalyticsRoute.options.component!;
     const { container } = renderPage(Page);
 
-    expect(
-      await screen.findByText("Profit breakdown based on store data"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Profit breakdown based on store data")).toBeInTheDocument();
     expect(screen.getByText("Product costs")).toBeInTheDocument();
     expect(screen.getByText("Ad spend")).toBeInTheDocument();
     expect(screen.getByText("Top products")).toBeInTheDocument();

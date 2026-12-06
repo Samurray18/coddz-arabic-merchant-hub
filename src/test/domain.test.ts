@@ -84,7 +84,10 @@ describe("rowToOrder", () => {
       source: "api",
       status: "new",
       flags: { blacklisted: false, duplicate: true, previous_returns: 0 },
-      order_items: [{ name: "هاتف", quantity: 2, price: 1600 }, { name: "كابل", quantity: 1, price: 200 }],
+      order_items: [
+        { name: "هاتف", quantity: 2, price: 1600 },
+        { name: "كابل", quantity: 1, price: 200 },
+      ],
     };
     const o = rowToOrder(row);
     expect(o.wilaya).toBe("Oran");
@@ -97,7 +100,15 @@ describe("rowToOrder", () => {
     const row: any = {
       id: "o3",
       store_id: "s1",
-      payload: { name: "محمد", phone: "0773456789", wilaya: "Constantine", product: "سماعة", amount: 3800, status: "shipped", source: "manual" },
+      payload: {
+        name: "محمد",
+        phone: "0773456789",
+        wilaya: "Constantine",
+        product: "سماعة",
+        amount: 3800,
+        status: "shipped",
+        source: "manual",
+      },
       created_at: "2026-01-03",
     };
     const o = rowToOrder(row);

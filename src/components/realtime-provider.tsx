@@ -99,7 +99,12 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
 
     channel.on(
       "postgres_changes",
-      { event: "INSERT", schema: "public", table: "order_events", filter: `store_id=eq.${storeId}` },
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "order_events",
+        filter: `store_id=eq.${storeId}`,
+      },
       invalidateOrderChanges,
     );
 

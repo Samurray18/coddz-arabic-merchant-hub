@@ -7,7 +7,14 @@ const SHIELD_PATH =
 function ShieldMark({ className, style }: { className?: string; style?: React.CSSProperties }) {
   const clipId = useId();
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" aria-hidden="true" className={className} style={style}>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 512 512"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+      style={style}
+    >
       <defs>
         <clipPath id={clipId}>
           <path d={SHIELD_PATH} />
@@ -17,9 +24,18 @@ function ShieldMark({ className, style }: { className?: string; style?: React.CS
       <path d={SHIELD_PATH} fill="#145A37" />
       <rect x="216.83" y="0" width="512" height="512" fill="#1D6A43" clipPath={`url(#${clipId})`} />
       {/* Isometric parcel box (white) */}
-      <path d="M 102.31 185.18 L 102.31 185.18 L 103.32 316.77 L 208.79 365.99 L 206.78 234.40 L 167.61 215.32 L 165.60 258.51 L 140.48 245.45 L 140.48 202.26 Z" fill="#FFFFFF" />
-      <path d="M 322.30 170.12 L 322.30 170.12 L 280.11 151.03 L 176.65 201.26 L 219.84 219.34 Z" fill="#FFFFFF" />
-      <path d="M 251.98 136.97 L 251.98 136.97 L 214.82 121.90 L 113.36 171.12 L 150.53 187.19 Z" fill="#FFFFFF" />
+      <path
+        d="M 102.31 185.18 L 102.31 185.18 L 103.32 316.77 L 208.79 365.99 L 206.78 234.40 L 167.61 215.32 L 165.60 258.51 L 140.48 245.45 L 140.48 202.26 Z"
+        fill="#FFFFFF"
+      />
+      <path
+        d="M 322.30 170.12 L 322.30 170.12 L 280.11 151.03 L 176.65 201.26 L 219.84 219.34 Z"
+        fill="#FFFFFF"
+      />
+      <path
+        d="M 251.98 136.97 L 251.98 136.97 L 214.82 121.90 L 113.36 171.12 L 150.53 187.19 Z"
+        fill="#FFFFFF"
+      />
       {/* Mint speed wing */}
       <path
         d="M 480.00 117.88 L 480.00 117.88 L 477.49 117.88 Q 474.98 117.88, 438.31 133.96 Q 401.65 150.03, 319.78 188.20 Q 237.92 226.37, 232.90 231.89 Q 227.87 237.42, 225.87 243.44 Q 223.86 249.47, 223.86 364.99 L 223.86 364.99 L 225.36 365.49 Q 226.87 365.99, 273.08 344.39 Q 319.28 322.80, 323.30 319.28 Q 327.32 315.77, 329.33 312.25 Q 331.34 308.74, 333.35 299.70 L 333.35 299.70 L 298.19 299.70 L 298.19 295.68 L 324.81 291.16 Q 351.43 286.64, 361.97 281.61 Q 372.52 276.59, 377.04 271.57 Q 381.56 266.55, 386.58 255.50 L 386.58 255.50 L 316.27 264.54 L 315.26 261.52 L 356.45 250.48 Q 397.63 239.43, 410.69 232.90 Q 423.75 226.37, 432.29 216.32 Q 440.83 206.28, 443.84 195.23 L 443.84 195.23 L 344.39 222.35 L 341.38 219.34 L 385.08 201.26 Q 428.77 183.17, 442.33 175.14 Q 455.89 167.10, 461.42 161.08 Q 466.94 155.05, 471.96 146.01 Q 476.99 136.97, 480.00 117.88 Z"
@@ -42,7 +58,8 @@ export function BrandMark({ size = 32, className }: { size?: number; className?:
 
 export function BrandLogo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   const box = size === "sm" ? "w-8 h-8" : size === "lg" ? "w-12 h-12" : "w-10 h-10";
-  const text = size === "sm" ? "text-title-md" : size === "lg" ? "text-headline-md" : "text-title-lg";
+  const text =
+    size === "sm" ? "text-title-md" : size === "lg" ? "text-headline-md" : "text-title-lg";
   return (
     <div className="flex items-center gap-2">
       <span className={`${box} shrink-0`}>

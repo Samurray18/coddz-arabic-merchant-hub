@@ -11,7 +11,8 @@ const { fromMock, checklistData } = vi.hoisted(() => ({
 }));
 
 vi.mock("@tanstack/react-router", async () => {
-  const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
+  const actual =
+    await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
   return {
     ...actual,
     Link: ({ children, to, ...rest }: any) => (
@@ -113,7 +114,9 @@ describe("WelcomeChecklist", () => {
     const product = {} as Product;
     const order = {} as Order;
     checklistData.shipments = [{ id: "shipment-1" }];
-    const { container } = renderWithProviders(<WelcomeChecklist products={[product]} orders={[order]} />);
+    const { container } = renderWithProviders(
+      <WelcomeChecklist products={[product]} orders={[order]} />,
+    );
 
     await waitFor(() => expect(container.textContent).toBe(""));
   });

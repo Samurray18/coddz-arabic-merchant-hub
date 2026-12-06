@@ -110,7 +110,10 @@ describe("validateOrderBody", () => {
   };
 
   it("stays strict for the public API", () => {
-    expect(validateOrderBody(body)).toMatchObject({ ok: false, message: 'Invalid wilaya: "DZ-65"' });
+    expect(validateOrderBody(body)).toMatchObject({
+      ok: false,
+      message: 'Invalid wilaya: "DZ-65"',
+    });
   });
 
   it("keeps the raw value when leniency is explicitly requested", () => {
@@ -218,7 +221,11 @@ describe("createOrder inserts", () => {
     const fakeClient: any = {
       from: (table: string) => {
         if (table === "blacklist") {
-          return { select: () => ({ eq: () => ({ eq: () => ({ limit: () => Promise.resolve({ data: [] }) }) }) }) };
+          return {
+            select: () => ({
+              eq: () => ({ eq: () => ({ limit: () => Promise.resolve({ data: [] }) }) }),
+            }),
+          };
         }
         if (table === "orders") {
           const makeChain = (terminal: any) => {
@@ -242,16 +249,26 @@ describe("createOrder inserts", () => {
             },
             insert: (row: any) => ({
               select: () => ({
-                single: () => Promise.resolve({ data: { id: "order-1", number: "DZ-1001", status: "new" }, error: null }),
+                single: () =>
+                  Promise.resolve({
+                    data: { id: "order-1", number: "DZ-1001", status: "new" },
+                    error: null,
+                  }),
               }),
             }),
-            delete: () => ({ eq: () => { deletedOrder = true; return Promise.resolve({}); } }),
+            delete: () => ({
+              eq: () => {
+                deletedOrder = true;
+                return Promise.resolve({});
+              },
+            }),
           };
         }
         if (table === "products") {
           return {
             select: () => ({
-              eq: () => Promise.resolve({ data: [{ id: "p1", name: "ساعة", sku: "SKU-1", cost: 3000 }] }),
+              eq: () =>
+                Promise.resolve({ data: [{ id: "p1", name: "ساعة", sku: "SKU-1", cost: 3000 }] }),
             }),
           };
         }

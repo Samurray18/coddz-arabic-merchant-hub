@@ -34,7 +34,9 @@ describe("team helpers", () => {
       "manager",
     ]);
     expect(filterTeamMembers(members, "agent").map((member) => member.id)).toEqual(["agent"]);
-    expect(filterTeamMembers(members, "stock_keeper").map((member) => member.id)).toEqual(["stock"]);
+    expect(filterTeamMembers(members, "stock_keeper").map((member) => member.id)).toEqual([
+      "stock",
+    ]);
   });
 
   it("recognizes the pending-invite unique violation", () => {

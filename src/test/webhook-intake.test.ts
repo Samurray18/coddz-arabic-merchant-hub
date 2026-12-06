@@ -47,7 +47,9 @@ function createFakeAdmin(integrationType: "woocommerce" | "shopify") {
     from(table: string) {
       if (table === "integrations") {
         return filterChain((filters) => {
-          const matches = Object.entries(filters).every(([key, value]) => (integration as any)[key] === value);
+          const matches = Object.entries(filters).every(
+            ([key, value]) => (integration as any)[key] === value,
+          );
           return matches ? integration : null;
         });
       }
@@ -166,7 +168,12 @@ describe("WooCommerce order intake", () => {
     ["DZ-65", "DZ-65", true],
   ])("creates an order for billing state %s", async (state, wilaya, unverified) => {
     const { admin, createdOrders, logs } = createFakeAdmin("woocommerce");
-    const response = await postWebhook(handleWooCommerceWebhook, "woocommerce", admin, wooCommercePayload(state));
+    const response = await postWebhook(
+      handleWooCommerceWebhook,
+      "woocommerce",
+      admin,
+      wooCommercePayload(state),
+    );
 
     expect(response.status).toBe(200);
     expect(createdOrders).toHaveLength(1);

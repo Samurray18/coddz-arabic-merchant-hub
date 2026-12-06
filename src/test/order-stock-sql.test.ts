@@ -21,7 +21,12 @@ beforeAll(async () => {
     CREATE TABLE public.order_items (order_id uuid NOT NULL, store_id uuid NOT NULL, product_id uuid, quantity integer NOT NULL);
     CREATE TABLE public.stock_movements (store_id uuid NOT NULL, product_id uuid NOT NULL, change integer NOT NULL, reason text NOT NULL, order_id uuid, created_by uuid);
   `);
-  await db.exec(readFileSync("supabase/migrations/20261201213427_526ded98-b67f-4062-80ee-85571b2d6d1e.sql", "utf8"));
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20261201213427_526ded98-b67f-4062-80ee-85571b2d6d1e.sql",
+      "utf8",
+    ),
+  );
   await db.exec(`
     CREATE TRIGGER orders_stock_on_status_change
     AFTER UPDATE ON public.orders
@@ -39,20 +44,39 @@ beforeEach(async () => {
   `);
   await db.query("SELECT set_config('request.jwt.claim.sub', $1, false)", [userId]);
   await db.query("INSERT INTO public.profiles VALUES ($1)", [userId]);
-  await db.query("INSERT INTO public.products VALUES ($1, $2, 10, '{\"stock\":10,\"name\":\"Retained\"}')", [productId, storeId]);
+  await db.query(
+    'INSERT INTO public.products VALUES ($1, $2, 10, \'{"stock":10,"name":"Retained"}\')',
+    [productId, storeId],
+  );
   await db.query("INSERT INTO public.orders VALUES ($1, $2, 'new', false)", [orderId, storeId]);
-  await db.query("INSERT INTO public.order_items VALUES ($1, $2, $3, 1), ($1, $2, $3, 2)", [orderId, storeId, productId]);
+  await db.query("INSERT INTO public.order_items VALUES ($1, $2, $3, 1), ($1, $2, $3, 2)", [
+    orderId,
+    storeId,
+    productId,
+  ]);
 });
 
-afterAll(async () => { await db.close(); });
+afterAll(async () => {
+  await db.close();
+});
 
 async function setStatus(status: string, returnRestock = false) {
-  await db.query("UPDATE public.orders SET status = $1, return_restock = $2 WHERE id = $3", [status, returnRestock, orderId]);
+  await db.query("UPDATE public.orders SET status = $1, return_restock = $2 WHERE id = $3", [
+    status,
+    returnRestock,
+    orderId,
+  ]);
 }
 
 async function state() {
-  const product = await db.query<{ stock: number; payload: { stock: number; name: string } }>("SELECT stock, payload FROM public.products WHERE id = $1", [productId]);
-  const movements = await db.query<{ change: number; reason: string; created_by: string }>("SELECT change, reason, created_by FROM public.stock_movements WHERE order_id = $1", [orderId]);
+  const product = await db.query<{ stock: number; payload: { stock: number; name: string } }>(
+    "SELECT stock, payload FROM public.products WHERE id = $1",
+    [productId],
+  );
+  const movements = await db.query<{ change: number; reason: string; created_by: string }>(
+    "SELECT change, reason, created_by FROM public.stock_movements WHERE order_id = $1",
+    [orderId],
+  );
   return { product: product.rows[0], movements: movements.rows };
 }
 
@@ -102,8 +126,14 @@ describe("deployed order-stock SQL", () => {
 
   it("returns only an existing two-unit deduction rather than the three units ordered", async () => {
     await setStatus("delivered");
-    await db.query("UPDATE public.products SET stock = 8, payload = jsonb_set(payload, '{stock}', '8') WHERE id = $1", [productId]);
-    await db.query("INSERT INTO public.stock_movements VALUES ($1, $2, -2, 'order_shipped', $3, $4)", [storeId, productId, orderId, userId]);
+    await db.query(
+      "UPDATE public.products SET stock = 8, payload = jsonb_set(payload, '{stock}', '8') WHERE id = $1",
+      [productId],
+    );
+    await db.query(
+      "INSERT INTO public.stock_movements VALUES ($1, $2, -2, 'order_shipped', $3, $4)",
+      [storeId, productId, orderId, userId],
+    );
     await setStatus("returned", true);
 
     const saved = await state();
@@ -112,7 +142,9 @@ describe("deployed order-stock SQL", () => {
   });
 
   it("keeps direct anonymous execution disabled", async () => {
-    const result = await db.query<{ allowed: boolean }>("SELECT has_function_privilege('anon', 'public.sync_order_stock_on_status_change()', 'EXECUTE') AS allowed");
+    const result = await db.query<{ allowed: boolean }>(
+      "SELECT has_function_privilege('anon', 'public.sync_order_stock_on_status_change()', 'EXECUTE') AS allowed",
+    );
     expect(result.rows[0]?.allowed).toBe(false);
   });
 });

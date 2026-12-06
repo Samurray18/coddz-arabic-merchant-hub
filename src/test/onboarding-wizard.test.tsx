@@ -12,12 +12,22 @@ vi.mock("@/integrations/supabase/client", () => {
   const supabase: any = {
     from: () => ({
       update: () => ({ eq: () => Promise.resolve({ error: null }) }),
-      select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null, error: null }) }) }),
+      select: () => ({
+        eq: () => ({ maybeSingle: () => Promise.resolve({ data: null, error: null }) }),
+      }),
       insert: () => Promise.resolve({ error: null }),
       upsert: () => Promise.resolve({ error: null }),
     }),
-    auth: { updateUser: () => Promise.resolve({ error: null }), getUser: () => Promise.resolve({ data: { user: { id: "u1" } } }) },
-    storage: { from: () => ({ upload: () => Promise.resolve({ error: null }), getPublicUrl: () => ({ data: { publicUrl: "" } }) }) },
+    auth: {
+      updateUser: () => Promise.resolve({ error: null }),
+      getUser: () => Promise.resolve({ data: { user: { id: "u1" } } }),
+    },
+    storage: {
+      from: () => ({
+        upload: () => Promise.resolve({ error: null }),
+        getPublicUrl: () => ({ data: { publicUrl: "" } }),
+      }),
+    },
   };
   return { supabase };
 });
@@ -57,7 +67,15 @@ function nextButton() {
 
 describe("OnboardingWizard step flows", () => {
   it("first store-info step requires a store name and explains why", async () => {
-    renderWizard(makeAuth({ loading: false, storeLoaded: true, storeName: "متجري", storeWilaya: null, onboardingStep: 0 }));
+    renderWizard(
+      makeAuth({
+        loading: false,
+        storeLoaded: true,
+        storeName: "متجري",
+        storeWilaya: null,
+        onboardingStep: 0,
+      }),
+    );
 
     // 6 steps in play (store setup adds the store-info step)
     await waitFor(() => expect(screen.getByText("اسم المتجر")).toBeInTheDocument());
@@ -71,7 +89,15 @@ describe("OnboardingWizard step flows", () => {
   });
 
   it("requires wilaya selection before saving store info", async () => {
-    renderWizard(makeAuth({ loading: false, storeLoaded: true, storeName: "متجري", storeWilaya: null, onboardingStep: 0 }));
+    renderWizard(
+      makeAuth({
+        loading: false,
+        storeLoaded: true,
+        storeName: "متجري",
+        storeWilaya: null,
+        onboardingStep: 0,
+      }),
+    );
 
     await waitFor(() => expect(screen.getByText("اسم المتجر")).toBeInTheDocument());
 
@@ -84,7 +110,15 @@ describe("OnboardingWizard step flows", () => {
   });
 
   it("saves store info and advances to the phone / business type step", async () => {
-    renderWizard(makeAuth({ loading: false, storeLoaded: true, storeName: "متجري", storeWilaya: null, onboardingStep: 0 }));
+    renderWizard(
+      makeAuth({
+        loading: false,
+        storeLoaded: true,
+        storeName: "متجري",
+        storeWilaya: null,
+        onboardingStep: 0,
+      }),
+    );
 
     await waitFor(() => expect(screen.getByText("اسم المتجر")).toBeInTheDocument());
 

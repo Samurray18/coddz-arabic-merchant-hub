@@ -55,9 +55,18 @@ export function CarrierTile({ carrier, size = "sm", alt = carrier }: CarrierTile
     .join(" ");
 
   return (
-    <span className={className} style={brand ? { backgroundColor: brand } : undefined} data-carrier={carrier}>
+    <span
+      className={className}
+      style={brand ? { backgroundColor: brand } : undefined}
+      data-carrier={carrier}
+    >
       {logo ? (
-        <img src={logo} alt={alt} className="block h-full w-full object-cover" onError={() => setFailedSrc(logo)} />
+        <img
+          src={logo}
+          alt={alt}
+          className="block h-full w-full object-cover"
+          onError={() => setFailedSrc(logo)}
+        />
       ) : (
         <Package size={20} aria-hidden="true" />
       )}

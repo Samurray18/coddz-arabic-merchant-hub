@@ -10,13 +10,7 @@ export const BRAND_NAME_AR = "كود يو";
 
 export type Lang = "ar" | "fr" | "en";
 
-export type OrderStatus =
-  | "new"
-  | "confirmed"
-  | "shipped"
-  | "delivered"
-  | "returned"
-  | "canceled";
+export type OrderStatus = "new" | "confirmed" | "shipped" | "delivered" | "returned" | "canceled";
 
 export const ORDER_STATUSES: readonly OrderStatus[] = [
   "new",
@@ -62,7 +56,11 @@ export const CARRIER_BRAND: Readonly<Record<string, string>> = {
   guepex: "#FFFFFF",
 };
 
-const normalizeCarrier = (value: string) => value.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+const normalizeCarrier = (value: string) =>
+  value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
 
 function buildCarrierLookup(values: Readonly<Record<string, string>>): Map<string, string> {
   const lookup = new Map<string, string>();
@@ -172,7 +170,9 @@ export type Lang3 = "ar" | "fr" | "en";
 export function formatDA(amount: number, lang: Lang3 = "ar"): string {
   const safe = Number.isFinite(amount) ? Math.round(amount) : 0;
   const sign = safe < 0 ? "-" : "";
-  const abs = Math.abs(safe).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F");
+  const abs = Math.abs(safe)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F");
   const currency = lang === "ar" ? "دج" : "DA";
   return `${sign}${abs}\u202F${currency}`;
 }
@@ -202,7 +202,12 @@ export function wilayaLabel(value: string | null | undefined, lang: Lang3 = "ar"
     const w = WILAYAS.find((x) => x.code === code);
     if (w) return lang === "ar" ? w.ar : w.latin;
   }
-  const norm = stripAccentsWilaya(raw).toLowerCase().replace(/^al\\s+/i, "").replace(/^el\\s+/i, "").replace(/^ال/, "").trim();
+  const norm = stripAccentsWilaya(raw)
+    .toLowerCase()
+    .replace(/^al\\s+/i, "")
+    .replace(/^el\\s+/i, "")
+    .replace(/^ال/, "")
+    .trim();
   // try exact match on ar or latin
   for (const w of WILAYAS) {
     const arN = stripAccentsWilaya(w.ar).toLowerCase().replace(/^ال/, "").trim();
@@ -226,7 +231,12 @@ export function formatDate(value: string | Date | null | undefined, lang: Lang3 
   if (isNaN(d.getTime())) return String(value);
   const locale = lang === "ar" ? "ar-DZ" : lang === "fr" ? "fr-DZ" : "en-GB";
   try {
-    return new Intl.DateTimeFormat(locale, { year: "numeric", month: "2-digit", day: "2-digit", numberingSystem: "latn" }).format(d);
+    return new Intl.DateTimeFormat(locale, {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      numberingSystem: "latn",
+    }).format(d);
   } catch {
     return algeriaDateISO(d);
   }

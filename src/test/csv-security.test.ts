@@ -12,7 +12,7 @@ describe("CSV spreadsheet formula neutralization", () => {
   });
 
   it("neutralizes formula characters preceded by leading whitespace", () => {
-    expect(escapeCsvCell("  =HYPERLINK(\"https://evil.example\")")).toBe(
+    expect(escapeCsvCell('  =HYPERLINK("https://evil.example")')).toBe(
       `"'  =HYPERLINK(""https://evil.example"")"`,
     );
     expect(escapeCsvCell(" \n+CMD")).toBe(`"' \n+CMD"`);
@@ -29,7 +29,7 @@ describe("CSV spreadsheet formula neutralization", () => {
   it("builds multi-row CSV with neutralized cells", () => {
     const csv = buildCsv([
       ["Name", "Tracking"],
-      ["=IMPORTXML(\"http://x\")", "+213551234567"],
+      ['=IMPORTXML("http://x")', "+213551234567"],
       ["ساعة ذكية", "YAL-123"],
     ]);
     expect(csv).toBe(
