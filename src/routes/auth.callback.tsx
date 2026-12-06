@@ -11,7 +11,7 @@ export const Route = createFileRoute("/auth/callback")({
 function AuthCallback() {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const { user, onboardingCompleted, loading } = useAuth();
+  const { user, onboardingCompleted, storeLoaded, loading } = useAuth();
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
@@ -21,10 +21,10 @@ function AuthCallback() {
 
   useEffect(() => {
     if (timedOut) return;
-    if (!loading && user) {
-      navigate({ to: "/loading", replace: true });
+    if (!loading && user && storeLoaded) {
+      navigate({ to: onboardingCompleted ? "/dashboard" : "/onboarding", replace: true });
     }
-  }, [loading, user, onboardingCompleted, timedOut, navigate]);
+  }, [loading, user, onboardingCompleted, storeLoaded, timedOut, navigate]);
 
   if (timedOut && !user) {
     return (

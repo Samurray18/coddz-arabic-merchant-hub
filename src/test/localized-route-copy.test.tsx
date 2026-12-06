@@ -90,7 +90,6 @@ vi.mock("@/integrations/supabase/client", () => {
   return { supabase };
 });
 
-import { Route as LoadingRoute } from "@/routes/loading";
 import { Route as AnalyticsRoute } from "@/routes/analytics";
 import { Route as ProductsRoute } from "@/routes/products";
 import { Route as ShipmentsRoute } from "@/routes/shipments";
@@ -160,16 +159,6 @@ describe("localized route copy", () => {
         expect(value).not.toMatch(ARABIC);
       }
     }
-  });
-
-  it("renders the loading screen in English", async () => {
-    const Page = LoadingRoute.options.component!;
-    const { container } = renderPage(Page);
-
-    expect(await screen.findByText("Loading your smart workspace")).toBeInTheDocument();
-    expect(screen.getByText("Fetching new orders to confirm...")).toBeInTheDocument();
-    expect(screen.getByText("1. Confirm orders")).toBeInTheDocument();
-    expect(container.textContent).not.toMatch(ARABIC);
   });
 
   it("renders the analytics breakdown and top products headings in English", async () => {

@@ -156,7 +156,7 @@ function AuthPage() {
         completed =
           (store as { onboarding_completed?: boolean } | null)?.onboarding_completed ?? false;
       }
-      navigate({ to: "/loading", replace: true });
+      navigate({ to: completed ? "/dashboard" : "/onboarding", replace: true });
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "";
       setError(msg || t.common.genericError);

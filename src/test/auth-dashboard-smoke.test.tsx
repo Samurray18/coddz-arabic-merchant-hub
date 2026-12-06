@@ -182,7 +182,7 @@ describe("Auth redirect and dashboard render smoke tests", () => {
     });
   });
 
-  it("signing in with email navigates to the loading screen", async () => {
+  it("signing in with email navigates straight past the loading screen", async () => {
     const AuthComponent = AuthRoute.options.component!;
     renderWithProviders(<AuthComponent />, makeAuth({ user: null, storeLoaded: false }));
     const inputs = Array.from(document.querySelectorAll("input"));
@@ -192,7 +192,8 @@ describe("Auth redirect and dashboard render smoke tests", () => {
     fireEvent.change(passwordInput, { target: { value: "secret" } });
     fireEvent.submit(passwordInput.closest("form")!);
     await waitFor(() => {
-      expect(navigateMock).toHaveBeenCalledWith({ to: "/loading", replace: true });
+      // Mock store has no onboarding_completed record, so it lands on /onboarding directly.
+      expect(navigateMock).toHaveBeenCalledWith({ to: "/onboarding", replace: true });
     });
   });
 

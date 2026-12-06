@@ -10,7 +10,6 @@ const EXCLUDED_ROUTES = new Set([
   "/auth",
   "/auth/callback",
   "/health",
-  "/loading",
   "/onboarding",
   "/signup",
   "/reset-password",
