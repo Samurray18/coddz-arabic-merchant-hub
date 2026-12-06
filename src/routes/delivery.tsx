@@ -9,6 +9,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { CarrierTile } from "@/components/carrier-logo";
+import { Money } from "@/components/money";
 import { isUuid } from "@/lib/utils";
 import { functionErrorMessage } from "@/lib/carrier-errors";
 
@@ -46,12 +47,23 @@ function DeliveryPage() {
     queryKey: ["shipments", storeId],
     enabled: !!storeId,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
-        .from("shipments")
-        .select("*")
-        .eq("store_id", storeId!);
-      if (error) throw error;
-      return data ?? [];
+      const all: any[] = [];
+      let offset = 0;
+      const pageSize = 500;
+      for (;;) {
+        const { data, error } = await (supabase as any)
+          .from("shipments")
+          .select("*")
+          .eq("store_id", storeId!)
+          .order("created_at", { ascending: false })
+          .range(offset, offset + pageSize - 1);
+        if (error) throw error;
+        const rows = data ?? [];
+        all.push(...rows);
+        if (rows.length < pageSize) break;
+        offset += rows.length;
+      }
+      return all;
     },
   });
   const { data: connected = [] } = useQuery({
@@ -153,8 +165,27 @@ function DeliveryPage() {
     const total = rows.length;
     const delivered = rows.filter((s) => s.status === "delivered" || s.collected === true).length;
     const rate = total ? Math.round((delivered / total) * 100) : 0;
-    return { total, rate };
+    const collectedAmount = rows
+      .filter((s) => s.collected === true)
+      .reduce((sum, s) => sum + Number(s.cod_amount ?? 0), 0);
+    const pendingAmount = rows
+      .filter((s) => s.collected !== true && s.status !== "returned" && s.status !== "canceled")
+      .reduce((sum, s) => sum + Number(s.cod_amount ?? 0), 0);
+    const returned = rows.filter((s) => s.status === "returned").length;
+    return { total, rate, collectedAmount, pendingAmount, returned };
   };
+
+  const reconciliation = CARRIERS.map((c) => ({ name: c.name, ...statsFor(c.name) })).filter(
+    (r) => r.total > 0,
+  );
+  const reconTotals = reconciliation.reduce(
+    (acc, r) => ({
+      collectedAmount: acc.collectedAmount + r.collectedAmount,
+      pendingAmount: acc.pendingAmount + r.pendingAmount,
+      returned: acc.returned + r.returned,
+    }),
+    { collectedAmount: 0, pendingAmount: 0, returned: 0 },
+  );
 
   const rates = CARRIERS.map((c) => ({ ...c, ...statsFor(c.name) }));
   const activeRates = rates.filter((r) => r.total > 0);
@@ -207,6 +238,60 @@ function DeliveryPage() {
             </div>
           )}
         </section>
+
+        {hasData && (
+          <section className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+            <h2 className="font-headline text-title-lg text-on-surface">{t.shipments.cod}</h2>
+            <table className="mt-4 w-full min-w-[560px] border-collapse text-start">
+              <thead>
+                <tr className="border-b border-outline-variant text-on-surface-variant">
+                  <th className="px-3 py-2 text-start font-body text-label-md">
+                    {t.shipments.carrier}
+                  </th>
+                  <th className="px-3 py-2 text-start font-body text-label-md">
+                    {t.shipments.codCollected}
+                  </th>
+                  <th className="px-3 py-2 text-start font-body text-label-md">
+                    {t.shipments.pending}
+                  </th>
+                  <th className="px-3 py-2 text-start font-body text-label-md">
+                    {t.shipments.returned}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline-variant">
+                {reconciliation.map((r) => (
+                  <tr key={r.name}>
+                    <td className="px-3 py-2.5 font-headline text-label-md text-on-surface">
+                      {r.name}
+                    </td>
+                    <td className="px-3 py-2.5 font-body text-label-md text-on-surface">
+                      <Money value={r.collectedAmount} />
+                    </td>
+                    <td className="px-3 py-2.5 font-body text-label-md text-on-surface">
+                      <Money value={r.pendingAmount} />
+                    </td>
+                    <td className="px-3 py-2.5 font-body text-label-md tabular-nums text-on-surface">
+                      {r.returned}
+                    </td>
+                  </tr>
+                ))}
+                <tr className="border-t border-outline-variant font-headline">
+                  <td className="px-3 py-2.5 text-label-md text-on-surface">{t.orders.total}</td>
+                  <td className="px-3 py-2.5 text-label-md text-on-surface">
+                    <Money value={reconTotals.collectedAmount} />
+                  </td>
+                  <td className="px-3 py-2.5 text-label-md text-on-surface">
+                    <Money value={reconTotals.pendingAmount} />
+                  </td>
+                  <td className="px-3 py-2.5 text-label-md tabular-nums text-on-surface">
+                    {reconTotals.returned}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        )}
 
         <section className="grid grid-cols-2 gap-gutter-lg sm:grid-cols-3 lg:grid-cols-4 items-stretch">
           {CARRIERS.map((c) => {
