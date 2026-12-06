@@ -2,7 +2,14 @@ import { useMemo } from "react";
 import { useMutation, useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
-import { rowToProduct, rowToOrder, productToPayload, orderToPayload, type Product, type Order } from "@/lib/domain";
+import {
+  rowToProduct,
+  rowToOrder,
+  productToPayload,
+  orderToPayload,
+  type Product,
+  type Order,
+} from "@/lib/domain";
 import { getStoredT } from "@/lib/i18n";
 import { algeriaDateISO, algeriaRangeBounds } from "@/lib/utils";
 import { normalizeInviteEmail, type TeamInvite, type TeamInviteRole } from "@/lib/team";
@@ -12,6 +19,192 @@ const ownOrderIds = new Set<string>();
 
 const PAGE_SIZE = 50;
 const ORDER_SELECT = "*, order_items(name, quantity, price)";
+
+/** Strip PostgREST filter syntax chars so user input can't break the .or() filter. */
+function sanitizeSearchTerm(term: string): string {
+  return term
+    .replace(/[%_,()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export interface OrderQueryParams {
+  search?: string;
+  status?: string | "all";
+}
+
+export interface ProductQueryParams {
+  search?: string;
+  category?: string | "all";
+}
+
+function applyOrderFilters<T>(query: T, params: OrderQueryParams): T {
+  const q: any = query;
+  if (params.status && params.status !== "all") q.eq("status", params.status);
+  const term = sanitizeSearchTerm(params.search ?? "");
+  if (term) {
+    const pattern = `%${term}%`;
+    q.or(
+      `customer_name.ilike.${pattern},phone.ilike.${pattern},wilaya.ilike.${pattern},number.ilike.${pattern}`,
+    );
+  }
+  return q;
+}
+
+function applyProductFilters<T>(query: T, params: ProductQueryParams): T {
+  const q: any = query;
+  if (params.category && params.category !== "all") q.eq("category", params.category);
+  const term = sanitizeSearchTerm(params.search ?? "");
+  if (term) {
+    const pattern = `%${term}%`;
+    q.or(`name.ilike.${pattern},sku.ilike.${pattern}`);
+  }
+  return q;
+}
+
+/** Fetch every order matching the filters (all pages) — used by CSV export. */
+export async function fetchAllOrdersMatching(
+  storeId: string,
+  params: OrderQueryParams = {},
+): Promise<Order[]> {
+  return fetchAllOrderPages((offset) =>
+    applyOrderFilters(
+      supabase
+        .from("orders")
+        .select(ORDER_SELECT)
+        .eq("store_id", storeId)
+        .order("created_at", { ascending: false }),
+      params,
+    ),
+  );
+}
+
+/** Fetch every product matching the filters (all pages) — used by CSV export. */
+export async function fetchAllProductsMatching(
+  storeId: string,
+  params: ProductQueryParams = {},
+): Promise<Product[]> {
+  const products: Product[] = [];
+  let offset = 0;
+  for (;;) {
+    const query = applyProductFilters(
+      supabase
+        .from("products")
+        .select("*")
+        .eq("store_id", storeId)
+        .order("created_at", { ascending: false }),
+      params,
+    );
+    const { data, error } = await query.range(offset, offset + PAGE_SIZE - 1);
+    if (error) throw error;
+    const rows = (data ?? []) as any[];
+    products.push(...rows.map((row) => rowToProduct(row)));
+    if (rows.length < PAGE_SIZE) break;
+    offset += rows.length;
+  }
+  return products;
+}
+
+const ORDER_STATUSES_ALL = [
+  "new",
+  "confirmed",
+  "shipped",
+  "delivered",
+  "returned",
+  "canceled",
+] as const;
+
+/** Server-side per-status order counts (head count queries) for tab badges. */
+export function useOrderStatusCounts() {
+  const { storeId } = useAuth();
+  return useQuery({
+    queryKey: ["orders", storeId, "counts"],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const entries = await Promise.all(
+        ORDER_STATUSES_ALL.map(async (status) => {
+          const { count, error } = await (supabase as any)
+            .from("orders")
+            .select("id", { count: "exact", head: true })
+            .eq("store_id", storeId!)
+            .eq("status", status);
+          if (error) throw error;
+          return [status, count ?? 0] as const;
+        }),
+      );
+      const counts: Record<string, number> = Object.fromEntries(entries);
+      const total = Object.values(counts).reduce((s, n) => s + n, 0);
+      return { counts, total };
+    },
+  });
+}
+
+/**
+ * Exact inventory KPIs over the whole catalogue. Fetches only the light
+ * columns needed (id/price/stock/threshold/payload) in 1000-row pages, so
+ * totals are correct regardless of the 50-row infinite-query page size.
+ */
+export function useProductStats() {
+  const { storeId } = useAuth();
+  return useQuery({
+    queryKey: ["products", storeId, "stats"],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const rows: any[] = [];
+      let offset = 0;
+      const pageSize = 1000;
+      for (;;) {
+        const { data, error } = await (supabase as any)
+          .from("products")
+          .select("id, price, stock, low_stock_threshold, payload")
+          .eq("store_id", storeId!)
+          .range(offset, offset + pageSize - 1);
+        if (error) throw error;
+        const page = data ?? [];
+        rows.push(...page);
+        if (page.length < pageSize) break;
+        offset += page.length;
+      }
+      let low = 0;
+      let out = 0;
+      let stockValue = 0;
+      for (const row of rows) {
+        const p = rowToProduct(row);
+        if (p.stock <= 0) out += 1;
+        else if (p.stock <= (p.lowStockThreshold ?? 5)) low += 1;
+        stockValue += p.price * p.stock;
+      }
+      return { total: rows.length, low, out, stockValue };
+    },
+  });
+}
+
+/** Distinct product categories across the whole catalogue (filter dropdown). */
+export function useProductCategories() {
+  const { storeId } = useAuth();
+  return useQuery({
+    queryKey: ["products", storeId, "categories"],
+    enabled: !!storeId,
+    queryFn: async (): Promise<string[]> => {
+      const set = new Set<string>();
+      let offset = 0;
+      const pageSize = 1000;
+      for (;;) {
+        const { data, error } = await (supabase as any)
+          .from("products")
+          .select("category")
+          .eq("store_id", storeId!)
+          .range(offset, offset + pageSize - 1);
+        if (error) throw error;
+        const page = data ?? [];
+        for (const row of page) if (row.category) set.add(String(row.category));
+        if (page.length < pageSize) break;
+        offset += page.length;
+      }
+      return [...set].sort();
+    },
+  });
+}
 
 async function fetchAllOrderPages(buildQuery: (offset: number) => any): Promise<Order[]> {
   const orders: Order[] = [];
@@ -113,19 +306,27 @@ export function useCancelTeamInvite() {
   });
 }
 
-export function useProducts() {
+export function useProducts(params: ProductQueryParams = {}) {
   const { storeId } = useAuth();
+  const search = params.search ?? "";
+  const category = params.category ?? "all";
   return useInfiniteQuery({
-    queryKey: ["products", storeId],
+    queryKey: ["products", storeId, search, category],
     enabled: !!storeId,
     initialPageParam: 0,
     queryFn: async ({ pageParam }): Promise<Product[]> => {
-      const { data, error } = await supabase
-        .from("products")
-        .select("*")
-        .eq("store_id", storeId!)
-        .order("created_at", { ascending: false })
-        .range(pageParam as number, (pageParam as number) + PAGE_SIZE - 1);
+      const query = applyProductFilters(
+        supabase
+          .from("products")
+          .select("*")
+          .eq("store_id", storeId!)
+          .order("created_at", { ascending: false }),
+        { search, category },
+      );
+      const { data, error } = await query.range(
+        pageParam as number,
+        (pageParam as number) + PAGE_SIZE - 1,
+      );
       if (error) throw error;
       return (data ?? []).map((row) => rowToProduct(row as any));
     },
@@ -136,19 +337,27 @@ export function useProducts() {
   });
 }
 
-export function useOrders() {
+export function useOrders(params: OrderQueryParams = {}) {
   const { storeId } = useAuth();
+  const search = params.search ?? "";
+  const status = params.status ?? "all";
   return useInfiniteQuery({
-    queryKey: ["orders", storeId],
+    queryKey: ["orders", storeId, search, status],
     enabled: !!storeId,
     initialPageParam: 0,
     queryFn: async ({ pageParam }): Promise<Order[]> => {
-      const { data, error } = await supabase
-        .from("orders")
-        .select("*, order_items(name, quantity, price)")
-        .eq("store_id", storeId!)
-        .order("created_at", { ascending: false })
-        .range(pageParam as number, (pageParam as number) + PAGE_SIZE - 1);
+      const query = applyOrderFilters(
+        supabase
+          .from("orders")
+          .select("*, order_items(name, quantity, price)")
+          .eq("store_id", storeId!)
+          .order("created_at", { ascending: false }),
+        { search, status },
+      );
+      const { data, error } = await query.range(
+        pageParam as number,
+        (pageParam as number) + PAGE_SIZE - 1,
+      );
       if (error) throw error;
       return (data ?? []).map((row) => rowToOrder(row as any));
     },
@@ -317,7 +526,11 @@ export function useDeleteProduct() {
   return useMutation({
     mutationFn: async (id: string) => {
       if (!storeId) throw new Error("No store");
-      const { error } = await supabase.from("products").delete().eq("id", id).eq("store_id", storeId);
+      const { error } = await supabase
+        .from("products")
+        .delete()
+        .eq("id", id)
+        .eq("store_id", storeId);
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["products", storeId] }),
@@ -328,7 +541,17 @@ export function useSaveOrder() {
   const { storeId, user } = useAuth();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (order: (Partial<Order> & { id?: string; productId?: string | null; quantity?: number; delivery_type?: string; delivery_price?: number; commune?: string; address?: string }) ) => {
+    mutationFn: async (
+      order: Partial<Order> & {
+        id?: string;
+        productId?: string | null;
+        quantity?: number;
+        delivery_type?: string;
+        delivery_price?: number;
+        commune?: string;
+        address?: string;
+      },
+    ) => {
       const t = getStoredT();
       if (!storeId) throw new Error("No store");
       const payload = orderToPayload(order);
@@ -601,7 +824,12 @@ export function useUpdateShipment() {
   const { storeId } = useAuth();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { id: string; status?: string; tracking_number?: string; collected?: boolean }) => {
+    mutationFn: async (input: {
+      id: string;
+      status?: string;
+      tracking_number?: string;
+      collected?: boolean;
+    }) => {
       if (!storeId) throw new Error("No store");
       const patch: any = {};
       if (input.status) patch.status = input.status;
@@ -751,10 +979,18 @@ export function useRecordReturn() {
         .eq("store_id", storeId)
         .single();
       const fromStatus = current?.status ?? null;
-      const payload = { ...((current?.payload as Record<string, unknown>) ?? {}), status: "returned" };
+      const payload = {
+        ...((current?.payload as Record<string, unknown>) ?? {}),
+        status: "returned",
+      };
       const { error: upErr } = await (supabase as any)
         .from("orders")
-        .update({ payload: payload as any, status: "returned", notes: input.reason || null, return_restock: input.restock })
+        .update({
+          payload: payload as any,
+          status: "returned",
+          notes: input.reason || null,
+          return_restock: input.restock,
+        })
         .eq("id", input.id)
         .eq("store_id", storeId);
       if (upErr) throw upErr;

@@ -1,8 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useDeferredValue } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
-import { useProducts, useSaveProduct, useDeleteProduct, useUserRole } from "@/hooks/use-data";
+import {
+  useProducts,
+  useProductCategories,
+  fetchAllProductsMatching,
+  useSaveProduct,
+  useDeleteProduct,
+  useUserRole,
+} from "@/hooks/use-data";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
@@ -53,21 +60,22 @@ const emptyForm = {
 function ProductsPage() {
   const { t } = useLanguage();
   const { storeId } = useAuth();
+  const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
+  const [category, setCategory] = useState("all");
   const {
     data: productsData,
     isLoading,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useProducts();
+  } = useProducts({ search: deferredSearch, category });
   const { data: role } = useUserRole();
   const canManageProducts = role !== "agent";
   const products = productsData?.pages.flat() ?? [];
   const saveProduct = useSaveProduct();
   const deleteProduct = useDeleteProduct();
 
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
   const [editOpen, setEditOpen] = useState(false);
   const editDialogRef = useModalA11y<HTMLDivElement>(editOpen, () => setEditOpen(false));
   const [editing, setEditing] = useState<Product | null>(null);
@@ -82,7 +90,9 @@ function ProductsPage() {
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
-  const exportCSV = () => {
+  const exportCSV = async () => {
+    if (!storeId) return;
+    const all = await fetchAllProductsMatching(storeId, { search: deferredSearch, category });
     const rows = [
       [
         t.products.csvName,
@@ -92,7 +102,7 @@ function ProductsPage() {
         t.products.csvCost,
         t.products.csvStock,
       ],
-      ...products.map((p) => [
+      ...all.map((p) => [
         p.name,
         p.sku,
         p.category,
@@ -104,21 +114,18 @@ function ProductsPage() {
     downloadCsv("products.csv", rows);
   };
 
-  const categories = Array.from(
-    new Set(products.map((product) => product.category).filter(Boolean)),
-  );
+  const { data: serverCategories } = useProductCategories();
+  const categories =
+    serverCategories ??
+    Array.from(new Set(products.map((product) => product.category).filter(Boolean)));
 
   // Categories are stored in Arabic as stable identifiers; only the label is localized.
   const categoryLabel = (value: string) => {
     const option = CATEGORY_OPTIONS.find((item) => item.value === value);
     return option ? t.products[option.key] : value;
   };
-  const filtered = products.filter((product) => {
-    if (category !== "all" && product.category !== category) return false;
-    if (search && !`${product.name} ${product.sku}`.toLowerCase().includes(search.toLowerCase()))
-      return false;
-    return true;
-  });
+  // Search + category are applied server-side by useProducts.
+  const filtered = products;
 
   const openNew = () => {
     setEditing(null);

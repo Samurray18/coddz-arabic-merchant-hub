@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
-import { useProducts, useStockMovements, useAdjustStock } from "@/hooks/use-data";
+import { useProducts, useProductStats, useStockMovements, useAdjustStock } from "@/hooks/use-data";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Money } from "@/components/money";
@@ -51,20 +51,21 @@ function statusFor(
 function InventoryPage() {
   const { t } = useLanguage();
   const { storeId } = useAuth();
+  const [tab, setTab] = useState<"products" | "movements">("products");
+  const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
+  const [filter, setFilter] = useState<"all" | "low" | "out">("all");
   const {
     data: productsData,
     isLoading: productsLoading,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useProducts();
+  } = useProducts({ search: deferredSearch });
   const products = productsData?.pages.flat() ?? [];
+  const { data: productStats } = useProductStats();
   const { data: movements = [], isLoading: movementsLoading } = useStockMovements();
   const adjustStock = useAdjustStock();
-
-  const [tab, setTab] = useState<"products" | "movements">("products");
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "low" | "out">("all");
   const [adjustOpen, setAdjustOpen] = useState(false);
   const [adjustProduct, setAdjustProduct] = useState<any>(null);
   const [adjustDelta, setAdjustDelta] = useState("");
@@ -73,10 +74,14 @@ function InventoryPage() {
     setAdjustOpen(false),
   );
 
-  const total = products.length;
-  const low = products.filter((p: any) => p.stock > 0 && p.stock <= lowThreshold(p)).length;
-  const out = products.filter((p: any) => p.stock <= 0).length;
-  const stockValue = products.reduce((sum: number, p: any) => sum + p.price * p.stock, 0);
+  const total = productStats?.total ?? products.length;
+  const low =
+    productStats?.low ??
+    products.filter((p: any) => p.stock > 0 && p.stock <= lowThreshold(p)).length;
+  const out = productStats?.out ?? products.filter((p: any) => p.stock <= 0).length;
+  const stockValue =
+    productStats?.stockValue ??
+    products.reduce((sum: number, p: any) => sum + p.price * p.stock, 0);
 
   const filtered = products.filter((p: any) => {
     if (filter === "low" && !(p.stock > 0 && p.stock <= lowThreshold(p))) return false;

@@ -1,12 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useDeferredValue, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { useOrders, useSaveOrder, useUpdateOrderStatus, useRecordReturn } from "@/hooks/use-data";
+import {
+  useOrders,
+  useOrderStatusCounts,
+  fetchAllOrdersMatching,
+  useSaveOrder,
+  useUpdateOrderStatus,
+  useRecordReturn,
+} from "@/hooks/use-data";
 import { useWhatsAppTemplates } from "@/hooks/use-whatsapp-templates";
 import { Money } from "@/components/money";
 import { LocalDate } from "@/components/local-date";
@@ -61,21 +68,23 @@ const emptyForm = {
 function OrdersPage() {
   const { t, lang } = useLanguage();
   const { storeId, storeName, user } = useAuth();
+  const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
+  const [statusFilter, setStatusFilter] = useState<OrderStatus | "all">("all");
   const {
     data: ordersData,
     isLoading,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useOrders();
+  } = useOrders({ search: deferredSearch, status: statusFilter });
   const orders = ordersData?.pages.flat() ?? [];
+  const { data: statusCounts } = useOrderStatusCounts();
   const saveOrder = useSaveOrder();
   const updateStatus = useUpdateOrderStatus();
   const recordReturn = useRecordReturn();
   const qc = useQueryClient();
 
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<OrderStatus | "all">("all");
   const [createOpen, setCreateOpen] = useState(false);
   const createDialogRef = useModalA11y<HTMLDivElement>(createOpen, () => setCreateOpen(false));
   const [phoneError, setPhoneError] = useState("");
@@ -84,7 +93,12 @@ function OrdersPage() {
   const [sendOrderId, setSendOrderId] = useState<string | null>(null);
   const { templates: whatsappTemplates } = useWhatsAppTemplates(storeId);
 
-  const exportCSV = () => {
+  const exportCSV = async () => {
+    if (!storeId) return;
+    const all = await fetchAllOrdersMatching(storeId, {
+      search: deferredSearch,
+      status: statusFilter,
+    });
     const rows = [
       [
         t.orders.orderNumber,
@@ -97,7 +111,7 @@ function OrdersPage() {
         t.orders.carrier,
         t.orders.date,
       ],
-      ...orders.map((o) => [
+      ...all.map((o) => [
         o.number,
         o.name,
         o.phone,
@@ -204,21 +218,15 @@ function OrdersPage() {
 
   const counts = ORDER_STATUSES.reduce(
     (acc, status) => {
-      acc[status] = orders.filter((order) => order.status === status).length;
+      acc[status] =
+        statusCounts?.counts[status] ?? orders.filter((order) => order.status === status).length;
       return acc;
     },
     {} as Record<OrderStatus, number>,
   );
 
-  const filtered = orders.filter((order) => {
-    if (statusFilter !== "all" && order.status !== statusFilter) return false;
-    if (search) {
-      const haystack =
-        `${order.number} ${order.name} ${order.phone} ${order.product} ${order.wilaya}`.toLowerCase();
-      if (!haystack.includes(search.toLowerCase())) return false;
-    }
-    return true;
-  });
+  // Search + status are applied server-side by useOrders; loaded pages are already filtered.
+  const filtered = orders;
 
   const selectedCount = selectedIds.size;
   const canBulkConfirm =
@@ -399,7 +407,7 @@ function OrdersPage() {
                   : "border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low"
               }`}
             >
-              {t.orders.allStatuses} ({orders.length})
+              {t.orders.allStatuses} ({statusCounts?.total ?? orders.length})
             </button>
             {ORDER_STATUSES.map((status) => (
               <button
