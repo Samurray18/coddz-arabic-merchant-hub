@@ -394,12 +394,12 @@ export function LandingPage() {
                 {t.landing.featuresHeading}
               </h2>
             </div>
-            <Link
-              to="/dashboard"
+            <a
+              href="#workflow"
               className="font-headline text-label-md text-primary hover:underline"
             >
               {t.landing.previewDashboard}
-            </Link>
+            </a>
           </div>
 
           <div
@@ -513,12 +513,12 @@ export function LandingPage() {
             <h2 className="font-headline text-headline-md text-on-surface">
               {t.landing.carriersStripTitle}
             </h2>
-            <Link
-              to="/integrations"
+            <a
+              href="#features"
               className="font-headline text-label-md text-primary hover:underline"
             >
               {t.landing.integrationSettings}
-            </Link>
+            </a>
           </div>
           <div data-testid="carrier-grid" className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {CARRIERS.map((carrier) => (

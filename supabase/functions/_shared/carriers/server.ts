@@ -46,7 +46,7 @@ function statusFor(key: CarrierMessageKey): number {
 
 export function carrierCorsHeaders(
   origin?: string | null,
-  options?: { permissive?: boolean },
+  options?: { permissive?: boolean | undefined },
 ): Record<string, string> {
   const base = corsHeaders(origin ?? undefined, { permissive: options?.permissive });
   return {
@@ -78,7 +78,7 @@ export async function handleCarrierRequest(
   req: Request,
   allowedMethod: string,
   handler: (req: Request, cors: Record<string, string>) => Promise<Response>,
-  options?: { permissiveCors?: boolean },
+  options?: { permissiveCors?: boolean | undefined },
 ): Promise<Response> {
   const cors = carrierCorsHeaders(req.headers.get("origin"), {
     permissive: options?.permissiveCors,

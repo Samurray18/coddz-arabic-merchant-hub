@@ -252,7 +252,7 @@ export function allowedOriginsFromEnv(value?: string): string[] {
 
 export interface CorsOptions {
   /** Webhooks/ingest endpoints: reflect any origin (server-to-server). */
-  permissive?: boolean;
+  permissive?: boolean | undefined;
   /** Explicit allowlist; defaults to ALLOWED_ORIGINS env or DEFAULT_ALLOWED_ORIGINS. */
   allowedOrigins?: string[];
 }
