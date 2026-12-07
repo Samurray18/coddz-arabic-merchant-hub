@@ -1,7 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Illustration, type IllustrationName } from "@/components/illustration";
 
 export const Route = createFileRoute("/dev/illustrations")({
+  // Development-only showcase: 404 in production builds.
+  beforeLoad: () => {
+    if (!import.meta.env.DEV) throw notFound();
+  },
   component: DevIllustrations,
 });
 
