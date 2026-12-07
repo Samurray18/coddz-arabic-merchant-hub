@@ -1,11 +1,17 @@
 import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import type { Lang } from "@/lib/coddz";
-import { getStoredLang, LANGUAGE_STORAGE_KEY, TRANSLATIONS } from "@/lib/i18n";
+import {
+  getLoadedTranslation,
+  getStoredLang,
+  LANGUAGE_STORAGE_KEY,
+  loadTranslation,
+  type TranslationBundle,
+} from "@/lib/i18n";
 
 interface LanguageContextValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
-  t: (typeof TRANSLATIONS)[Lang];
+  t: TranslationBundle;
   dir: "rtl" | "ltr";
 }
 
@@ -66,10 +72,22 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
 
+  // Load the active non-Arabic bundle (code-split chunk), then re-render.
+  // Until it arrives getLoadedTranslation falls back to Arabic, matching SSR.
+  useEffect(() => {
+    let cancelled = false;
+    loadTranslation(lang).then(() => {
+      if (!cancelled) notify();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [lang]);
+
   const value: LanguageContextValue = {
     lang,
     setLang,
-    t: TRANSLATIONS[lang],
+    t: getLoadedTranslation(lang),
     dir: lang === "ar" ? "rtl" : "ltr",
   };
 

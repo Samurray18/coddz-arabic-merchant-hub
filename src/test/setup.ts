@@ -1,4 +1,9 @@
 import "@testing-library/jest-dom/vitest";
+import { loadTranslation } from "@/lib/i18n";
+
+// Production loads fr/en bundles on demand; tests assert against them
+// synchronously, so preload both here (test environment only).
+await Promise.all([loadTranslation("fr"), loadTranslation("en")]);
 
 // Node >= 25 ships an experimental global `localStorage` that is `undefined`
 // unless --localstorage-file is passed. Vitest's jsdom population then leaves

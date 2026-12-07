@@ -3,12 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { LanguageProvider } from "@/hooks/use-language";
 import type { Order } from "@/lib/domain";
-import {
-  AttentionCard,
-  ChartRangeToggle,
-  PendingOrderCard,
-  PeriodSelector,
-} from "@/routes/dashboard";
+import { AttentionCard, PendingOrderCard, PeriodSelector } from "@/routes/dashboard";
+import { ChartRangeToggle } from "@/components/sales-chart-card";
 import type { AttentionItem, DashboardPeriod } from "@/lib/dashboard-morning";
 import { buildTopProducts, buildCollection, buildAttentionItems } from "@/lib/dashboard-morning";
 import { getStoredT } from "@/lib/i18n";
