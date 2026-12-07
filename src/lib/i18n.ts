@@ -1124,6 +1124,11 @@ export interface TranslationBundle {
     carrierProcolisDesc: string;
     logoPreviewAlt: string;
   };
+  legal: {
+    privacyTitle: string;
+    termsTitle: string;
+    draftNote: string;
+  };
 }
 
 const loadedTranslations: Partial<Record<Lang, TranslationBundle>> = { ar: arBundle };

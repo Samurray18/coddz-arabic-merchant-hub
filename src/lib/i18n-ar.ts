@@ -1211,6 +1211,11 @@ const arExtras = {
     carrierProcolisDesc: "إدارة طرود احترافية",
     logoPreviewAlt: "شعار المتجر",
   },
+  legal: {
+    privacyTitle: "سياسة الخصوصية",
+    termsTitle: "شروط الاستخدام",
+    draftNote: "هذه الصفحة مسودة قيد الإعداد. سيتم نشر النص الكامل قريباً.",
+  },
 } satisfies DeepPartial<TranslationBundle>;
 
 const bundle: TranslationBundle = mergeBundle(arBase, arExtras);

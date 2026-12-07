@@ -14,6 +14,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { initSentry } from "../lib/sentry";
 import { supabase } from "../integrations/supabase/client";
 import { AuthContext, type AuthState } from "../lib/auth-context";
 import { LanguageProvider } from "../hooks/use-language";
@@ -96,6 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:description", content: t.landing.metaDescription },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "theme-color", content: "#2c6e49" },
       ],
       links: [
         {
@@ -113,6 +115,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           href: "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap",
         },
         { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+        { rel: "manifest", href: "/manifest.webmanifest" },
       ],
     };
   },
@@ -263,6 +266,10 @@ function RootComponent() {
       }));
     }
   };
+
+  useEffect(() => {
+    void initSentry();
+  }, []);
 
   useEffect(() => {
     let mounted = true;

@@ -14,6 +14,8 @@ const EXCLUDED_ROUTES = new Set([
   "/signup",
   "/reset-password",
   "/checkout",
+  "/privacy",
+  "/terms",
   "/__root",
 ]);
 

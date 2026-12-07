@@ -23,12 +23,14 @@ import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as OrdersRouteImport } from './routes/orders'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShipmentsRouteImport } from './routes/shipments'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TeamRouteImport } from './routes/team'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as DevIllustrationsRouteImport } from './routes/dev.illustrations'
 
@@ -102,6 +104,11 @@ const OrdersRoute = OrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsRoute = ProductsRouteImport.update({
   id: '/products',
   path: '/products',
@@ -132,6 +139,11 @@ const TeamRoute = TeamRouteImport.update({
   path: '/team',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/callback',
   path: '/callback',
@@ -158,12 +170,14 @@ export interface FileRoutesByFullPath {
   '/inventory': typeof InventoryRoute
   '/onboarding': typeof OnboardingRoute
   '/orders': typeof OrdersRoute
+  '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/signup': typeof SignupRoute
   '/team': typeof TeamRoute
+  '/terms': typeof TermsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/dev/illustrations': typeof DevIllustrationsRoute
 }
@@ -182,12 +196,14 @@ export interface FileRoutesByTo {
   '/inventory': typeof InventoryRoute
   '/onboarding': typeof OnboardingRoute
   '/orders': typeof OrdersRoute
+  '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/signup': typeof SignupRoute
   '/team': typeof TeamRoute
+  '/terms': typeof TermsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/dev/illustrations': typeof DevIllustrationsRoute
 }
@@ -207,12 +223,14 @@ export interface FileRoutesById {
   '/inventory': typeof InventoryRoute
   '/onboarding': typeof OnboardingRoute
   '/orders': typeof OrdersRoute
+  '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/signup': typeof SignupRoute
   '/team': typeof TeamRoute
+  '/terms': typeof TermsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/dev/illustrations': typeof DevIllustrationsRoute
 }
@@ -233,12 +251,14 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/onboarding'
     | '/orders'
+    | '/privacy'
     | '/products'
     | '/reset-password'
     | '/settings'
     | '/shipments'
     | '/signup'
     | '/team'
+    | '/terms'
     | '/auth/callback'
     | '/dev/illustrations'
   fileRoutesByTo: FileRoutesByTo
@@ -257,12 +277,14 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/onboarding'
     | '/orders'
+    | '/privacy'
     | '/products'
     | '/reset-password'
     | '/settings'
     | '/shipments'
     | '/signup'
     | '/team'
+    | '/terms'
     | '/auth/callback'
     | '/dev/illustrations'
   id:
@@ -281,12 +303,14 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/onboarding'
     | '/orders'
+    | '/privacy'
     | '/products'
     | '/reset-password'
     | '/settings'
     | '/shipments'
     | '/signup'
     | '/team'
+    | '/terms'
     | '/auth/callback'
     | '/dev/illustrations'
   fileRoutesById: FileRoutesById
@@ -306,12 +330,14 @@ export interface RootRouteChildren {
   InventoryRoute: typeof InventoryRoute
   OnboardingRoute: typeof OnboardingRoute
   OrdersRoute: typeof OrdersRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProductsRoute: typeof ProductsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
   ShipmentsRoute: typeof ShipmentsRoute
   SignupRoute: typeof SignupRoute
   TeamRoute: typeof TeamRoute
+  TermsRoute: typeof TermsRoute
   DevIllustrationsRoute: typeof DevIllustrationsRoute
 }
 
@@ -415,6 +441,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products': {
       id: '/products'
       path: '/products'
@@ -455,6 +488,13 @@ declare module '@tanstack/react-router' {
       path: '/team'
       fullPath: '/team'
       preLoaderRoute: typeof TeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/callback': {
@@ -499,12 +539,14 @@ const rootRouteChildren: RootRouteChildren = {
   InventoryRoute: InventoryRoute,
   OnboardingRoute: OnboardingRoute,
   OrdersRoute: OrdersRoute,
+  PrivacyRoute: PrivacyRoute,
   ProductsRoute: ProductsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,
   ShipmentsRoute: ShipmentsRoute,
   SignupRoute: SignupRoute,
   TeamRoute: TeamRoute,
+  TermsRoute: TermsRoute,
   DevIllustrationsRoute: DevIllustrationsRoute,
 }
 export const routeTree = rootRouteImport

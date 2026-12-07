@@ -1241,6 +1241,11 @@ const enExtras = {
     carrierProcolisDesc: "Professional parcel management",
     logoPreviewAlt: "Store logo",
   },
+  legal: {
+    privacyTitle: "Privacy Policy",
+    termsTitle: "Terms of Use",
+    draftNote: "This page is a draft in preparation. The full text will be published soon.",
+  },
 } satisfies DeepPartial<TranslationBundle>;
 
 const bundle: TranslationBundle = mergeBundle(enBase, enExtras);

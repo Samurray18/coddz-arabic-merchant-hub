@@ -1254,6 +1254,12 @@ const frExtras = {
     carrierProcolisDesc: "Gestion professionnelle des colis",
     logoPreviewAlt: "Logo de la boutique",
   },
+  legal: {
+    privacyTitle: "Politique de confidentialité",
+    termsTitle: "Conditions d'utilisation",
+    draftNote:
+      "Cette page est un brouillon en préparation. Le texte complet sera publié prochainement.",
+  },
 } satisfies DeepPartial<TranslationBundle>;
 
 const bundle: TranslationBundle = mergeBundle(frBase, frExtras);

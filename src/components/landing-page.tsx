@@ -746,9 +746,23 @@ export function LandingPage() {
               {t.landing.footerLocation}
             </span>
           </div>
-          <p className="font-body text-label-sm text-on-surface-variant">
-            {t.landing.footerCopyright}
-          </p>
+          <div className="flex flex-wrap items-center gap-gutter-md">
+            <Link
+              to="/privacy"
+              className="font-body text-label-sm text-on-surface-variant hover:text-on-surface hover:underline"
+            >
+              {t.legal.privacyTitle}
+            </Link>
+            <Link
+              to="/terms"
+              className="font-body text-label-sm text-on-surface-variant hover:text-on-surface hover:underline"
+            >
+              {t.legal.termsTitle}
+            </Link>
+            <span className="font-body text-label-sm text-on-surface-variant">
+              {t.landing.footerCopyright}
+            </span>
+          </div>
         </div>
       </footer>
     </div>
