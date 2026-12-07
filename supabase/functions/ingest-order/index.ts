@@ -18,7 +18,7 @@ const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin") ?? undefined;
-  const cors = corsHeaders(origin);
+  const cors = corsHeaders(origin, { permissive: true });
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: cors });
   }
@@ -55,7 +55,10 @@ Deno.serve(async (req) => {
   }
 
   // update last_used_at (best effort)
-  await admin.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", keyRow.id);
+  await admin
+    .from("api_keys")
+    .update({ last_used_at: new Date().toISOString() })
+    .eq("id", keyRow.id);
 
   let body: any;
   try {
@@ -72,11 +75,22 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const result = await createOrder(admin, storeId, validation.order, "api", validation.externalId, body);
+    const result = await createOrder(
+      admin,
+      storeId,
+      validation.order,
+      "api",
+      validation.externalId,
+      body,
+    );
     const status = result.duplicate ? "duplicate" : "accepted";
     await logIntake(admin, storeId, "api", status, null, body, result.order_id);
     const httpStatus = result.duplicate ? 200 : 201;
-    return jsonOk({ order_id: result.order_id, order_number: result.order_number, status: result.status }, httpStatus, cors);
+    return jsonOk(
+      { order_id: result.order_id, order_number: result.order_number, status: result.status },
+      httpStatus,
+      cors,
+    );
   } catch (e: any) {
     const msg = e?.message ?? "Internal error";
     await logIntake(admin, storeId, "api", "rejected", msg, body, null);

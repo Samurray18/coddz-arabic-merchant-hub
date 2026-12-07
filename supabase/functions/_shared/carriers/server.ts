@@ -44,8 +44,11 @@ function statusFor(key: CarrierMessageKey): number {
   }
 }
 
-export function carrierCorsHeaders(origin?: string | null): Record<string, string> {
-  const base = corsHeaders(origin ?? undefined);
+export function carrierCorsHeaders(
+  origin?: string | null,
+  options?: { permissive?: boolean },
+): Record<string, string> {
+  const base = corsHeaders(origin ?? undefined, { permissive: options?.permissive });
   return {
     ...base,
     "Access-Control-Allow-Headers": `${base["Access-Control-Allow-Headers"]}, X-Carrier-Store-Id`,
@@ -75,8 +78,11 @@ export async function handleCarrierRequest(
   req: Request,
   allowedMethod: string,
   handler: (req: Request, cors: Record<string, string>) => Promise<Response>,
+  options?: { permissiveCors?: boolean },
 ): Promise<Response> {
-  const cors = carrierCorsHeaders(req.headers.get("origin"));
+  const cors = carrierCorsHeaders(req.headers.get("origin"), {
+    permissive: options?.permissiveCors,
+  });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== allowedMethod) {
     return carrierErrorResponse(new CarrierHttpError(0, "invalidInput"), cors);

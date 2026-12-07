@@ -20,7 +20,7 @@ import {
  */
 export async function handleWooCommerceWebhook(req: Request, admin: any): Promise<Response> {
   const origin = req.headers.get("origin") ?? undefined;
-  const cors = corsHeaders(origin);
+  const cors = corsHeaders(origin, { permissive: true });
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: cors });
   }
@@ -67,18 +67,33 @@ export async function handleWooCommerceWebhook(req: Request, admin: any): Promis
   }
 
   if (!secret) {
-    await logAuthFailureThrottled(admin, integration.store_id ?? storeId, "woocommerce", integration.id);
+    await logAuthFailureThrottled(
+      admin,
+      integration.store_id ?? storeId,
+      "woocommerce",
+      integration.id,
+    );
     return jsonError("Missing secret", 403, cors);
   }
 
   const signature = req.headers.get("x-wc-webhook-signature");
   if (!signature) {
-    await logAuthFailureThrottled(admin, integration.store_id ?? storeId, "woocommerce", integration.id);
+    await logAuthFailureThrottled(
+      admin,
+      integration.store_id ?? storeId,
+      "woocommerce",
+      integration.id,
+    );
     return jsonError("Missing signature", 401, cors);
   }
   const ok = await verifyHmacBase64(secret, rawBody, signature);
   if (!ok) {
-    await logAuthFailureThrottled(admin, integration.store_id ?? storeId, "woocommerce", integration.id);
+    await logAuthFailureThrottled(
+      admin,
+      integration.store_id ?? storeId,
+      "woocommerce",
+      integration.id,
+    );
     return jsonError("Invalid signature", 401, cors);
   }
 
@@ -125,7 +140,10 @@ export async function handleWooCommerceWebhook(req: Request, admin: any): Promis
   // Webhooks never drop an order just because the wilaya label is unknown.
   const wilayaValue = wilaya ?? state ?? "غير محدد";
   const commune = firstNonEmpty(shipping.city, billing.city);
-  const address = [firstNonEmpty(shipping.address_1, billing.address_1), firstNonEmpty(shipping.address_2, billing.address_2)]
+  const address = [
+    firstNonEmpty(shipping.address_1, billing.address_1),
+    firstNonEmpty(shipping.address_2, billing.address_2),
+  ]
     .filter(Boolean)
     .join(", ");
   const delivery_price = Number(payload.shipping_total ?? 0);
@@ -135,7 +153,8 @@ export async function handleWooCommerceWebhook(req: Request, admin: any): Promis
     quantity: Number(li.quantity ?? 1),
     price: Number(li.price ?? 0),
   }));
-  const total = items.reduce((s: number, it: any) => s + it.price * it.quantity, 0) + delivery_price;
+  const total =
+    items.reduce((s: number, it: any) => s + it.price * it.quantity, 0) + delivery_price;
 
   const body = {
     customer_name: name,
@@ -153,7 +172,15 @@ export async function handleWooCommerceWebhook(req: Request, admin: any): Promis
 
   const validation = validateOrderBody(body, { allowUnverifiedWilaya: wilayaUnverified });
   if (!validation.ok) {
-    await logIntake(admin, verifiedStoreId, "woocommerce", "rejected", validation.message, payload, null);
+    await logIntake(
+      admin,
+      verifiedStoreId,
+      "woocommerce",
+      "rejected",
+      validation.message,
+      payload,
+      null,
+    );
     return jsonError(validation.message, 400, cors);
   }
 
@@ -170,7 +197,11 @@ export async function handleWooCommerceWebhook(req: Request, admin: any): Promis
     const status = result.duplicate ? "duplicate" : "accepted";
     const note = wilayaUnverified ? `Wilaya unverified: ${JSON.stringify(state ?? "")}` : null;
     await logIntake(admin, verifiedStoreId, "woocommerce", status, note, payload, result.order_id);
-    return jsonOk({ ok: true, order_id: result.order_id, order_number: result.order_number }, 200, cors);
+    return jsonOk(
+      { ok: true, order_id: result.order_id, order_number: result.order_number },
+      200,
+      cors,
+    );
   } catch (e: any) {
     const msg = e?.message ?? "Internal error";
     await logIntake(admin, verifiedStoreId, "woocommerce", "rejected", msg, payload, null);

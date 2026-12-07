@@ -203,7 +203,11 @@ export function timingSafeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-export async function verifyHmacBase64(secret: string, message: string, signatureBase64: string): Promise<boolean> {
+export async function verifyHmacBase64(
+  secret: string,
+  message: string,
+  signatureBase64: string,
+): Promise<boolean> {
   const computed = await hmacSha256Base64(secret, message);
   return timingSafeEqual(computed, signatureBase64);
 }
@@ -225,16 +229,57 @@ const CORS_ALLOWED_HEADERS = [
   "X-WC-Webhook-Topic",
 ].join(", ");
 
-export function corsHeaders(origin?: string): Record<string, string> {
-  return {
-    "Access-Control-Allow-Origin": origin ?? "*",
+export const DEFAULT_ALLOWED_ORIGINS = ["https://codyou.lovable.app", "http://localhost:5173"];
+
+function readAllowedOriginsEnv(): string | undefined {
+  const g = globalThis as any;
+  try {
+    return g.Deno?.env?.get?.("ALLOWED_ORIGINS") ?? g.process?.env?.ALLOWED_ORIGINS;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Parse an ALLOWED_ORIGINS env value (comma-separated), falling back to defaults. */
+export function allowedOriginsFromEnv(value?: string): string[] {
+  if (!value) return [...DEFAULT_ALLOWED_ORIGINS];
+  const parsed = value
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  return parsed.length ? parsed : [...DEFAULT_ALLOWED_ORIGINS];
+}
+
+export interface CorsOptions {
+  /** Webhooks/ingest endpoints: reflect any origin (server-to-server). */
+  permissive?: boolean;
+  /** Explicit allowlist; defaults to ALLOWED_ORIGINS env or DEFAULT_ALLOWED_ORIGINS. */
+  allowedOrigins?: string[];
+}
+
+export function corsHeaders(origin?: string, options: CorsOptions = {}): Record<string, string> {
+  const headers: Record<string, string> = {
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": CORS_ALLOWED_HEADERS,
     "Access-Control-Max-Age": "86400",
   };
+  if (options.permissive) {
+    headers["Access-Control-Allow-Origin"] = origin ?? "*";
+    return headers;
+  }
+  const allowed = options.allowedOrigins ?? allowedOriginsFromEnv(readAllowedOriginsEnv());
+  if (origin && allowed.includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Vary"] = "Origin";
+  }
+  return headers;
 }
 
-export function jsonError(message: string, status: number, extra?: Record<string, unknown>): Response {
+export function jsonError(
+  message: string,
+  status: number,
+  extra?: Record<string, unknown>,
+): Response {
   return new Response(JSON.stringify({ error: message, ...extra }), {
     status,
     headers: { "Content-Type": "application/json" },
@@ -281,7 +326,12 @@ export async function computeFlags(client: any, storeId: string, phone: string):
     .eq("store_id", storeId)
     .eq("phone", phone)
     .eq("status", "returned");
-  const previous_returns = typeof retRes?.count === "number" ? retRes.count : (Array.isArray(retRes?.data) ? retRes.data.length : 0);
+  const previous_returns =
+    typeof retRes?.count === "number"
+      ? retRes.count
+      : Array.isArray(retRes?.data)
+        ? retRes.data.length
+        : 0;
 
   return { blacklisted, duplicate, previous_returns, wilaya_unverified: false };
 }
@@ -296,7 +346,13 @@ export interface NormalizedOrder {
   delivery_price: number;
   total: number;
   notes?: string;
-  items: Array<{ name: string; sku?: string; quantity: number; price: number; product_id?: string | null }>;
+  items: Array<{
+    name: string;
+    sku?: string;
+    quantity: number;
+    price: number;
+    product_id?: string | null;
+  }>;
 }
 
 export interface CreateOrderResult {
@@ -400,12 +456,18 @@ export async function createOrder(
     const findProduct = (it: any) => {
       if (it.sku) {
         const bySku = productList.find(
-          (p: any) => String(p.sku ?? "").trim().toLowerCase() === String(it.sku).trim().toLowerCase(),
+          (p: any) =>
+            String(p.sku ?? "")
+              .trim()
+              .toLowerCase() === String(it.sku).trim().toLowerCase(),
         );
         if (bySku) return bySku;
       }
       const byName = productList.find(
-        (p: any) => String(p.name ?? "").trim().toLowerCase() === String(it.name).trim().toLowerCase(),
+        (p: any) =>
+          String(p.name ?? "")
+            .trim()
+            .toLowerCase() === String(it.name).trim().toLowerCase(),
       );
       return byName ?? null;
     };
@@ -425,7 +487,15 @@ export async function createOrder(
     if (itemsErr) {
       // delete the order just created
       await client.from("orders").delete().eq("id", orderId);
-      await logIntake(client, storeId, source, "rejected", itemsErr.message ?? String(itemsErr), rawPayload, null);
+      await logIntake(
+        client,
+        storeId,
+        source,
+        "rejected",
+        itemsErr.message ?? String(itemsErr),
+        rawPayload,
+        null,
+      );
       throw itemsErr;
     }
   }
@@ -441,7 +511,15 @@ export async function createOrder(
   });
   if (evErr) {
     // log but keep the order
-    await logIntake(client, storeId, source, "accepted", evErr.message ?? String(evErr), rawPayload, orderId);
+    await logIntake(
+      client,
+      storeId,
+      source,
+      "accepted",
+      evErr.message ?? String(evErr),
+      rawPayload,
+      orderId,
+    );
   }
 
   return {
@@ -526,12 +604,14 @@ export async function logAuthFailureThrottled(
 export function validateOrderBody(
   body: any,
   options: { allowUnverifiedWilaya?: boolean } = {},
-): { ok: true; order: NormalizedOrder; externalId: string | null } | { ok: false; message: string } {
+):
+  { ok: true; order: NormalizedOrder; externalId: string | null } | { ok: false; message: string } {
   if (!body || typeof body !== "object") return { ok: false, message: "Invalid JSON body" };
   const customer_name = String(body.customer_name ?? "").trim();
   if (!customer_name) return { ok: false, message: "customer_name is required" };
   const phone = normalizePhone(String(body.phone ?? ""));
-  if (!phone) return { ok: false, message: `Invalid phone number: ${formatReceivedValue(body.phone)}` };
+  if (!phone)
+    return { ok: false, message: `Invalid phone number: ${formatReceivedValue(body.phone)}` };
   const wilaya = matchWilaya(body.wilaya);
   if (!wilaya && !options.allowUnverifiedWilaya) {
     return { ok: false, message: `Invalid wilaya: ${formatReceivedValue(body.wilaya)}` };
@@ -540,7 +620,8 @@ export function validateOrderBody(
   const wilayaValue = wilaya ?? (rawWilaya !== undefined ? String(rawWilaya) : "غير محدد");
   const delivery_type = body.delivery_type === "desk" ? "desk" : "home";
   const delivery_price = Number(body.delivery_price ?? 0);
-  if (!Number.isFinite(delivery_price) || delivery_price < 0) return { ok: false, message: "Invalid delivery_price" };
+  if (!Number.isFinite(delivery_price) || delivery_price < 0)
+    return { ok: false, message: "Invalid delivery_price" };
   const items = Array.isArray(body.items) ? body.items : [];
   if (items.length === 0) return { ok: false, message: "items is required" };
   const normItems: NormalizedOrder["items"] = [];
@@ -548,7 +629,8 @@ export function validateOrderBody(
     const name = String(it?.name ?? "").trim();
     if (!name) return { ok: false, message: "item name is required" };
     const quantity = Number(it?.quantity ?? 0);
-    if (!Number.isFinite(quantity) || quantity <= 0) return { ok: false, message: "Invalid item quantity" };
+    if (!Number.isFinite(quantity) || quantity <= 0)
+      return { ok: false, message: "Invalid item quantity" };
     const price = Number(it?.price ?? 0);
     if (!Number.isFinite(price) || price < 0) return { ok: false, message: "Invalid item price" };
     const _item: NormalizedOrder["items"][number] = { name, quantity, price };
