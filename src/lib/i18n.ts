@@ -390,6 +390,12 @@ export interface TranslationBundle {
     notesSaved: string;
     returned: string;
     recordReturn: string;
+    returnReasonUnreachable: string;
+    returnReasonRefused: string;
+    returnReasonDamaged: string;
+    returnReasonWrongItem: string;
+    returnReasonDuplicate: string;
+    returnReasonOther: string;
     restockHint: string;
     blacklistReasonOptional: string;
     blacklistAddedFull: string;
@@ -1426,6 +1432,12 @@ const arBase = {
     notesSaved: "تم حفظ الملاحظات",
     returned: "مرتجع",
     recordReturn: "تسجيل مرتجع",
+    returnReasonUnreachable: "الزبون غير قابل للوصول",
+    returnReasonRefused: "رفض الاستلام عند الباب",
+    returnReasonDamaged: "منتج تالف",
+    returnReasonWrongItem: "منتج خاطئ",
+    returnReasonDuplicate: "طلب مكرر",
+    returnReasonOther: "سبب آخر",
     restockHint: "لم يتم خصم هذا الطلب من المخزون",
     blacklistReasonOptional: "السبب (اختياري)",
     blacklistAddedFull: "تمت الإضافة إلى القائمة السوداء",
@@ -2234,6 +2246,12 @@ const frBase = {
     notesSaved: "Notes enregistrées",
     returned: "Retourné",
     recordReturn: "Enregistrer un retour",
+    returnReasonUnreachable: "Client injoignable",
+    returnReasonRefused: "Refus à la livraison",
+    returnReasonDamaged: "Produit endommagé",
+    returnReasonWrongItem: "Article incorrect",
+    returnReasonDuplicate: "Commande en double",
+    returnReasonOther: "Autre raison",
     restockHint: "Cette commande n’a pas été déduite du stock",
     blacklistReasonOptional: "Raison (facultatif)",
     blacklistAddedFull: "Ajouté à la liste noire",
@@ -3051,6 +3069,12 @@ const enBase = {
     notesSaved: "Notes saved",
     returned: "Returned",
     recordReturn: "Record return",
+    returnReasonUnreachable: "Customer unreachable",
+    returnReasonRefused: "Refused at delivery",
+    returnReasonDamaged: "Damaged item",
+    returnReasonWrongItem: "Wrong item",
+    returnReasonDuplicate: "Duplicate order",
+    returnReasonOther: "Other reason",
     restockHint: "This order was not deducted from stock",
     blacklistReasonOptional: "Reason (optional)",
     blacklistAddedFull: "Added to blacklist",

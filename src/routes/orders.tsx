@@ -1067,6 +1067,34 @@ function OrdersPage() {
                 <h3 className="font-headline text-title-md text-on-surface">
                   {t.orders.recordReturn}
                 </h3>
+                <div
+                  className="mt-3 flex flex-wrap gap-gutter-sm"
+                  role="group"
+                  aria-label={t.orders.reason}
+                >
+                  {[
+                    t.orders.returnReasonUnreachable,
+                    t.orders.returnReasonRefused,
+                    t.orders.returnReasonDamaged,
+                    t.orders.returnReasonWrongItem,
+                    t.orders.returnReasonDuplicate,
+                    t.orders.returnReasonOther,
+                  ].map((label) => (
+                    <button
+                      key={label}
+                      type="button"
+                      aria-pressed={returnReason === label}
+                      onClick={() => setReturnReason(returnReason === label ? "" : label)}
+                      className={
+                        returnReason === label
+                          ? "rounded-full bg-error-container px-3 py-1.5 font-headline text-label-md text-on-error-container"
+                          : "rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-1.5 font-body text-label-md text-on-surface transition-colors hover:bg-surface-container-low"
+                      }
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
                 <textarea
                   rows={2}
                   value={returnReason}
