@@ -1,0 +1,186 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  createDzshipAdapter,
+  ecomdeliveryAdapter,
+  osenexpressAdapter,
+  terminaldeliveryAdapter,
+  zimouAdapter,
+} from "../../supabase/functions/_shared/carriers/dzship";
+import { KNOWN_CARRIERS, getCarrier } from "../../supabase/functions/_shared/carriers/registry";
+import type { CarrierRequestContext } from "../../supabase/functions/_shared/carriers/types";
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+function ctxWith(
+  fetchImpl: typeof fetch,
+  credentials: Record<string, string>,
+): CarrierRequestContext {
+  return { credentials, fetchImpl };
+}
+
+const baseInput = {
+  orderId: "11111111-1111-4111-8111-111111111111",
+  orderNumber: "ORD-9",
+  customerName: "Sara Benali",
+  phone: "0661234567",
+  wilaya: "31 - Oran",
+  commune: "Oran",
+  address: "Cite des Jardins",
+  deliveryType: "home" as const,
+  amount: 3904,
+  items: [{ name: "Robe", quantity: 2, price: 1952 }],
+  cityTerritoryId: "31",
+  districtTerritoryId: "31:Oran",
+};
+
+describe("dzship registry", () => {
+  it("registers all four couriers with credential fields", () => {
+    expect(KNOWN_CARRIERS).toContain("ecomdelivery");
+    expect(KNOWN_CARRIERS).toContain("osenexpress");
+    expect(KNOWN_CARRIERS).toContain("terminaldelivery");
+    expect(KNOWN_CARRIERS).toContain("zimou");
+    expect(getCarrier("zimou")?.displayName).toBe("Zimou Express");
+    expect(ecomdeliveryAdapter.credentialFields).toEqual(["apiKey", "apiToken"]);
+    expect(osenexpressAdapter.credentialFields).toEqual(["token"]);
+  });
+});
+
+describe("dzship adapter", () => {
+  it("testConnection posts rates with courier credentials", async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse({ ok: true }));
+    const adapter = createDzshipAdapter({
+      key: "zimou",
+      displayName: "Zimou Express",
+      courier: "zimou",
+      credentialFields: ["token"],
+    });
+    const result = await adapter.testConnection(ctxWith(fetchImpl as any, { token: "tok" }));
+    expect(result.ok).toBe(true);
+    const [url, init] = (fetchImpl as any).mock.calls[0];
+    expect(String(url)).toContain("/v1/rates");
+    expect(JSON.parse((init as RequestInit).body as string)).toMatchObject({
+      courier: "zimou",
+      credentials: { token: "tok" },
+    });
+  });
+
+  it("testConnection reports failure on courier refusal (424)", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({ error: { code: "COURIER_ERROR", message: "bad token" } }, 424),
+    );
+    const result = await zimouAdapter.testConnection(ctxWith(fetchImpl as any, { token: "bad" }));
+    expect(result.ok).toBe(false);
+  });
+
+  it("createParcel rounds Osen COD to multiples of 10", async () => {
+    let body: any;
+    const fetchImpl = vi.fn(async (_url: any, init: any) => {
+      body = JSON.parse(init.body as string);
+      return jsonResponse({ trackingNumber: "OSEN-1", status: "created" });
+    });
+    const created = await osenexpressAdapter.createParcel(
+      ctxWith(fetchImpl as any, { token: "osn_x" }),
+      baseInput,
+    );
+    expect(body.order.codAmount).toBe(3900);
+    expect(body.courier).toBe("osenexpress");
+    expect(created.trackingNumber).toBe("OSEN-1");
+    expect(created.providerId).toBe("OSEN-1");
+  });
+
+  it("createParcel maps desk delivery to stopdesk with hub id", async () => {
+    let body: any;
+    const fetchImpl = vi.fn(async (_url: any, init: any) => {
+      body = JSON.parse(init.body as string);
+      return jsonResponse({ trackingNumber: "ZIM-1", status: "created" });
+    });
+    await zimouAdapter.createParcel(ctxWith(fetchImpl as any, { token: "t" }), {
+      ...baseInput,
+      deliveryType: "desk",
+      hubId: "desk-7",
+    });
+    expect(body.order.deliveryType).toBe("stopdesk");
+    expect(body.order.stopDeskId).toBe("desk-7");
+  });
+
+  it("Terminal: providerId is the track id, trackingNumber is the TD- slip number", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({
+        trackingNumber: "822b9dd1-f01b-4ea8-a0df-1935b3ca9a7d",
+        courierReference: "TD-1793056067134470",
+        status: "created",
+      }),
+    );
+    const created = await terminaldeliveryAdapter.createParcel(
+      ctxWith(fetchImpl as any, { token: "tok" }),
+      baseInput,
+    );
+    expect(created.providerId).toBe("822b9dd1-f01b-4ea8-a0df-1935b3ca9a7d");
+    expect(created.trackingNumber).toBe("TD-1793056067134470");
+  });
+
+  it("generateLabel returns a PDF data URL", async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse({ format: "pdf", data: "JVBERi0xLjQK" }));
+    const url = await zimouAdapter.generateLabel(
+      ctxWith(fetchImpl as any, { token: "t" }),
+      "ZIM-1",
+    );
+    expect(url).toBe("data:application/pdf;base64,JVBERi0xLjQK");
+  });
+
+  it("listTerritories maps wilayas and communes", async () => {
+    const fetchImpl = vi.fn(async (url: any) =>
+      String(url).includes("/wilayas")
+        ? jsonResponse([{ code: 31, nameFr: "Oran" }])
+        : jsonResponse([{ wilayaCode: 31, nameFr: "Oran" }]),
+    );
+    const territories = await zimouAdapter.listTerritories(
+      ctxWith(fetchImpl as any, { token: "t" }),
+    );
+    expect(territories).toContainEqual(
+      expect.objectContaining({ id: "31", level: "wilaya", code: 31 }),
+    );
+    expect(territories).toContainEqual(
+      expect.objectContaining({ id: "31:Oran", level: "commune", parentId: "31" }),
+    );
+  });
+
+  it("listHubs returns [] when the courier has no desk list (422)", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({ error: { code: "NOT_SUPPORTED", message: "no desks" } }, 422),
+    );
+    const hubs = await zimouAdapter.listHubs(ctxWith(fetchImpl as any, { token: "t" }), "31");
+    expect(hubs).toEqual([]);
+  });
+
+  it("mapStatus passes canonical statuses through", () => {
+    expect(zimouAdapter.mapStatus({ stateRaw: "delivered" })).toMatchObject({
+      providerStatus: "delivered",
+      orderStatus: "delivered",
+    });
+    expect(zimouAdapter.mapStatus({ stateRaw: "return_in_transit" })).toMatchObject({
+      returnPending: true,
+    });
+    expect(zimouAdapter.mapStatus({})).toMatchObject({ providerStatus: "unknown" });
+  });
+
+  it("getParcel snapshots the canonical status", async () => {
+    let body: any;
+    const fetchImpl = vi.fn(async (_url: any, init: any) => {
+      body = JSON.parse(init.body as string);
+      return jsonResponse({ trackingNumber: "OSEN-1", status: "delivered" });
+    });
+    const parcel = await osenexpressAdapter.getParcel(
+      ctxWith(fetchImpl as any, { token: "osn_x" }),
+      "OSEN-1",
+    );
+    expect(body.trackingNumber).toBe("OSEN-1");
+    expect(parcel.stateRaw).toBe("delivered");
+    expect(parcel.isReturn).toBe(false);
+  });
+});

@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { jsonOk } from "../_shared/helpers.ts";
-import { getCarrier } from "../_shared/carriers/registry.ts";
+import { getCarrier, isKnownCarrier } from "../_shared/carriers/registry.ts";
+import type { CarrierKey } from "../_shared/carriers/types.ts";
 import { CARRIER_MESSAGES } from "../_shared/carriers/messages.ts";
 import {
   authenticateStore,
@@ -14,22 +15,40 @@ import { CarrierHttpError } from "../_shared/carriers/http.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const CARRIER = "zrexpress";
 
 Deno.serve((req) =>
   handleCarrierRequest(req, "POST", async (req, cors) => {
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
     const body = await readJsonObject(req);
-    const auth = await authenticateStore(req, admin, body["store_id"] ??
-      req.headers.get("x-carrier-store-id"));
+    const auth = await authenticateStore(
+      req,
+      admin,
+      body["store_id"] ?? req.headers.get("x-carrier-store-id"),
+    );
 
-    // The connect form validates this before making any API call; repeat server-side.
-    const apiKey = requireNonEmptyString(body["api_key"] ?? body["apiKey"]);
-    const tenantId = requireUuid(body["tenant_id"] ?? body["tenantId"]);
+    const carrierRaw = body["carrier"];
+    const CARRIER: CarrierKey =
+      typeof carrierRaw === "string" && isKnownCarrier(carrierRaw) ? carrierRaw : "zrexpress";
 
     const adapter = getCarrier(CARRIER);
     if (!adapter) throw new CarrierHttpError(0, "generic");
-    const credentials = { apiKey, tenantId };
+
+    // The connect form validates this before making any API call; repeat server-side.
+    const nested =
+      body["credentials"] && typeof body["credentials"] === "object"
+        ? (body["credentials"] as Record<string, unknown>)
+        : {};
+    const fieldValue = (field: string) =>
+      body[field] ?? body[field.replace(/[A-Z]/g, (ch) => `_${ch.toLowerCase()}`)] ?? nested[field];
+    const credentials: Record<string, string> = {};
+    if (CARRIER === "zrexpress") {
+      credentials["apiKey"] = requireNonEmptyString(fieldValue("apiKey"));
+      credentials["tenantId"] = requireUuid(fieldValue("tenantId"));
+    } else {
+      for (const field of adapter.credentialFields ?? ["token"]) {
+        credentials[field] = requireNonEmptyString(fieldValue(field));
+      }
+    }
     const test = await adapter.testConnection({ credentials });
     if (!test.ok) {
       await writeCarrierLog(admin, {
@@ -58,10 +77,10 @@ Deno.serve((req) =>
       p_store_id: auth.storeId,
       p_carrier: CARRIER,
       p_credentials: {
-        apiKey,
-        tenantId,
-        webhookSecret: webhook.secret,
-        webhookEndpointId: webhook.endpointId,
+        ...credentials,
+        ...(webhook.secret
+          ? { webhookSecret: webhook.secret, webhookEndpointId: webhook.endpointId }
+          : {}),
       },
       p_settings: {},
     });

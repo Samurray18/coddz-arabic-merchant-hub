@@ -8,13 +8,7 @@ import {
   timingSafeEqual,
 } from "../helpers.ts";
 import { CARRIER_MESSAGES, type CarrierMessageKey } from "./messages.ts";
-import {
-  carrierBaseUrl,
-  carrierFetch,
-  ensureOk,
-  parseJson,
-  CarrierHttpError,
-} from "./http.ts";
+import { carrierBaseUrl, carrierFetch, ensureOk, parseJson, CarrierHttpError } from "./http.ts";
 import type {
   AddressResolution,
   CarrierAdapter,
@@ -75,7 +69,8 @@ function readCredentials(ctx: CarrierRequestContext): ZRCredentials {
   const secret = credentials["webhookSecret"];
   const endpointId = credentials["webhookEndpointId"];
   if (typeof secret === "string" && secret.trim()) result.webhookSecret = secret.trim();
-  if (typeof endpointId === "string" && endpointId.trim()) result.webhookEndpointId = endpointId.trim();
+  if (typeof endpointId === "string" && endpointId.trim())
+    result.webhookEndpointId = endpointId.trim();
   return result;
 }
 
@@ -123,9 +118,18 @@ function slugify(value: string): string {
 }
 
 function normalizeTerritoryName(value: string): string {
-  let out = stripAccents(String(value ?? "")).toLowerCase().trim();
-  out = out.replace(/ـ/g, "").replace(/^(ال|el |al )/i, "").replace(/\s+/g, " ").trim();
-  out = out.replace(/\b(wilaya|commune|daira)\b/g, "").replace(/\s+/g, " ").trim();
+  let out = stripAccents(String(value ?? ""))
+    .toLowerCase()
+    .trim();
+  out = out
+    .replace(/ـ/g, "")
+    .replace(/^(ال|el |al )/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  out = out
+    .replace(/\b(wilaya|commune|daira)\b/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   return out;
 }
 
@@ -174,7 +178,9 @@ export function resolveTerritories(
   const communes = territories.filter(
     (territory) => isLevel(territory, "commune") && territory.parentId === city.id,
   );
-  const communeCandidates = communes.filter((territory) => sameName(territory.name, String(communeRaw)));
+  const communeCandidates = communes.filter((territory) =>
+    sameName(territory.name, String(communeRaw)),
+  );
   if (communeCandidates.length !== 1) {
     return {
       resolved: false,
@@ -202,7 +208,11 @@ function normalizePhoneForCarrier(raw: string | null | undefined): string {
 
 function productDescription(items: CreateParcelInput["items"]): string {
   const names = items
-    .map((item) => String(item?.name ?? "").replace(/\|/g, "-").trim())
+    .map((item) =>
+      String(item?.name ?? "")
+        .replace(/\|/g, "-")
+        .trim(),
+    )
     .filter(Boolean);
   const truncated = names.join(", ").trim().slice(0, 100);
   return truncated.length >= 2 ? truncated : "طلب";
@@ -264,7 +274,11 @@ async function findReadyStateId(ctx: CarrierRequestContext): Promise<string | nu
           const candidates = [value["name"], value["description"]]
             .filter((candidate): candidate is string => typeof candidate === "string")
             .map(slugify);
-          if (candidates.some((candidate) => candidate === "pret_a_expedier" || candidate === "ready_to_dispatch")) {
+          if (
+            candidates.some(
+              (candidate) => candidate === "pret_a_expedier" || candidate === "ready_to_dispatch",
+            )
+          ) {
             return typeof value["id"] === "string" ? value["id"] : null;
           }
         }
@@ -275,7 +289,10 @@ async function findReadyStateId(ctx: CarrierRequestContext): Promise<string | nu
   return null;
 }
 
-async function fetchParcel(ctx: CarrierRequestContext, providerId: string): Promise<ParcelSnapshot> {
+async function fetchParcel(
+  ctx: CarrierRequestContext,
+  providerId: string,
+): Promise<ParcelSnapshot> {
   if (!UUID_RE.test(providerId)) fail("invalidInput");
   const { data } = await requestJson<Record<string, unknown>>(
     ctx,
@@ -288,6 +305,7 @@ async function fetchParcel(ctx: CarrierRequestContext, providerId: string): Prom
 
 export const zrexpressAdapter: CarrierAdapter = {
   key: "zrexpress",
+  displayName: "ZR Express",
 
   async testConnection(ctx) {
     try {
@@ -322,9 +340,8 @@ export const zrexpressAdapter: CarrierAdapter = {
       for (const item of data?.["items"] ?? []) {
         if (typeof item["id"] !== "string" || typeof item["name"] !== "string") continue;
         const delivery = item["delivery"];
-        const deliveryObject = delivery && typeof delivery === "object"
-          ? (delivery as Record<string, unknown>)
-          : {};
+        const deliveryObject =
+          delivery && typeof delivery === "object" ? (delivery as Record<string, unknown>) : {};
         const code = Number(item["code"] ?? 0);
         result.push({
           id: item["id"],
@@ -354,9 +371,10 @@ export const zrexpressAdapter: CarrierAdapter = {
       });
       for (const item of data?.["items"] ?? []) {
         if (typeof item["id"] !== "string") continue;
-        const address = item["address"] && typeof item["address"] === "object"
-          ? (item["address"] as Record<string, unknown>)
-          : {};
+        const address =
+          item["address"] && typeof item["address"] === "object"
+            ? (item["address"] as Record<string, unknown>)
+            : {};
         hubs.push({
           id: item["id"],
           name: typeof item["name"] === "string" ? item["name"] : "",
@@ -393,17 +411,27 @@ export const zrexpressAdapter: CarrierAdapter = {
 
     const rawItems = input.items;
     if (!Array.isArray(rawItems)) fail("invalidInput");
-    const items: Array<{ productName: string; unitPrice: number; quantity: number; stockType: string }> = [];
+    const items: Array<{
+      productName: string;
+      unitPrice: number;
+      quantity: number;
+      stockType: string;
+    }> = [];
     for (const item of rawItems) {
       if (!item) continue;
       const quantity = Math.trunc(Number(item.quantity));
       const unitPrice = Number(item.price);
-      const productName = String(item.name ?? "").replace(/\|/g, "-").trim();
+      const productName = String(item.name ?? "")
+        .replace(/\|/g, "-")
+        .trim();
       if (
-        !Number.isFinite(quantity) || quantity <= 0 ||
-        !Number.isFinite(unitPrice) || unitPrice < 0 ||
+        !Number.isFinite(quantity) ||
+        quantity <= 0 ||
+        !Number.isFinite(unitPrice) ||
+        unitPrice < 0 ||
         !productName
-      ) continue;
+      )
+        continue;
       items.push({ productName, unitPrice, quantity, stockType: "none" });
     }
     if (items.length === 0) fail("invalidInput");
@@ -460,8 +488,9 @@ export const zrexpressAdapter: CarrierAdapter = {
     }>(ctx, "POST", "/parcels/labels/individual", {
       trackingNumbers: [value],
     });
-    const file = (data?.["parcelLabelFiles"] ?? []).find((item) =>
-      item?.["fileUrl"] && (!item["trackingNumber"] || item["trackingNumber"] === value));
+    const file = (data?.["parcelLabelFiles"] ?? []).find(
+      (item) => item?.["fileUrl"] && (!item["trackingNumber"] || item["trackingNumber"] === value),
+    );
     if (!file?.["fileUrl"]) fail("labelFailed");
     return file["fileUrl"];
   },
@@ -504,7 +533,9 @@ export const zrexpressAdapter: CarrierAdapter = {
     const { data: list } = await requestJson<{
       endpoints?: Array<{ id?: string | null; url?: string | null }> | null;
     }>(ctx, "GET", "/webhooks/endpoints");
-    const existing = (list?.["endpoints"] ?? []).find((item) => item?.["url"] === url && item["id"]);
+    const existing = (list?.["endpoints"] ?? []).find(
+      (item) => item?.["url"] === url && item["id"],
+    );
     let endpointId: string | null = existing?.["id"] ?? null;
     if (!endpointId) {
       const { data: created } = await requestJson<{ id?: string | null }>(
@@ -562,7 +593,8 @@ export const zrexpressAdapter: CarrierAdapter = {
       if (
         typeof eventType !== "string" ||
         !WEBHOOK_EVENT_TYPES.includes(eventType as (typeof WEBHOOK_EVENT_TYPES)[number])
-      ) return null;
+      )
+        return null;
       const data = envelope["data"];
       if (!data || typeof data !== "object") return null;
       const parcel = snapshotFromParcel(data as Record<string, unknown>);

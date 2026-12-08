@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { jsonOk } from "../_shared/helpers.ts";
-import { getCarrier } from "../_shared/carriers/registry.ts";
+import { getCarrier, isKnownCarrier } from "../_shared/carriers/registry.ts";
+import type { CarrierKey } from "../_shared/carriers/types.ts";
 import { CARRIER_MESSAGES } from "../_shared/carriers/messages.ts";
 import { safeCarrierError } from "../_shared/carriers/http.ts";
 import {
@@ -9,6 +10,7 @@ import {
   handleCarrierRequest,
   loadCarrierContext,
   readJsonObject,
+  requireNonEmptyString,
   requireUuid,
   writeCarrierLog,
 } from "../_shared/carriers/server.ts";
@@ -16,8 +18,6 @@ import { CarrierHttpError } from "../_shared/carriers/http.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const CARRIER = "zrexpress";
-const CARRIER_LABEL = "ZR Express";
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
@@ -29,12 +29,19 @@ Deno.serve((req) =>
     const body = await readJsonObject(req);
     const auth = await authenticateStore(req, admin, body["store_id"]);
     const orderId = requireUuid(body["order_id"]);
-    const cityTerritoryId = requireUuid(body["city_territory_id"] ?? body["cityTerritoryId"]);
-    const districtTerritoryId = requireUuid(
+    const carrierRaw = body["carrier"];
+    const CARRIER: CarrierKey =
+      typeof carrierRaw === "string" && isKnownCarrier(carrierRaw) ? carrierRaw : "zrexpress";
+    // ZR territory ids are UUIDs; dzship ids are codes/names (requireUuid would reject them).
+    const isDzshipCarrier = CARRIER !== "zrexpress";
+    const readTerritoryId = (value: unknown): string =>
+      isDzshipCarrier ? requireNonEmptyString(value) : requireUuid(value);
+    const cityTerritoryId = readTerritoryId(body["city_territory_id"] ?? body["cityTerritoryId"]);
+    const districtTerritoryId = readTerritoryId(
       body["district_territory_id"] ?? body["districtTerritoryId"],
     );
     const hubIdRaw = body["hub_id"] ?? body["hubId"];
-    const hubId = hubIdRaw === undefined || hubIdRaw === null ? null : requireUuid(hubIdRaw);
+    const hubId = hubIdRaw === undefined || hubIdRaw === null ? null : readTerritoryId(hubIdRaw);
 
     const { data: order, error: orderError } = await admin
       .from("orders")
@@ -59,6 +66,7 @@ Deno.serve((req) =>
 
     const adapter = getCarrier(CARRIER);
     if (!adapter) throw new CarrierHttpError(0, "generic");
+    const CARRIER_LABEL = adapter.displayName ?? CARRIER;
     const context = await loadCarrierContext(admin, auth.storeId, CARRIER);
 
     const { data: itemRows, error: itemError } = await admin

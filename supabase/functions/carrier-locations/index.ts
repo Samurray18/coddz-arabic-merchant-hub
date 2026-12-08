@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { jsonOk } from "../_shared/helpers.ts";
-import { getCarrier } from "../_shared/carriers/registry.ts";
+import { getCarrier, isKnownCarrier } from "../_shared/carriers/registry.ts";
+import type { CarrierKey } from "../_shared/carriers/types.ts";
 import { resolveTerritories } from "../_shared/carriers/zrexpress.ts";
 import { CarrierHttpError } from "../_shared/carriers/http.ts";
 import {
@@ -13,7 +14,6 @@ import {
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const CARRIER = "zrexpress";
 
 Deno.serve((req) =>
   handleCarrierRequest(req, "POST", async (req, cors) => {
@@ -22,10 +22,12 @@ Deno.serve((req) =>
     const auth = await authenticateStore(req, admin, body["store_id"]);
     const wilaya = requireNonEmptyString(body["wilaya"]);
     const communeRaw = body["commune"];
-    const commune = communeRaw === undefined || communeRaw === null
-      ? null
-      : requireNonEmptyString(communeRaw);
+    const commune =
+      communeRaw === undefined || communeRaw === null ? null : requireNonEmptyString(communeRaw);
 
+    const carrierRaw = body["carrier"];
+    const CARRIER: CarrierKey =
+      typeof carrierRaw === "string" && isKnownCarrier(carrierRaw) ? carrierRaw : "zrexpress";
     const adapter = getCarrier(CARRIER);
     if (!adapter) throw new CarrierHttpError(0, "generic");
     const context = await loadCarrierContext(admin, auth.storeId, CARRIER);

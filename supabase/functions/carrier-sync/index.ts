@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { jsonOk } from "../_shared/helpers.ts";
-import { getCarrier } from "../_shared/carriers/registry.ts";
+import { getCarrier, isKnownCarrier } from "../_shared/carriers/registry.ts";
+import type { CarrierKey } from "../_shared/carriers/types.ts";
 import { CARRIER_MESSAGES } from "../_shared/carriers/messages.ts";
 import { safeCarrierError } from "../_shared/carriers/http.ts";
 import {
@@ -17,7 +18,6 @@ import { CarrierHttpError } from "../_shared/carriers/http.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const CARRIER = "zrexpress";
 
 Deno.serve((req) =>
   handleCarrierRequest(req, "POST", async (req, cors) => {
@@ -31,9 +31,13 @@ Deno.serve((req) =>
       .select("*")
       .eq("id", shipmentId)
       .eq("store_id", auth.storeId)
-      .eq("carrier_key", CARRIER)
       .maybeSingle();
     if (shipmentError || !shipment) throw new CarrierHttpError(0, "notFound");
+    const carrierKeyRaw: unknown = shipment["carrier_key"];
+    const CARRIER: CarrierKey =
+      typeof carrierKeyRaw === "string" && isKnownCarrier(carrierKeyRaw)
+        ? carrierKeyRaw
+        : "zrexpress";
     const providerId = shipment["provider_id"];
     if (typeof providerId !== "string" || !providerId) {
       throw new CarrierHttpError(0, "trackingMissing");
@@ -78,9 +82,10 @@ Deno.serve((req) =>
       carrier: CARRIER,
       action: "sync",
       status: "ok",
-      message: mapping.raw && mapping.providerStatus === "unknown"
-        ? `raw_state=${mapping.raw}`.slice(0, 500)
-        : null,
+      message:
+        mapping.raw && mapping.providerStatus === "unknown"
+          ? `raw_state=${mapping.raw}`.slice(0, 500)
+          : null,
       orderId: typeof shipment["order_id"] === "string" ? shipment["order_id"] : null,
     });
 

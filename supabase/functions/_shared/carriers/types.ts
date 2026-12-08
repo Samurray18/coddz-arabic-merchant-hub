@@ -1,6 +1,7 @@
 // Shared carrier adapter contracts. Built only from docs/carriers/zrexpress.md.
 
-export type CarrierKey = "zrexpress" | "guepex";
+export type CarrierKey =
+  "zrexpress" | "guepex" | "ecomdelivery" | "osenexpress" | "terminaldelivery" | "zimou";
 
 export interface CarrierRequestContext {
   /** Decrypted JSON from carrier_credentials. Never returned to the browser. */
@@ -107,6 +108,10 @@ export interface WebhookEvent {
 
 export interface CarrierAdapter {
   readonly key: CarrierKey;
+  /** Human-readable carrier name stored on shipments/orders. */
+  readonly displayName?: string;
+  /** Credential field names the merchant must provide to connect. */
+  readonly credentialFields?: readonly string[];
   testConnection(ctx: CarrierRequestContext): Promise<ConnectionTest>;
   listTerritories(ctx: CarrierRequestContext): Promise<CarrierTerritory[]>;
   listHubs(ctx: CarrierRequestContext, cityTerritoryId?: string): Promise<CarrierHub[]>;
