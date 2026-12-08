@@ -76,8 +76,8 @@ function renderPage() {
 }
 
 async function openConnectForm() {
-  fireEvent.click(await screen.findByRole("button", { name: "ربط" }));
-  expect(await screen.findByRole("dialog", { name: "ربط ZR Express" })).toBeInTheDocument();
+  fireEvent.click((await screen.findAllByRole("button", { name: "ربط" }))[0]!);
+  expect(await screen.findByRole("dialog", { name: /ZR Express/ })).toBeInTheDocument();
 }
 
 function fillValidForm() {
@@ -129,7 +129,13 @@ describe("ZR Express connect form", () => {
 
     await waitFor(() =>
       expect(invokeMock).toHaveBeenCalledWith("carrier-connect", {
-        body: { store_id: "store-1", api_key: "zr-api-key", tenant_id: TENANT_UUID },
+        body: {
+          store_id: "store-1",
+          carrier: "zrexpress",
+          apiKey: "zr-api-key",
+          tenantId: TENANT_UUID,
+          credentials: { apiKey: "zr-api-key", tenantId: TENANT_UUID },
+        },
       }),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

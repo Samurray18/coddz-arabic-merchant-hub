@@ -445,6 +445,8 @@ const enBase = {
     connectHint:
       "Enter the credentials from your ZR Express account. They are stored securely on the server.",
     apiKey: "API key",
+    token: "Token",
+    apiToken: "API token",
     tenantId: "Tenant UUID",
     connectSave: "Save connection",
     connecting: "Connecting...",

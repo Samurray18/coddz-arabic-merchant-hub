@@ -448,6 +448,8 @@ const frBase = {
     connectHint:
       "Saisissez les identifiants de votre compte ZR Express. Ils sont stockés côté serveur.",
     apiKey: "Clé API",
+    token: "Jeton (Token)",
+    apiToken: "Jeton API",
     tenantId: "Identifiant locataire (UUID)",
     connectSave: "Enregistrer",
     connecting: "Connexion...",

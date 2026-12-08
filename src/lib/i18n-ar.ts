@@ -443,6 +443,8 @@ const arBase = {
     connectTitle: "ربط ZR Express",
     connectHint: "أدخل بيانات الحساب من ZR Express. تُحفظ بأمان على الخادم ولا تُعرض في المتصفح.",
     apiKey: "مفتاح API",
+    token: "رمز الوصول (Token)",
+    apiToken: "رمز API",
     tenantId: "معرّف المستأجر (UUID)",
     connectSave: "حفظ الاتصال",
     connecting: "جارٍ الاتصال...",

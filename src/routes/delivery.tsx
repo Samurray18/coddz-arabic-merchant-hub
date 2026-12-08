@@ -28,6 +28,10 @@ const ZR_NAME = "ZR Express";
 const CARRIERS = [
   { name: "Yalidine" },
   { name: ZR_NAME },
+  { name: "Ecom Delivery" },
+  { name: "OSEN Logistic" },
+  { name: "Terminal One Delivery" },
+  { name: "Zimou Express" },
   { name: "DHD" },
   { name: "Noest" },
   { name: "Maystro" },
@@ -35,6 +39,36 @@ const CARRIERS = [
   { name: "Ecotrack" },
   { name: "Guepex" },
 ];
+
+/** Carriers the merchant can link with their own API credentials. */
+const CONNECTABLE: Record<
+  string,
+  {
+    key: string;
+    fields: Array<{ id: string; labelKey: "apiKey" | "tenantId" | "token" | "apiToken" }>;
+  }
+> = {
+  "ZR Express": {
+    key: "zrexpress",
+    fields: [
+      { id: "apiKey", labelKey: "apiKey" },
+      { id: "tenantId", labelKey: "tenantId" },
+    ],
+  },
+  "Ecom Delivery": {
+    key: "ecomdelivery",
+    fields: [
+      { id: "apiKey", labelKey: "apiKey" },
+      { id: "apiToken", labelKey: "apiToken" },
+    ],
+  },
+  "OSEN Logistic": { key: "osenexpress", fields: [{ id: "token", labelKey: "token" }] },
+  "Terminal One Delivery": {
+    key: "terminaldelivery",
+    fields: [{ id: "token", labelKey: "token" }],
+  },
+  "Zimou Express": { key: "zimou", fields: [{ id: "token", labelKey: "token" }] },
+};
 
 const fieldClass =
   "w-full rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-accent focus:outline-none";
@@ -93,18 +127,33 @@ function DeliveryPage() {
     },
   });
 
+  const { data: connectionKeys = [] } = useQuery({
+    queryKey: ["carrier_connections_keys", storeId],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("carrier_connections")
+        .select("carrier")
+        .eq("store_id", storeId!)
+        .eq("status", "active");
+      if (error) throw error;
+      return (data ?? []).map((r: any) => String(r.carrier));
+    },
+  });
+
   const [connectOpen, setConnectOpen] = useState(false);
-  const [apiKey, setApiKey] = useState("");
-  const [tenantId, setTenantId] = useState("");
+  const [connectCarrierName, setConnectCarrierName] = useState<string | null>(null);
+  const [credValues, setCredValues] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
 
   const connect = useMutation({
-    mutationFn: async (credentials: { apiKey: string; tenantId: string }) => {
+    mutationFn: async (input: { carrier: string; values: Record<string, string> }) => {
       const { data, error } = await supabase.functions.invoke("carrier-connect", {
         body: {
           store_id: storeId,
-          api_key: credentials.apiKey,
-          tenant_id: credentials.tenantId,
+          carrier: input.carrier,
+          ...input.values,
+          credentials: input.values,
         },
       });
       if (error) throw error;
@@ -114,9 +163,10 @@ function DeliveryPage() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["zr_connection", storeId] }),
         queryClient.invalidateQueries({ queryKey: ["store_carriers", storeId] }),
+        queryClient.invalidateQueries({ queryKey: ["carrier_connections_keys", storeId] }),
       ]);
-      setApiKey("");
-      setTenantId("");
+      setCredValues({});
+      setConnectCarrierName(null);
       setFormError(null);
       setConnectOpen(false);
       toast.success(t.delivery.connectSuccess);
@@ -133,12 +183,18 @@ function DeliveryPage() {
   });
 
   const isConnected = (name: string) => connected.includes(name.toLowerCase());
+  const isLive = (name: string) => {
+    const cfg = CONNECTABLE[name];
+    if (cfg && connectionKeys.includes(cfg.key)) return true;
+    if (name === ZR_NAME) return zrConnected;
+    return isConnected(name);
+  };
 
   const closeConnect = () => {
     if (connect.isPending) return;
     setConnectOpen(false);
-    setApiKey("");
-    setTenantId("");
+    setConnectCarrierName(null);
+    setCredValues({});
     setFormError(null);
   };
   const connectDialogRef = useModalA11y<HTMLFormElement>(connectOpen, closeConnect);
@@ -146,16 +202,23 @@ function DeliveryPage() {
   const submitConnect = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!storeId) return;
-    if (!apiKey.trim()) {
-      setFormError(t.delivery.apiKeyRequired);
-      return;
+    const cfg = connectCarrierName ? CONNECTABLE[connectCarrierName] : undefined;
+    if (!cfg) return;
+    const values: Record<string, string> = {};
+    for (const field of cfg.fields) {
+      const v = (credValues[field.id] ?? "").trim();
+      if (!v) {
+        setFormError(t.delivery.apiKeyRequired);
+        return;
+      }
+      values[field.id] = v;
     }
-    if (!isUuid(tenantId)) {
+    if (values["tenantId"] && !isUuid(values["tenantId"])) {
       setFormError(t.delivery.invalidTenant);
       return;
     }
     setFormError(null);
-    connect.mutate({ apiKey: apiKey.trim(), tenantId: tenantId.trim() });
+    connect.mutate({ carrier: cfg.key, values });
   };
 
   const statsFor = (name: string) => {
@@ -296,7 +359,8 @@ function DeliveryPage() {
         <section className="grid grid-cols-2 gap-gutter-lg sm:grid-cols-3 lg:grid-cols-4 items-stretch">
           {CARRIERS.map((c) => {
             const { total, rate } = statsFor(c.name);
-            const live = c.name === ZR_NAME ? zrConnected : isConnected(c.name);
+            const live = isLive(c.name);
+            const connectable = CONNECTABLE[c.name];
             return (
               <article
                 key={c.name}
@@ -324,16 +388,18 @@ function DeliveryPage() {
                             .replace("{rate}", String(rate))
                         : t.delivery.noShipments}
                     </p>
-                    {c.name === ZR_NAME && (
+                    {connectable && (
                       <button
                         type="button"
                         onClick={() => {
                           setFormError(null);
+                          setCredValues({});
+                          setConnectCarrierName(c.name);
                           setConnectOpen(true);
                         }}
                         className="shrink-0 rounded-md bg-primary px-3 py-1.5 font-headline text-label-sm text-on-primary transition-colors hover:bg-success disabled:opacity-60"
                       >
-                        {zrConnected ? t.delivery.reconnect : t.delivery.connect}
+                        {live ? t.delivery.reconnect : t.delivery.connect}
                       </button>
                     )}
                   </div>
@@ -354,7 +420,7 @@ function DeliveryPage() {
           <form
             role="dialog"
             aria-modal="true"
-            aria-labelledby="zr-connect-title"
+            aria-labelledby="connect-title"
             onSubmit={submitConnect}
             ref={connectDialogRef}
             tabIndex={-1}
@@ -362,11 +428,11 @@ function DeliveryPage() {
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 id="zr-connect-title" className="font-headline text-title-lg text-on-surface">
-                  {t.delivery.connectTitle}
+                <h2 id="connect-title" className="font-headline text-title-lg text-on-surface">
+                  {t.delivery.connect} — {connectCarrierName}
                 </h2>
                 <p className="mt-1 font-body text-body-md text-on-surface-variant">
-                  {t.delivery.connectHint}
+                  {t.delivery.connectHint.replace("ZR Express", connectCarrierName ?? "")}
                 </p>
               </div>
               <button
@@ -381,33 +447,32 @@ function DeliveryPage() {
             </div>
 
             <div className="mt-5 flex flex-col gap-4">
-              <label className="flex flex-col gap-1.5">
-                <span className="font-headline text-label-md text-on-surface">
-                  {t.delivery.apiKey}
-                </span>
-                <input
-                  type="password"
-                  autoComplete="off"
-                  dir="ltr"
-                  value={apiKey}
-                  onChange={(event) => setApiKey(event.target.value)}
-                  className={fieldClass}
-                />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="font-headline text-label-md text-on-surface">
-                  {t.delivery.tenantId}
-                </span>
-                <input
-                  type="text"
-                  dir="ltr"
-                  autoComplete="off"
-                  placeholder="00000000-0000-4000-8000-000000000000"
-                  value={tenantId}
-                  onChange={(event) => setTenantId(event.target.value)}
-                  className={`${fieldClass} font-mono text-mono-md`}
-                />
-              </label>
+              {(connectCarrierName ? (CONNECTABLE[connectCarrierName]?.fields ?? []) : []).map(
+                (field) => (
+                  <label key={field.id} className="flex flex-col gap-1.5">
+                    <span className="font-headline text-label-md text-on-surface">
+                      {t.delivery[field.labelKey]}
+                    </span>
+                    <input
+                      type={field.id === "tenantId" ? "text" : "password"}
+                      autoComplete="off"
+                      dir="ltr"
+                      placeholder={
+                        field.id === "tenantId" ? "00000000-0000-4000-8000-000000000000" : undefined
+                      }
+                      value={credValues[field.id] ?? ""}
+                      onChange={(event) =>
+                        setCredValues((prev) => ({ ...prev, [field.id]: event.target.value }))
+                      }
+                      className={
+                        field.id === "tenantId"
+                          ? `${fieldClass} font-mono text-mono-md`
+                          : fieldClass
+                      }
+                    />
+                  </label>
+                ),
+              )}
               {formError && (
                 <p role="alert" className="font-body text-body-md text-error">
                   {formError}

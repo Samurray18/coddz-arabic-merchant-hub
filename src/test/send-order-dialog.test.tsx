@@ -126,11 +126,12 @@ describe("ZR Express send-order dialog", () => {
 
     await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(2));
     expect(invokeMock).toHaveBeenNthCalledWith(1, "carrier-locations", {
-      body: { store_id: "store-1", wilaya: "Alger", commune: "Alger" },
+      body: { store_id: "store-1", carrier: "zrexpress", wilaya: "Alger", commune: "Alger" },
     });
     expect(invokeMock).toHaveBeenNthCalledWith(2, "carrier-send-order", {
       body: {
         store_id: "store-1",
+        carrier: "zrexpress",
         order_id: "order-1",
         city_territory_id: "city-1",
         district_territory_id: "district-1",
@@ -167,6 +168,7 @@ describe("ZR Express send-order dialog", () => {
     expect(invokeMock).toHaveBeenNthCalledWith(2, "carrier-send-order", {
       body: {
         store_id: "store-1",
+        carrier: "zrexpress",
         order_id: "order-1",
         city_territory_id: "city-2",
         district_territory_id: "district-3",
@@ -198,6 +200,7 @@ describe("ZR Express send-order dialog", () => {
     expect(invokeMock).toHaveBeenNthCalledWith(2, "carrier-send-order", {
       body: {
         store_id: "store-1",
+        carrier: "zrexpress",
         order_id: "order-1",
         city_territory_id: "city-1",
         district_territory_id: "district-1",

@@ -495,6 +495,8 @@ export interface TranslationBundle {
     connectHint: string;
     apiKey: string;
     tenantId: string;
+    token: string;
+    apiToken: string;
     connectSave: string;
     connecting: string;
     connectSuccess: string;

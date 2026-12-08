@@ -80,6 +80,14 @@ export function SendOrderDialog({ order, onClose }: SendOrderDialogProps) {
   return <SendOrderDialogBody key={order.id} order={order} onClose={onClose} />;
 }
 
+const CARRIER_LABELS: Record<string, string> = {
+  zrexpress: "ZR Express",
+  ecomdelivery: "Ecom Delivery",
+  osenexpress: "OSEN Logistic",
+  terminaldelivery: "Terminal One Delivery",
+  zimou: "Zimou Express",
+};
+
 function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order: Order }) {
   const { t } = useLanguage();
   const { storeId } = useAuth();
@@ -90,19 +98,47 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
   const [formError, setFormError] = useState<string | null>(null);
   const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
   const [tracking, setTracking] = useState<string | null>(null);
+  const [carrierKey, setCarrierKey] = useState("zrexpress");
+
+  const { data: connectedKeys = [] } = useQuery({
+    queryKey: ["carrier_connections_keys", storeId],
+    enabled: Boolean(storeId),
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("carrier_connections")
+        .select("carrier")
+        .eq("store_id", storeId!)
+        .eq("status", "active");
+      if (error) throw error;
+      return (data ?? []).map((r: any) => String(r.carrier));
+    },
+  });
+  const carrierOptions = Object.entries(CARRIER_LABELS).filter(([key]) =>
+    connectedKeys.includes(key),
+  );
+  const carrierLabel = CARRIER_LABELS[carrierKey] ?? "ZR Express";
+  const withCarrier = (s: string) => s.replaceAll("ZR Express", carrierLabel);
+
+  useEffect(() => {
+    if (connectedKeys.length && !connectedKeys.includes(carrierKey)) {
+      setCarrierKey(connectedKeys[0] ?? "zrexpress");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connectedKeys.join(",")]);
 
   const deliveryType = String(order.delivery_type ?? "").toLowerCase();
   const isDesk = deliveryType === "desk";
   const hasAddress = Boolean(order.wilaya?.trim());
 
   const locations = useQuery<LocationsData>({
-    queryKey: ["carrier_locations", storeId, order.id],
+    queryKey: ["carrier_locations", storeId, order.id, carrierKey],
     enabled: Boolean(storeId && hasAddress),
     retry: false,
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke("carrier-locations", {
         body: {
           store_id: storeId,
+          carrier: carrierKey,
           wilaya: order.wilaya,
           commune: order.commune ?? null,
         },
@@ -175,6 +211,7 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
     mutationFn: async () => {
       const body: Record<string, unknown> = {
         store_id: storeId,
+        carrier: carrierKey,
         order_id: order.id,
         city_territory_id: cityId,
         district_territory_id: districtId,
@@ -196,14 +233,14 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
       ]);
       toast.success(
         providerTracking
-          ? t.orders.sendSuccess.replace("{tracking}", providerTracking)
-          : t.orders.sendSuccessNoTracking,
+          ? withCarrier(t.orders.sendSuccess).replace("{tracking}", providerTracking)
+          : withCarrier(t.orders.sendSuccessNoTracking),
       );
     },
     onError: async (error) => {
       setFormError(
         await functionErrorMessage(error, {
-          fallback: t.orders.sendFailed,
+          fallback: withCarrier(t.orders.sendFailed),
           unauthorized: t.orders.sendUnauthorized,
           network: t.orders.sendNetwork,
         }),
@@ -258,7 +295,7 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
         <div className="flex items-start justify-between gap-gutter-md">
           <div>
             <h2 id="send-order-title" className="font-headline text-title-lg text-on-surface">
-              {t.orders.sendTitle}
+              {withCarrier(t.orders.sendTitle)}
             </h2>
             <p className="mt-1 font-body text-body-md text-on-surface-variant">
               #{order.number || "—"} • {order.name}
@@ -274,7 +311,32 @@ function SendOrderDialogBody({ order, onClose }: SendOrderDialogProps & { order:
           </button>
         </div>
 
-        <p className="mt-3 font-body text-body-md text-on-surface-variant">{t.orders.sendHint}</p>
+        {carrierOptions.length > 1 && (
+          <label className="mt-3 flex flex-col gap-1.5">
+            <span className="font-headline text-label-md text-on-surface">{t.orders.carrier}</span>
+            <select
+              value={carrierKey}
+              onChange={(event) => {
+                setCarrierKey(event.target.value);
+                setCityId("");
+                setDistrictId("");
+                setHubId("");
+                setFormError(null);
+                setTracking(null);
+              }}
+              className={fieldClass}
+            >
+              {carrierOptions.map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <p className="mt-3 font-body text-body-md text-on-surface-variant">
+          {withCarrier(t.orders.sendHint)}
+        </p>
 
         {locations.isLoading && (
           <p className="mt-4 font-body text-body-md text-on-surface-variant">

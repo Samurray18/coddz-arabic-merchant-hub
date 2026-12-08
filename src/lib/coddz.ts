@@ -30,6 +30,10 @@ export const CARRIER_OPTIONS = [
   { key: "procolis", name: "Procolis" },
   { key: "ecotrack", name: "Ecotrack" },
   { key: "guepex", name: "Guepex" },
+  { key: "ecomdelivery", name: "Ecom Delivery" },
+  { key: "osenexpress", name: "OSEN Logistic" },
+  { key: "terminaldelivery", name: "Terminal One Delivery" },
+  { key: "zimou", name: "Zimou Express" },
 ] as const;
 
 export const CARRIERS = CARRIER_OPTIONS.map((c) => c.name) as unknown as readonly string[];
@@ -43,6 +47,10 @@ export const CARRIER_LOGOS: Readonly<Record<string, string>> = {
   maystro: "/images/carriers/maystro.png",
   ecotrack: "/images/carriers/ecotrack.png",
   guepex: "/images/carriers/guepex.jpg",
+  ecomdelivery: "/images/carriers/ecomdelivery.png",
+  osenexpress: "/images/carriers/osenexpress.png",
+  terminaldelivery: "/images/carriers/terminaldelivery.png",
+  zimou: "/images/carriers/zimou.png",
 };
 
 /** Measured brand background colors for carrier logo tiles. */
@@ -54,6 +62,10 @@ export const CARRIER_BRAND: Readonly<Record<string, string>> = {
   maystro: "#0099D5",
   ecotrack: "#061C58",
   guepex: "#FFFFFF",
+  ecomdelivery: "#B91C1C",
+  osenexpress: "#1E40AF",
+  terminaldelivery: "#111111",
+  zimou: "#D92323",
 };
 
 const normalizeCarrier = (value: string) =>
