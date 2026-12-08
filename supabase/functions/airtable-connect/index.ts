@@ -28,7 +28,7 @@ async function airtableFetch(token: string, path: string): Promise<{ status: num
     data = null;
   }
   if (res.status === 401 || res.status === 403) {
-    throw new CarrierHttpError(res.status, "authFailed");
+    throw new CarrierHttpError(res.status, "invalidApiKey");
   }
   if (!res.ok) throw new CarrierHttpError(res.status, "generic");
   return { status: res.status, data };

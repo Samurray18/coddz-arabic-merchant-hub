@@ -481,6 +481,20 @@ function AirtableTab({ storeId }: { storeId: string }) {
   const settings = (connection?.settings ?? {}) as Record<string, any>;
   const isConnected = connection?.status === "active";
 
+  const showFunctionError = async (e: any) => {
+    let message = t.integrations.error;
+    try {
+      const ctx = e?.context;
+      if (ctx?.clone) {
+        const j = await ctx.clone().json();
+        if (typeof j?.error === "string" && j.error.trim()) message = j.error;
+      }
+    } catch {
+      // fall through to the generic message
+    }
+    toast.error(message);
+  };
+
   const invoke = async (body: Record<string, unknown>) => {
     const { data, error } = await supabase.functions.invoke("airtable-connect", {
       body: { store_id: storeId, token: token.trim() || undefined, ...body },
@@ -495,8 +509,8 @@ function AirtableTab({ storeId }: { storeId: string }) {
       const data = await invoke({ action: "listBases" });
       setBases(data?.bases ?? []);
       if (data?.bases?.length === 1) setBaseId(data.bases[0].id);
-    } catch {
-      toast.error(t.integrations.error);
+    } catch (e) {
+      void showFunctionError(e);
     } finally {
       setBusy(false);
     }
@@ -507,8 +521,8 @@ function AirtableTab({ storeId }: { storeId: string }) {
       const data = await invoke({ action: "listTables", baseId: forBaseId });
       setTables(data?.tables ?? []);
       return data?.guessedByTable as Record<string, Record<string, string>> | undefined;
-    } catch {
-      toast.error(t.integrations.error);
+    } catch (e) {
+      void showFunctionError(e);
       return undefined;
     }
   };
@@ -556,8 +570,8 @@ function AirtableTab({ storeId }: { storeId: string }) {
       await invoke({ action: "save", baseId, tableId, mapping });
       toast.success(t.integrations.airtableConnected);
       await queryClient.invalidateQueries({ queryKey: ["airtable_connection", storeId] });
-    } catch {
-      toast.error(t.integrations.error);
+    } catch (e) {
+      void showFunctionError(e);
     } finally {
       setBusy(false);
     }
@@ -578,8 +592,8 @@ function AirtableTab({ storeId }: { storeId: string }) {
       setSyncResult(msg);
       toast.success(msg);
       await queryClient.invalidateQueries({ queryKey: ["orders", storeId] });
-    } catch {
-      toast.error(t.integrations.error);
+    } catch (e) {
+      void showFunctionError(e);
     } finally {
       setSyncing(false);
     }

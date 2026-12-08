@@ -268,7 +268,21 @@ export function corsHeaders(origin?: string, options: CorsOptions = {}): Record<
     return headers;
   }
   const allowed = options.allowedOrigins ?? allowedOriginsFromEnv(readAllowedOriginsEnv());
-  if (origin && allowed.includes(origin)) {
+  const originAllowed =
+    !!origin &&
+    allowed.some((entry) => {
+      if (entry === origin || entry === "*") return true;
+      // Wildcard suffix entries like "*.lovable.app" (preview subdomains).
+      if (entry.startsWith("*.")) {
+        try {
+          return new URL(origin).hostname.endsWith(entry.slice(1));
+        } catch {
+          return false;
+        }
+      }
+      return false;
+    });
+  if (originAllowed) {
     headers["Access-Control-Allow-Origin"] = origin;
     headers["Vary"] = "Origin";
   }

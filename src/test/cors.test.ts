@@ -54,6 +54,19 @@ describe("corsHeaders (restricted by default)", () => {
     expect(allowedOriginsFromEnv(undefined)).toEqual(DEFAULT_ALLOWED_ORIGINS);
   });
 
+  it("supports wildcard suffix origins like *.lovable.app (previews)", () => {
+    expect(
+      corsHeaders("https://preview--x.lovable.app", { allowedOrigins: ["*.lovable.app"] })[
+        "Access-Control-Allow-Origin"
+      ],
+    ).toBe("https://preview--x.lovable.app");
+    expect(
+      corsHeaders("https://evil-lovable.app", { allowedOrigins: ["*.lovable.app"] })[
+        "Access-Control-Allow-Origin"
+      ],
+    ).toBeUndefined();
+  });
+
   it("permissive mode (ingest/webhooks) reflects any origin, * when absent", () => {
     expect(corsHeaders(EVIL, { permissive: true })["Access-Control-Allow-Origin"]).toBe(EVIL);
     expect(corsHeaders(undefined, { permissive: true })["Access-Control-Allow-Origin"]).toBe("*");
