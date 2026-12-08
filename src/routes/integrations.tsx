@@ -207,7 +207,7 @@ function IntegrationsPage() {
 
   return (
     <DashboardShell
-      renderDesktopHeader={({ liveBadge, themeToggle }) => (
+      renderDesktopHeader={({ liveBadge }) => (
         <div className="flex min-w-0 items-center justify-between gap-gutter-md">
           <div className="min-w-0">
             <h1 className="font-headline text-headline-lg text-on-surface">
@@ -227,7 +227,6 @@ function IntegrationsPage() {
               <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-accent" />
             </button>
             {liveBadge}
-            {themeToggle}
           </div>
         </div>
       )}

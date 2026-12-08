@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { Link, useLocation } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
@@ -100,7 +100,6 @@ export const NAV: readonly NavItem[] = NAV_GROUPS.flatMap((group) => [...group.i
 
 interface ShellHeaderControls {
   liveBadge: React.ReactNode;
-  themeToggle: React.ReactNode;
 }
 
 interface DashboardShellProps {
@@ -131,24 +130,6 @@ export function DashboardShell({
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const drawerRef = useModalA11y<HTMLDivElement>(menuOpen, () => setMenuOpen(false));
   const moreRef = useModalA11y<HTMLDivElement>(moreOpen, () => setMoreOpen(false));
-  const [dark, setDark] = useState(() => {
-    try {
-      return localStorage.getItem("theme") === "dark";
-    } catch {
-      return false;
-    }
-  });
-  useEffect(() => {
-    const root = document.documentElement;
-    if (dark) root.classList.add("dark");
-    else root.classList.remove("dark");
-    try {
-      localStorage.setItem("theme", dark ? "dark" : "light");
-    } catch {
-      // Ignore storage errors (private mode / quota / unavailable).
-    }
-  }, [dark]);
-
   const brand = lang === "ar" ? BRAND_NAME_AR : BRAND_NAME;
   const displayName = storeLabel ?? storeName ?? t.nav.yourStore;
   const displayWilaya = storeWilaya || brand;
@@ -257,21 +238,6 @@ export function DashboardShell({
       <span className={`h-2 w-2 rounded-full ${dotClass}`} />
       {liveLabel}
     </span>
-  );
-
-  const ThemeToggle = ({ compact = false }: { compact?: boolean }) => (
-    <button
-      type="button"
-      onClick={() => setDark((d) => !d)}
-      aria-label="theme"
-      className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface transition-colors duration-state-change hover:bg-surface-container-low ${
-        compact ? "" : "shrink-0"
-      }`}
-    >
-      <span className="material-symbols-outlined text-[20px]">
-        {dark ? "light_mode" : "dark_mode"}
-      </span>
-    </button>
   );
 
   const LanguageSelect = () => (
@@ -405,7 +371,6 @@ export function DashboardShell({
                 </button>
               )}
               <LiveBadge compact />
-              <ThemeToggle compact />
               <button
                 type="button"
                 onClick={() => void handleSignOut()}
@@ -422,7 +387,6 @@ export function DashboardShell({
             <header className="sticky top-0 z-30 hidden border-b border-outline-variant bg-surface px-6 py-4 lg:block">
               {renderDesktopHeader({
                 liveBadge: <LiveBadge />,
-                themeToggle: <ThemeToggle />,
               })}
             </header>
           ) : (
@@ -442,7 +406,6 @@ export function DashboardShell({
               </div>
               <div className="flex items-center gap-gutter-md">
                 <LiveBadge />
-                <ThemeToggle />
                 <LanguageSelect />
                 <button
                   type="button"
