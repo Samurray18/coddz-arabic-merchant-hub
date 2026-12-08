@@ -7,6 +7,15 @@ import {
   zimouAdapter,
 } from "../../supabase/functions/_shared/carriers/dzship";
 import { KNOWN_CARRIERS, getCarrier } from "../../supabase/functions/_shared/carriers/registry";
+import { CARRIER_MESSAGES } from "../../supabase/functions/_shared/carriers/messages";
+
+describe("airtable save diagnostics", () => {
+  it("has a dedicated save-failure message that does not mention ZR Express", () => {
+    expect(CARRIER_MESSAGES.airtableSaveFailed).toBeTruthy();
+    expect(CARRIER_MESSAGES.airtableSaveFailed).not.toContain("ZR Express");
+    expect(CARRIER_MESSAGES.airtableSaveFailed).toContain("Airtable");
+  });
+});
 import type { CarrierRequestContext } from "../../supabase/functions/_shared/carriers/types";
 
 function jsonResponse(body: unknown, status = 200): Response {

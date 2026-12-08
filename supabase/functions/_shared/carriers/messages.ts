@@ -3,8 +3,7 @@
 export const CARRIER_MESSAGES = {
   authFailed:
     "بيانات الوصول إلى ZR Express غير صحيحة أو غير مفعّلة. يرجى التواصل مع دعم ZR Express لتفعيل الوصول.",
-  apiNotActive:
-    "الوصول إلى واجهة ZR Express غير مفعّل لحسابك. يرجى التواصل مع دعم ZR Express.",
+  apiNotActive: "الوصول إلى واجهة ZR Express غير مفعّل لحسابك. يرجى التواصل مع دعم ZR Express.",
   invalidInput: "بيانات الطلب غير صالحة. يرجى التحقق من المعلومات والمحاولة مرة أخرى.",
   invalidTenant: "معرّف المستأجر غير صالح. يجب أن يكون UUID صحيحًا.",
   invalidApiKey: "مفتاح API غير صالح.",
@@ -23,6 +22,7 @@ export const CARRIER_MESSAGES = {
   webhookInvalid: "توقيع Webhook غير صالح.",
   webhookNotConfigured: "لم يتم إعداد Webhook لهذا المتجر بعد.",
   generic: "حدث خطأ أثناء التعامل مع ZR Express. يرجى المحاولة مرة أخرى.",
+  airtableSaveFailed: "تعذر حفظ اتصال Airtable. تحقق من الاتصال ثم حاول مرة أخرى.",
   noCredentials: "لم يتم حفظ بيانات الوصول إلى ZR Express بعد.",
   storeRequired: "المتجر غير محدد أو ليس لديك صلاحية الوصول إليه.",
   unauthorized: "يرجى تسجيل الدخول للمتابعة.",

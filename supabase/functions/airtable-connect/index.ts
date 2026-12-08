@@ -113,7 +113,19 @@ Deno.serve((req) =>
           p_credentials: { token },
           p_settings: { baseId, tableId, mapping },
         });
-        if (rpcError) throw new CarrierHttpError(0, "generic");
+        if (rpcError) {
+          // Log the real DB error server-side (visible in carrier_logs) so an
+          // RPC allowlist/constraint rejection is diagnosable, then surface a
+          // clear Airtable-specific message to the merchant.
+          await writeCarrierLog(admin, {
+            storeId: auth.storeId,
+            carrier: CARRIER,
+            action: "connect",
+            status: "error",
+            message: `rpc:${String(rpcError.code ?? "")}:${String(rpcError.message ?? "").slice(0, 400)}`,
+          });
+          throw new CarrierHttpError(0, "airtableSaveFailed");
+        }
 
         const { error: updateError } = await admin
           .from("carrier_connections")
@@ -124,7 +136,33 @@ Deno.serve((req) =>
           })
           .eq("store_id", auth.storeId)
           .eq("carrier", CARRIER);
-        if (updateError) throw new CarrierHttpError(0, "generic");
+        if (updateError) {
+          await writeCarrierLog(admin, {
+            storeId: auth.storeId,
+            carrier: CARRIER,
+            action: "connect",
+            status: "error",
+            message: `update:${String((updateError as any).code ?? "")}:${String((updateError as any).message ?? "").slice(0, 400)}`,
+          });
+          throw new CarrierHttpError(0, "airtableSaveFailed");
+        }
+
+        const { data: savedRow } = await admin
+          .from("carrier_connections")
+          .select("id, status")
+          .eq("store_id", auth.storeId)
+          .eq("carrier", CARRIER)
+          .maybeSingle();
+        if (!savedRow) {
+          await writeCarrierLog(admin, {
+            storeId: auth.storeId,
+            carrier: CARRIER,
+            action: "connect",
+            status: "error",
+            message: "connection row missing after set_carrier_credentials rpc",
+          });
+          throw new CarrierHttpError(0, "airtableSaveFailed");
+        }
 
         await writeCarrierLog(admin, {
           storeId: auth.storeId,
