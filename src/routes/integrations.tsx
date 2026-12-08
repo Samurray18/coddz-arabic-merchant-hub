@@ -28,7 +28,13 @@ const ENDPOINTS = {
   woocommerce: `${PROJECT_URL}/functions/v1/ingest-woocommerce`,
 };
 
-const TABS = [{ key: "api" }, { key: "shopify" }, { key: "woocommerce" }, { key: "logs" }] as const;
+const TABS = [
+  { key: "api" },
+  { key: "shopify" },
+  { key: "woocommerce" },
+  { key: "airtable" },
+  { key: "logs" },
+] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
 type T = ReturnType<typeof useLanguage>["t"];
@@ -98,8 +104,8 @@ function IntegrationsPage() {
       name: t.integrations.appAirtable,
       desc: t.integrations.appAirtableDesc,
       cta: t.integrations.designCtaAirtable,
+      onSelect: () => setTab("airtable"),
       connect: true,
-      onSelect: () => {},
     },
     {
       key: "shopify",
@@ -426,6 +432,7 @@ function IntegrationsPage() {
           {tab === "api" && <ApiTab storeId={storeId!} />}
           {tab === "shopify" && <WebhookTab storeId={storeId!} type="shopify" />}
           {tab === "woocommerce" && <WebhookTab storeId={storeId!} type="woocommerce" />}
+          {tab === "airtable" && <AirtableTab storeId={storeId!} />}
           {tab === "logs" && <LogsTab storeId={storeId!} />}
         </>
       </div>
@@ -434,6 +441,324 @@ function IntegrationsPage() {
 }
 
 // ---------- API TAB ----------
+interface AirtableBaseOption {
+  id: string;
+  name: string;
+}
+interface AirtableTableOption {
+  id: string;
+  name: string;
+  fields?: Array<{ id: string; name: string; type?: string }>;
+}
+
+function AirtableTab({ storeId }: { storeId: string }) {
+  const { t } = useLanguage();
+  const queryClient = useQueryClient();
+  const [token, setToken] = useState("");
+  const [bases, setBases] = useState<AirtableBaseOption[]>([]);
+  const [baseId, setBaseId] = useState("");
+  const [tables, setTables] = useState<AirtableTableOption[]>([]);
+  const [tableId, setTableId] = useState("");
+  const [mapping, setMapping] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncResult, setSyncResult] = useState<string | null>(null);
+
+  const { data: connection } = useQuery({
+    queryKey: ["airtable_connection", storeId],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("carrier_connections")
+        .select("status, settings")
+        .eq("store_id", storeId!)
+        .eq("carrier", "airtable")
+        .maybeSingle();
+      if (error) throw error;
+      return data as { status: string; settings?: Record<string, unknown> } | null;
+    },
+  });
+  const settings = (connection?.settings ?? {}) as Record<string, any>;
+  const isConnected = connection?.status === "active";
+
+  const invoke = async (body: Record<string, unknown>) => {
+    const { data, error } = await supabase.functions.invoke("airtable-connect", {
+      body: { store_id: storeId, token: token.trim() || undefined, ...body },
+    });
+    if (error) throw error;
+    return data as any;
+  };
+
+  const loadBases = async () => {
+    setBusy(true);
+    try {
+      const data = await invoke({ action: "listBases" });
+      setBases(data?.bases ?? []);
+      if (data?.bases?.length === 1) setBaseId(data.bases[0].id);
+    } catch {
+      toast.error(t.integrations.error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const loadTables = async (forBaseId: string) => {
+    try {
+      const data = await invoke({ action: "listTables", baseId: forBaseId });
+      setTables(data?.tables ?? []);
+      return data?.guessedByTable as Record<string, Record<string, string>> | undefined;
+    } catch {
+      toast.error(t.integrations.error);
+      return undefined;
+    }
+  };
+
+  useEffect(() => {
+    if (settings["baseId"] && bases.length === 0) {
+      setBaseId(String(settings["baseId"]));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connection?.settings]);
+
+  const onBaseChange = async (nextBaseId: string) => {
+    setBaseId(nextBaseId);
+    setTableId("");
+    setMapping({});
+    if (!nextBaseId) return;
+    setBusy(true);
+    const guessed = await loadTables(nextBaseId);
+    setBusy(false);
+    if (guessed) {
+      const first = tables[0];
+      void first;
+    }
+  };
+
+  const onTableChange = async (nextTableId: string) => {
+    setTableId(nextTableId);
+    if (!baseId || !nextTableId) return;
+    setBusy(true);
+    const guessed = await loadTables(baseId);
+    setBusy(false);
+    const g = guessed?.[nextTableId];
+    if (g) setMapping(g);
+    const saved = settings["mapping"] as Record<string, string> | undefined;
+    if (saved && settings["tableId"] === nextTableId) setMapping(saved);
+  };
+
+  const save = async () => {
+    if (!baseId || !tableId) {
+      toast.error(t.integrations.airtableTable);
+      return;
+    }
+    setBusy(true);
+    try {
+      await invoke({ action: "save", baseId, tableId, mapping });
+      toast.success(t.integrations.airtableConnected);
+      await queryClient.invalidateQueries({ queryKey: ["airtable_connection", storeId] });
+    } catch {
+      toast.error(t.integrations.error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const syncNow = async () => {
+    setSyncing(true);
+    setSyncResult(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("airtable-sync", {
+        body: { store_id: storeId },
+      });
+      if (error) throw error;
+      const msg = t.integrations.airtableSyncDone
+        .replace("{created}", String(data?.created ?? 0))
+        .replace("{duplicates}", String(data?.duplicates ?? 0))
+        .replace("{failed}", String(data?.failed ?? 0));
+      setSyncResult(msg);
+      toast.success(msg);
+      await queryClient.invalidateQueries({ queryKey: ["orders", storeId] });
+    } catch {
+      toast.error(t.integrations.error);
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const disconnect = async () => {
+    const { error } = await (supabase as any)
+      .from("carrier_connections")
+      .update({ status: "paused" })
+      .eq("store_id", storeId)
+      .eq("carrier", "airtable");
+    if (error) toast.error(t.integrations.error);
+    else await queryClient.invalidateQueries({ queryKey: ["airtable_connection", storeId] });
+  };
+
+  const selectedTable = tables.find((tb) => tb.id === tableId);
+  const fieldOptions = selectedTable?.fields ?? [];
+  const destinations: Array<{ key: string; label: string; required?: boolean }> = [
+    { key: "customerName", label: t.orders.customer, required: true },
+    { key: "phone", label: t.orders.phone, required: true },
+    { key: "wilaya", label: t.orders.wilaya, required: true },
+    { key: "commune", label: t.integrations.commune },
+    { key: "address", label: t.integrations.address },
+    { key: "product", label: t.orders.product, required: true },
+    { key: "quantity", label: t.products.quantity },
+    { key: "amount", label: t.orders.amount, required: true },
+    { key: "deliveryPrice", label: t.integrations.deliveryPrice },
+    { key: "notes", label: t.orders.notes },
+  ];
+  const selectClass =
+    "w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none";
+
+  return (
+    <div className="flex flex-col gap-gutter-lg rounded-b-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-headline text-title-lg text-on-surface">
+          {t.integrations.appAirtable}
+        </h2>
+        {isConnected && (
+          <span className="rounded-full bg-accent-container px-3 py-1 font-headline text-label-sm text-on-accent-container">
+            {t.integrations.airtableConnected}
+          </span>
+        )}
+      </div>
+      <p className="font-body text-body-md text-on-surface-variant">
+        {t.integrations.appAirtableDesc}
+      </p>
+
+      <label className="flex flex-col gap-1.5">
+        <span className="font-headline text-label-md text-on-surface">
+          {t.integrations.airtableToken}
+        </span>
+        <input
+          type="password"
+          autoComplete="off"
+          dir="ltr"
+          value={token}
+          onChange={(e) => setToken(e.target.value)}
+          placeholder="pat..."
+          className={selectClass}
+        />
+      </label>
+
+      <div className="flex flex-wrap items-end gap-gutter-md">
+        <button
+          type="button"
+          onClick={loadBases}
+          disabled={busy || (!token.trim() && !isConnected)}
+          className="rounded-md bg-primary px-4 py-2 font-headline text-label-md text-on-primary transition-colors hover:bg-success disabled:opacity-60"
+        >
+          {t.integrations.airtableLoadBases}
+        </button>
+      </div>
+
+      <label className="flex flex-col gap-1.5">
+        <span className="font-headline text-label-md text-on-surface">
+          {t.integrations.airtableBase}
+        </span>
+        <select
+          value={baseId}
+          onChange={(e) => void onBaseChange(e.target.value)}
+          className={selectClass}
+          dir="ltr"
+        >
+          <option value="">—</option>
+          {bases.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.name}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="flex flex-col gap-1.5">
+        <span className="font-headline text-label-md text-on-surface">
+          {t.integrations.airtableTable}
+        </span>
+        <select
+          value={tableId}
+          onChange={(e) => void onTableChange(e.target.value)}
+          className={selectClass}
+          dir="ltr"
+        >
+          <option value="">—</option>
+          {tables.map((tb) => (
+            <option key={tb.id} value={tb.id}>
+              {tb.name}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {selectedTable && (
+        <div className="flex flex-col gap-3">
+          <h3 className="font-headline text-title-md text-on-surface">
+            {t.integrations.airtableMapping}
+          </h3>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {destinations.map((d) => (
+              <label key={d.key} className="flex flex-col gap-1.5">
+                <span className="font-body text-label-md text-on-surface-variant">
+                  {d.label} {d.required ? "*" : ""}
+                </span>
+                <select
+                  value={mapping[d.key] ?? ""}
+                  onChange={(e) => setMapping((m) => ({ ...m, [d.key]: e.target.value }))}
+                  className={selectClass}
+                  dir="ltr"
+                >
+                  <option value="">—</option>
+                  {fieldOptions.map((f) => (
+                    <option key={f.id} value={f.name}>
+                      {f.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-gutter-md">
+        <button
+          type="button"
+          onClick={save}
+          disabled={busy || !baseId || !tableId}
+          className="rounded-md bg-primary px-4 py-2 font-headline text-label-md text-on-primary transition-colors hover:bg-success disabled:opacity-60"
+        >
+          {t.integrations.airtableSave}
+        </button>
+        <button
+          type="button"
+          onClick={syncNow}
+          disabled={syncing || !isConnected}
+          className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 font-headline text-label-md text-on-primary transition-colors hover:bg-success disabled:opacity-60"
+        >
+          <span className="material-symbols-outlined text-[18px]">sync</span>
+          {syncing ? t.common.loading : t.integrations.airtableSyncNow}
+        </button>
+        {isConnected && (
+          <button
+            type="button"
+            onClick={disconnect}
+            className="rounded-md border border-outline-variant px-4 py-2 font-headline text-label-md text-on-surface-variant transition-colors hover:bg-surface-container-low"
+          >
+            {t.integrations.airtableDisconnect}
+          </button>
+        )}
+      </div>
+      {syncResult && (
+        <p role="status" className="font-body text-body-md text-on-surface">
+          {syncResult}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function ApiTab({ storeId }: { storeId: string }) {
   const { t } = useLanguage();
   const qc = useQueryClient();

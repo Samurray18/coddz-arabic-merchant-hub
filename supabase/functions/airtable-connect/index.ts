@@ -10,7 +10,7 @@ import {
 } from "../_shared/carriers/server.ts";
 import { CarrierHttpError } from "../_shared/carriers/http.ts";
 import { safeCarrierError } from "../_shared/carriers/http.ts";
-import type { AirtableMapping } from "../_shared/airtable.ts";
+import { guessAirtableMapping, type AirtableMapping } from "../_shared/airtable.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -89,7 +89,11 @@ Deno.serve((req) =>
             type: String(f.type ?? ""),
           })),
         }));
-        return jsonOk({ tables }, 200, cors);
+        const guessedByTable: Record<string, ReturnType<typeof guessAirtableMapping>> = {};
+        for (const table of tables) {
+          guessedByTable[table.id] = guessAirtableMapping(table.fields ?? []);
+        }
+        return jsonOk({ tables, guessedByTable }, 200, cors);
       }
 
       if (action === "save") {

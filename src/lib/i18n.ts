@@ -889,6 +889,17 @@ export interface TranslationBundle {
     appMetaPixelDesc: string;
     appAirtable: string;
     appAirtableDesc: string;
+    airtable: string;
+    airtableToken: string;
+    airtableLoadBases: string;
+    airtableBase: string;
+    airtableTable: string;
+    airtableMapping: string;
+    airtableSave: string;
+    airtableSyncNow: string;
+    airtableConnected: string;
+    airtableSyncDone: string;
+    airtableDisconnect: string;
     appShopify: string;
     appShopifyDesc: string;
     appTiktok: string;
