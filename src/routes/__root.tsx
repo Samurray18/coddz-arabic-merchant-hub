@@ -22,7 +22,7 @@ import { LanguageProvider } from "../hooks/use-language";
 import { RealtimeProvider } from "@/components/realtime-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Illustration } from "@/components/illustration";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { User, Session } from "@supabase/supabase-js";
 
 function NotFoundComponent() {
@@ -151,18 +151,17 @@ function RootShell({ children }: { children: ReactNode }) {
 function RouteTransition() {
   const location = useLocation();
   const reduceMotion = useReducedMotion();
+  // Enter-only opacity fade: no exit wait (blank gap) and no vertical movement,
+  // both of which read as a jump when moving between dashboard pages.
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={location.pathname}
-        initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        {...(reduceMotion ? {} : { exit: { opacity: 0, y: -8 } })}
-        transition={{ duration: 0.18, ease: "easeOut" }}
-      >
-        <Outlet />
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={location.pathname}
+      initial={reduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.12, ease: "easeOut" }}
+    >
+      <Outlet />
+    </motion.div>
   );
 }
 
