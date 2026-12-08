@@ -6,6 +6,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -21,6 +22,7 @@ import { LanguageProvider } from "../hooks/use-language";
 import { RealtimeProvider } from "@/components/realtime-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Illustration } from "@/components/illustration";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { User, Session } from "@supabase/supabase-js";
 
 function NotFoundComponent() {
@@ -136,6 +138,24 @@ function RootShell({ children }: { children: ReactNode }) {
         <Scripts />
       </body>
     </html>
+  );
+}
+
+function RouteTransition() {
+  const location = useLocation();
+  const reduceMotion = useReducedMotion();
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={location.pathname}
+        initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        {...(reduceMotion ? {} : { exit: { opacity: 0, y: -8 } })}
+        transition={{ duration: 0.18, ease: "easeOut" }}
+      >
+        <Outlet />
+      </motion.div>
+    </AnimatePresence>
   );
 }
 
@@ -340,7 +360,7 @@ function RootComponent() {
         <AuthContext.Provider value={value}>
           <RealtimeProvider>
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
+            <RouteTransition />
             <Toaster position="top-center" richColors />
           </RealtimeProvider>
         </AuthContext.Provider>

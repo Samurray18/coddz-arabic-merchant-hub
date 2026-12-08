@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Money } from "@/components/money";
 import { toast } from "sonner";
+import { fireSuccessConfetti } from "@/lib/confetti";
 import { wilayaLabel } from "@/lib/coddz";
 
 export const Route = createFileRoute("/confirmation")({
@@ -59,7 +60,12 @@ function ConfirmationPage() {
   const handleConfirm = (id: string) => {
     recordConfirmation.mutate(
       { id, result: "answered" },
-      { onSuccess: () => toast.success(t.confirmation.orderConfirmed) },
+      {
+        onSuccess: () => {
+          toast.success(t.confirmation.orderConfirmed);
+          void fireSuccessConfetti();
+        },
+      },
     );
     updateStatus.mutate({ id, status: "confirmed" });
   };

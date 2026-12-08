@@ -3,6 +3,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { BRAND_NAME } from "@/lib/coddz";
 import { PLANS } from "@/config/plans";
 import { WilayaCoverageMap } from "@/components/wilaya-coverage-map";
+import { HeroLottie } from "@/components/hero-lottie";
 
 const ASSETS = {
   logo: "/images/stitch/logo.svg",
@@ -327,6 +328,7 @@ export function LandingPage() {
             </div>
 
             <div className="relative py-4 lg:col-span-6">
+              <HeroLottie />
               <div className="overflow-hidden rounded-xl border border-outline-variant bg-surface shadow-lg">
                 <img
                   src={ASSETS.hero}

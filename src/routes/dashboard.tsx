@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Illustration } from "@/components/illustration";
 import { Money } from "@/components/money";
+import { AnimatedNumber } from "@/components/animated-number";
 import {
   buildWhatsAppLink,
   formatDA,
@@ -1118,7 +1119,7 @@ function DashboardPage() {
     {
       key: "sales",
       label: copy.sales,
-      value: <Money value={hasOrders ? currentKpis.revenue : 0} />,
+      value: <AnimatedNumber value={hasOrders ? currentKpis.revenue : 0} format="money" />,
       trend: hasOrders ? percentChange(currentKpis.revenue, previousKpis.revenue) : 0,
       color: "#2c6e49",
       secondary: hasOrders
@@ -1135,28 +1136,28 @@ function DashboardPage() {
     {
       key: "profit",
       label: copy.netProfit,
-      value: <Money value={hasOrders ? currentKpis.netProfit : 0} />,
+      value: <AnimatedNumber value={hasOrders ? currentKpis.netProfit : 0} format="money" />,
       trend: hasOrders ? percentChange(currentKpis.netProfit, previousKpis.netProfit) : 0,
       color: "#52b788",
     },
     {
       key: "confirmRate",
       label: copy.confirmRate,
-      value: <bdi dir="ltr">{(hasOrders ? currentConfirmRate : 0).toFixed(1)}%</bdi>,
+      value: <AnimatedNumber value={hasOrders ? currentConfirmRate : 0} format="percent1" />,
       trend: hasOrders ? percentChange(currentConfirmRate, previousConfirmRate) : 0,
       color: "#3D7BD6",
     },
     {
       key: "deliveryRate",
       label: t.dashboard.deliveryRate,
-      value: <bdi dir="ltr">{hasOrders ? currentKpis.deliveryRate : 0}%</bdi>,
+      value: <AnimatedNumber value={hasOrders ? currentKpis.deliveryRate : 0} format="percent0" />,
       trend: hasOrders ? percentChange(currentKpis.deliveryRate, previousKpis.deliveryRate) : 0,
       color: "#2B9CA8",
     },
     {
       key: "returnRate",
       label: t.dashboard.returnRate,
-      value: <bdi dir="ltr">{hasOrders ? currentKpis.returnRate : 0}%</bdi>,
+      value: <AnimatedNumber value={hasOrders ? currentKpis.returnRate : 0} format="percent0" />,
       trend: hasOrders ? percentChange(currentKpis.returnRate, previousKpis.returnRate) : 0,
       color: "#E05B2A",
       goodWhenDown: true,
