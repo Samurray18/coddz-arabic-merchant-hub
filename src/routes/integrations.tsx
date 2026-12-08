@@ -463,6 +463,7 @@ function AirtableTab({ storeId }: { storeId: string }) {
   const [busy, setBusy] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncResult, setSyncResult] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const { data: connection } = useQuery({
     queryKey: ["airtable_connection", storeId],
@@ -481,18 +482,23 @@ function AirtableTab({ storeId }: { storeId: string }) {
   const settings = (connection?.settings ?? {}) as Record<string, any>;
   const isConnected = connection?.status === "active";
 
-  const showFunctionError = async (e: any) => {
-    let message = t.integrations.error;
+  const readFunctionError = async (e: any): Promise<string> => {
     try {
       const ctx = e?.context;
       if (ctx?.clone) {
         const j = await ctx.clone().json();
-        if (typeof j?.error === "string" && j.error.trim()) message = j.error;
+        if (typeof j?.error === "string" && j.error.trim()) return j.error;
       }
     } catch {
       // fall through to the generic message
     }
+    return t.integrations.error;
+  };
+
+  const showFunctionError = async (e: any) => {
+    const message = await readFunctionError(e);
     toast.error(message);
+    return message;
   };
 
   const invoke = async (body: Record<string, unknown>) => {
@@ -505,12 +511,13 @@ function AirtableTab({ storeId }: { storeId: string }) {
 
   const loadBases = async () => {
     setBusy(true);
+    setLoadError(null);
     try {
       const data = await invoke({ action: "listBases" });
       setBases(data?.bases ?? []);
       if (data?.bases?.length === 1) setBaseId(data.bases[0].id);
     } catch (e) {
-      void showFunctionError(e);
+      setLoadError(await showFunctionError(e));
     } finally {
       setBusy(false);
     }
@@ -522,6 +529,7 @@ function AirtableTab({ storeId }: { storeId: string }) {
   > | null>(null);
 
   const loadTables = async (forBaseId: string) => {
+    setLoadError(null);
     try {
       const data = await invoke({ action: "listTables", baseId: forBaseId });
       const loadedTables = (data?.tables ?? []) as AirtableTableOption[];
@@ -530,7 +538,7 @@ function AirtableTab({ storeId }: { storeId: string }) {
       setGuessedByTable(guessed ?? null);
       return { tables: loadedTables, guessedByTable: guessed };
     } catch (e) {
-      void showFunctionError(e);
+      setLoadError(await showFunctionError(e));
       return undefined;
     }
   };
@@ -548,6 +556,7 @@ function AirtableTab({ storeId }: { storeId: string }) {
     if (!baseId) {
       setTables([]);
       setTableId("");
+      setBusy(false);
       return;
     }
     let cancelled = false;
@@ -585,6 +594,13 @@ function AirtableTab({ storeId }: { storeId: string }) {
     const saved = settings["mapping"] as Record<string, string> | undefined;
     if (saved && settings["tableId"] === nextTableId) setMapping(saved);
     else setMapping(guessedByTable?.[nextTableId] ?? {});
+  };
+
+  // Manual fallback: re-fetch tables for the selected base without changing it.
+  const reloadTables = () => {
+    if (!baseId || busy) return;
+    setBusy(true);
+    void loadTables(baseId).finally(() => setBusy(false));
   };
 
   const save = async () => {
@@ -732,6 +748,42 @@ function AirtableTab({ storeId }: { storeId: string }) {
           ))}
         </select>
       </label>
+
+      {bases.length > 0 && !baseId && (
+        <p className="font-body text-body-sm text-on-surface-variant">
+          {t.integrations.airtableChooseBase}
+        </p>
+      )}
+      {baseId && (
+        <div className="flex flex-wrap items-center gap-3" data-testid="airtable-table-status">
+          {loadError ? (
+            <p role="alert" className="font-body text-body-sm text-error">
+              {loadError}
+            </p>
+          ) : busy ? (
+            <p className="font-body text-body-sm text-on-surface-variant">
+              {t.integrations.airtableLoadingTables}
+            </p>
+          ) : tables.length === 0 ? (
+            <>
+              <p className="font-body text-body-sm text-on-surface-variant">
+                {t.integrations.airtableNoTables}
+              </p>
+              <button
+                type="button"
+                onClick={reloadTables}
+                className="rounded-md border border-outline-variant px-3 py-1 font-headline text-label-sm text-on-surface transition-colors hover:bg-surface-container-highest"
+              >
+                {t.integrations.airtableLoadTables}
+              </button>
+            </>
+          ) : (
+            <p className="font-body text-body-sm text-on-surface-variant">
+              {t.integrations.airtableTablesLoaded.replace("{count}", String(tables.length))}
+            </p>
+          )}
+        </div>
+      )}
 
       {selectedTable && (
         <div className="flex flex-col gap-3">

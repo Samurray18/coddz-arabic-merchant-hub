@@ -892,6 +892,11 @@ export interface TranslationBundle {
     airtable: string;
     airtableToken: string;
     airtableLoadBases: string;
+    airtableLoadTables: string;
+    airtableLoadingTables: string;
+    airtableNoTables: string;
+    airtableChooseBase: string;
+    airtableTablesLoaded: string;
     airtableBase: string;
     airtableTable: string;
     airtableMapping: string;
