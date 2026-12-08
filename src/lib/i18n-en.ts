@@ -93,6 +93,7 @@ const enBase = {
     confirmation: "Confirmation",
     delivery: "Delivery",
     shipments: "Shipments",
+    payouts: "Payouts",
     inventory: "Inventory",
     analytics: "Analytics",
     expenses: "Expenses",

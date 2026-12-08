@@ -23,6 +23,7 @@ import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as OrdersRouteImport } from './routes/orders'
+import { Route as PayoutsRouteImport } from './routes/payouts'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -104,6 +105,11 @@ const OrdersRoute = OrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PayoutsRoute = PayoutsRouteImport.update({
+  id: '/payouts',
+  path: '/payouts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -170,6 +176,7 @@ export interface FileRoutesByFullPath {
   '/inventory': typeof InventoryRoute
   '/onboarding': typeof OnboardingRoute
   '/orders': typeof OrdersRoute
+  '/payouts': typeof PayoutsRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -196,6 +203,7 @@ export interface FileRoutesByTo {
   '/inventory': typeof InventoryRoute
   '/onboarding': typeof OnboardingRoute
   '/orders': typeof OrdersRoute
+  '/payouts': typeof PayoutsRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -223,6 +231,7 @@ export interface FileRoutesById {
   '/inventory': typeof InventoryRoute
   '/onboarding': typeof OnboardingRoute
   '/orders': typeof OrdersRoute
+  '/payouts': typeof PayoutsRoute
   '/privacy': typeof PrivacyRoute
   '/products': typeof ProductsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -251,6 +260,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/onboarding'
     | '/orders'
+    | '/payouts'
     | '/privacy'
     | '/products'
     | '/reset-password'
@@ -277,6 +287,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/onboarding'
     | '/orders'
+    | '/payouts'
     | '/privacy'
     | '/products'
     | '/reset-password'
@@ -303,6 +314,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/onboarding'
     | '/orders'
+    | '/payouts'
     | '/privacy'
     | '/products'
     | '/reset-password'
@@ -330,6 +342,7 @@ export interface RootRouteChildren {
   InventoryRoute: typeof InventoryRoute
   OnboardingRoute: typeof OnboardingRoute
   OrdersRoute: typeof OrdersRoute
+  PayoutsRoute: typeof PayoutsRoute
   PrivacyRoute: typeof PrivacyRoute
   ProductsRoute: typeof ProductsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -441,6 +454,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/payouts': {
+      id: '/payouts'
+      path: '/payouts'
+      fullPath: '/payouts'
+      preLoaderRoute: typeof PayoutsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -539,6 +559,7 @@ const rootRouteChildren: RootRouteChildren = {
   InventoryRoute: InventoryRoute,
   OnboardingRoute: OnboardingRoute,
   OrdersRoute: OrdersRoute,
+  PayoutsRoute: PayoutsRoute,
   PrivacyRoute: PrivacyRoute,
   ProductsRoute: ProductsRoute,
   ResetPasswordRoute: ResetPasswordRoute,

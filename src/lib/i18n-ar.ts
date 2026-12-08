@@ -93,6 +93,7 @@ const arBase = {
     confirmation: "التأكيد",
     delivery: "التوصيل",
     shipments: "الشحنات",
+    payouts: "التسويات",
     inventory: "المخزون",
     analytics: "الإحصائيات",
     expenses: "المصاريف",

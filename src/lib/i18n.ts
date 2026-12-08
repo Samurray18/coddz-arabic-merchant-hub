@@ -66,6 +66,7 @@ export interface TranslationBundle {
     confirmation: string;
     delivery: string;
     shipments: string;
+    payouts: string;
     inventory: string;
     analytics: string;
     expenses: string;

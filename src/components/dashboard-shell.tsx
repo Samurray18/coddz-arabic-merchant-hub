@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { useRealtime } from "@/components/realtime-provider";
@@ -15,6 +15,7 @@ type NavLabelKey =
   | "customers"
   | "delivery"
   | "shipments"
+  | "payouts"
   | "products"
   | "inventory"
   | "analytics"
@@ -43,6 +44,11 @@ interface NavGroup {
   items: readonly NavItem[];
 }
 
+// Flat order follows the Stitch compact icon rail (dashboard, orders,
+// confirmation, delivery, payouts, inventory, analytics, team,
+// integrations, settings); existing app pages that the rail design does
+// not list (customers, shipments, products, expenses) stay interleaved
+// in their logical spots so no route loses its navigation entry.
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
     key: "operations",
@@ -50,23 +56,24 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { to: "/dashboard", icon: "dashboard", labelKey: "home", mobile: true },
       { to: "/orders", icon: "receipt_long", labelKey: "orders", mobile: true },
-      { to: "/confirmation", icon: "task_alt", labelKey: "confirmation", mobile: true },
-      { to: "/customers", icon: "group", labelKey: "customers" },
+      { to: "/confirmation", icon: "support_agent", labelKey: "confirmation", mobile: true },
+      { to: "/customers", icon: "people", labelKey: "customers" },
     ],
   },
   {
     key: "shipping",
     labelKey: "sectionShipping",
     items: [
-      { to: "/delivery", icon: "monitoring", labelKey: "delivery" },
-      { to: "/shipments", icon: "local_shipping", labelKey: "shipments" },
+      { to: "/delivery", icon: "local_shipping", labelKey: "delivery" },
+      { to: "/shipments", icon: "package_2", labelKey: "shipments" },
+      { to: "/payouts", icon: "account_balance_wallet", labelKey: "payouts" },
     ],
   },
   {
     key: "products",
     labelKey: "sectionProducts",
     items: [
-      { to: "/products", icon: "inventory_2", labelKey: "products" },
+      { to: "/products", icon: "shopping_bag", labelKey: "products" },
       { to: "/inventory", icon: "inventory_2", labelKey: "inventory", mobile: true },
     ],
   },
@@ -74,7 +81,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     key: "analysis",
     labelKey: "sectionAnalysis",
     items: [
-      { to: "/analytics", icon: "analytics", labelKey: "analytics" },
+      { to: "/analytics", icon: "bar_chart", labelKey: "analytics" },
       { to: "/expenses", icon: "receipt", labelKey: "expenses" },
     ],
   },
@@ -118,6 +125,7 @@ export function DashboardShell({
   const { t, lang, setLang } = useLanguage();
   const { user, signOut, storeName, storeWilaya } = useAuth();
   const { status } = useRealtime();
+  const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -203,6 +211,45 @@ export function DashboardShell({
     );
   };
 
+  // Compact icon rail (Stitch "Style 2"): icon over a short 11px label,
+  // active item filled primary with a FILL 1 icon, per the design file.
+  const RailLinks = () => (
+    <nav aria-label={t.nav.home} className="flex w-full flex-col items-center gap-1.5">
+      {NAV.map((item) => {
+        const active = pathname === item.to;
+        return (
+          <Link
+            key={item.to}
+            to={item.to}
+            title={labelFor(item)}
+            aria-current={active ? "page" : undefined}
+            className={
+              active
+                ? "flex w-full flex-col items-center gap-1 rounded-xl bg-primary px-1 py-2.5 text-on-primary shadow-sm transition-colors duration-state-change"
+                : "flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low"
+            }
+          >
+            <span
+              className="material-symbols-outlined text-[20px]"
+              style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}
+            >
+              {item.icon}
+            </span>
+            <span
+              className={
+                active
+                  ? "text-center font-headline text-[11px] leading-tight"
+                  : "text-center font-body text-[11px] leading-tight"
+              }
+            >
+              {labelFor(item)}
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
   const LiveBadge = ({ compact = false }: { compact?: boolean }) => (
     <span
       className={`inline-flex items-center gap-1 rounded-full bg-surface-container-low px-2.5 py-1 font-body text-label-sm text-on-surface-variant ${compact ? "hidden sm:inline-flex" : ""}`}
@@ -278,26 +325,44 @@ export function DashboardShell({
 
   return (
     <div className="min-h-screen bg-surface font-body text-on-surface">
-      <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)]">
-        {/* Desktop sidebar */}
-        <aside className="hidden min-h-screen flex-col justify-between border-l border-outline-variant bg-surface-container-lowest p-5 lg:flex">
-          <div className="flex flex-col gap-gutter-xl">
-            <div className="flex items-center gap-gutter-sm px-2">
-              <BrandMark size={40} />
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate font-headline text-title-md text-on-surface">
-                  {displayName}
-                </span>
-                {!storeLabel && (
-                  <span className="truncate font-body text-label-sm text-on-surface-variant">
-                    {brand} • {displayWilaya}
-                  </span>
-                )}
-              </div>
+      <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 lg:grid-cols-[92px_minmax(0,1fr)]">
+        {/* Desktop sidebar: Stitch compact icon rail */}
+        <aside className="sticky top-0 hidden h-screen flex-col justify-between gap-4 border-l border-outline-variant bg-surface-container-lowest px-2.5 py-5 lg:flex">
+          <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-5">
+            <Link
+              to="/dashboard"
+              title={`${brand} — ${displayName}`}
+              aria-label={brand}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-outline-variant bg-primary-container/50 p-1.5"
+            >
+              <BrandMark size={32} />
+            </Link>
+            <div className="min-h-0 w-full flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <RailLinks />
             </div>
-            <NavLinks />
           </div>
-          <UserCard />
+
+          {/* Avatar & logout, pinned to the rail foot */}
+          <div className="flex w-full flex-col items-center gap-2 border-t border-outline-variant pt-3">
+            <span
+              title={user?.email ?? displayName}
+              aria-label={user?.email ?? displayName}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary font-headline text-label-md text-on-primary"
+            >
+              {(user?.email?.[0] ?? t.common.unknownInitial).toUpperCase()}
+            </span>
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              aria-label={t.nav.signOut}
+              title={t.nav.signOut}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-low text-error transition-colors duration-state-change hover:bg-error-container"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                logout
+              </span>
+            </button>
+          </div>
         </aside>
 
         <div className="flex min-w-0 flex-col">

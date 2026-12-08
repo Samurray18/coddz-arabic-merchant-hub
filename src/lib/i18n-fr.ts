@@ -93,6 +93,7 @@ const frBase = {
     confirmation: "Confirmation",
     delivery: "Livraison",
     shipments: "Expéditions",
+    payouts: "Règlements",
     inventory: "Stock",
     analytics: "Statistiques",
     expenses: "Dépenses",
