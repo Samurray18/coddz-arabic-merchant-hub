@@ -49,8 +49,8 @@ export const CARRIER_LOGOS: Readonly<Record<string, string>> = {
   guepex: "/images/carriers/guepex.jpg",
   ecomdelivery: "/images/carriers/ecomdelivery.png",
   osenexpress: "/images/carriers/osenexpress.png",
-  terminaldelivery: "/images/carriers/terminaldelivery.png",
-  zimou: "/images/carriers/zimou.png",
+  terminaldelivery: "/images/carriers/terminaldelivery.jpg",
+  zimou: "/images/carriers/zimou.jpg",
 };
 
 /** Measured brand background colors for carrier logo tiles. */
