@@ -1017,10 +1017,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      adjust_stock: {
-        Args: { p_change: number; p_product_id: string; p_reason?: string }
-        Returns: number
-      }
+      adjust_stock:
+        | {
+            Args: { p_change: number; p_product_id: string; p_reason?: string }
+            Returns: number
+          }
+        | { Args: { p_delta: number; p_product_id: string }; Returns: number }
       create_api_key: {
         Args: { p_name?: string; p_store_id: string }
         Returns: Json
