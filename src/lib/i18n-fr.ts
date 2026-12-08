@@ -308,6 +308,10 @@ const frBase = {
     actions: "Actions",
     call: "Appeler",
     whatsapp: "WhatsApp",
+    bulkWhatsApp: "WhatsApp groupé",
+    bulkWhatsAppSendAll: "Tout ouvrir",
+    bulkWhatsAppHint:
+      "Une conversation WhatsApp s'ouvrira pour chaque commande sélectionnée avec le message adapté à son statut. Votre navigateur peut bloquer certaines fenêtres — envoyez-les une par une depuis la liste.",
     details: "Détails",
     notes: "Notes internes",
     notesPlaceholder: "Ex : le client préfère une livraison après 17h...",

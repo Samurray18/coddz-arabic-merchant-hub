@@ -308,6 +308,10 @@ const enBase = {
     actions: "Actions",
     call: "Call",
     whatsapp: "WhatsApp",
+    bulkWhatsApp: "Bulk WhatsApp",
+    bulkWhatsAppSendAll: "Open all",
+    bulkWhatsAppHint:
+      "A WhatsApp conversation will open for each selected order with the message matching its status. Your browser may block some popups — send them one by one from the list.",
     details: "Details",
     notes: "Internal notes",
     notesPlaceholder: "e.g. Customer asked for delivery after 5 PM...",

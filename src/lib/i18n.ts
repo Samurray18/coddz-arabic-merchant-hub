@@ -363,6 +363,9 @@ export interface TranslationBundle {
     actions: string;
     call: string;
     whatsapp: string;
+    bulkWhatsApp: string;
+    bulkWhatsAppSendAll: string;
+    bulkWhatsAppHint: string;
     details: string;
     notes: string;
     notesPlaceholder: string;
