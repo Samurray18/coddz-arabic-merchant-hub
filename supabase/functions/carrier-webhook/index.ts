@@ -48,7 +48,7 @@ Deno.serve((req) =>
           storeId,
           carrier: CARRIER,
           action: "webhook",
-          status: "ignored",
+          status: "ok",
           message: "unsupported_envelope",
         });
         return jsonOk(
