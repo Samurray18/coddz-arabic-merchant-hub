@@ -28,6 +28,7 @@ beforeAll(async () => {
     );
   `);
   await db.exec(readFileSync("supabase/migrations/20261208014411_130c4012-6ff1-4180-a6e1-85e962d41aa3.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/20261208030157_acd43c60-d34f-4ced-9b0c-e95c5f265401.sql", "utf8"));
 }, 30_000);
 
 beforeEach(async () => {
@@ -43,6 +44,29 @@ function save(carrier: string, credentials = { token: "sandbox-test-token" }) {
 }
 
 describe("deployed courier credential rules", () => {
+  it("saves Airtable tokens and base/table/mapping settings through the unchanged four-argument RPC", async () => {
+    const settings = { baseId: "appSandbox", tableId: "tblOrders", mapping: { phone: "Phone", customer_name: "Name" } };
+    const credentials = { token: "sandbox-airtable-pat" };
+    const result = await db.query<{ id: string }>(
+      "SELECT public.set_carrier_credentials($1, $2, $3::jsonb, $4::jsonb) AS id",
+      [storeId, "airtable", JSON.stringify(credentials), JSON.stringify(settings)],
+    );
+    expect(result.rows[0]?.id).toEqual(expect.any(String));
+    expect((await db.query("SELECT c.carrier, c.settings, k.credentials FROM public.carrier_connections c JOIN public.carrier_credentials k ON k.connection_id = c.id")).rows)
+      .toEqual([{ carrier: "airtable", settings, credentials }]);
+  });
+
+  it.each(["owner", "manager"])("allows %s to save Airtable credentials", async (role) => {
+    await db.query("UPDATE public.user_roles SET role = $1", [role]);
+    expect((await save("airtable")).rows[0]?.id).toEqual(expect.any(String));
+  });
+
+  it.each(["agent", "stock_keeper"])("rejects Airtable saves by %s", async (role) => {
+    await db.query("UPDATE public.user_roles SET role = $1", [role]);
+    await expect(save("airtable")).rejects.toMatchObject({ code: "42501" });
+    expect((await db.query("SELECT * FROM public.carrier_connections")).rows).toHaveLength(0);
+  });
+
   it.each(["ecomdelivery", "osenexpress", "terminaldelivery", "zimou"])("allows %s through the constraint and credential RPC", async (carrier) => {
     const result = await save(carrier);
     expect(result.rows[0]?.id).toEqual(expect.any(String));
