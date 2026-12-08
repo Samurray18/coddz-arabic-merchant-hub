@@ -31,3 +31,9 @@
 - [x] Adapt order shipping/returns while preventing duplicate deductions and limiting restocks to prior deductions
 - [x] Verify aggregated shipping, repeated status changes, exact returns, and restock refusal with regression tests
 - [ ] Verify signed-in inventory and order-status adjustments — blocked by external Supabase session access
+
+# Courier function deployment
+- [x] Extend carrier constraint and credential RPC to accept all four dzship couriers without changing permissions
+- [x] Deploy all nine courier and intake functions with shared dependencies
+- [x] Confirm production-origin CORS on all nine deployed functions and pass 82 courier/intake/credential regression tests
+- [ ] Verify an authenticated sandbox courier connection — blocked by external Supabase session access
