@@ -516,11 +516,19 @@ function AirtableTab({ storeId }: { storeId: string }) {
     }
   };
 
+  const [guessedByTable, setGuessedByTable] = useState<Record<
+    string,
+    Record<string, string>
+  > | null>(null);
+
   const loadTables = async (forBaseId: string) => {
     try {
       const data = await invoke({ action: "listTables", baseId: forBaseId });
-      setTables(data?.tables ?? []);
-      return data?.guessedByTable as Record<string, Record<string, string>> | undefined;
+      const loadedTables = (data?.tables ?? []) as AirtableTableOption[];
+      const guessed = data?.guessedByTable as Record<string, Record<string, string>> | undefined;
+      setTables(loadedTables);
+      setGuessedByTable(guessed ?? null);
+      return { tables: loadedTables, guessedByTable: guessed };
     } catch (e) {
       void showFunctionError(e);
       return undefined;
@@ -534,30 +542,49 @@ function AirtableTab({ storeId }: { storeId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connection?.settings]);
 
-  const onBaseChange = async (nextBaseId: string) => {
+  // Load tables whenever a base is selected — including the single-base
+  // auto-select in loadBases, which fires no change event.
+  useEffect(() => {
+    if (!baseId) {
+      setTables([]);
+      setTableId("");
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      setBusy(true);
+      const res = await loadTables(baseId);
+      if (cancelled) return;
+      setBusy(false);
+      if (!res) return;
+      const savedTableId = settings["tableId"] ? String(settings["tableId"]) : "";
+      const savedMapping = settings["mapping"] as Record<string, string> | undefined;
+      if (savedTableId && res.tables.some((tb) => tb.id === savedTableId)) {
+        setTableId(savedTableId);
+        setMapping(savedMapping ?? res.guessedByTable?.[savedTableId] ?? {});
+      } else if (res.tables.length === 1) {
+        const only = res.tables[0]!;
+        setTableId(only.id);
+        setMapping(res.guessedByTable?.[only.id] ?? {});
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseId]);
+
+  const onBaseChange = (nextBaseId: string) => {
     setBaseId(nextBaseId);
     setTableId("");
     setMapping({});
-    if (!nextBaseId) return;
-    setBusy(true);
-    const guessed = await loadTables(nextBaseId);
-    setBusy(false);
-    if (guessed) {
-      const first = tables[0];
-      void first;
-    }
   };
 
-  const onTableChange = async (nextTableId: string) => {
+  const onTableChange = (nextTableId: string) => {
     setTableId(nextTableId);
-    if (!baseId || !nextTableId) return;
-    setBusy(true);
-    const guessed = await loadTables(baseId);
-    setBusy(false);
-    const g = guessed?.[nextTableId];
-    if (g) setMapping(g);
     const saved = settings["mapping"] as Record<string, string> | undefined;
     if (saved && settings["tableId"] === nextTableId) setMapping(saved);
+    else setMapping(guessedByTable?.[nextTableId] ?? {});
   };
 
   const save = async () => {
