@@ -914,6 +914,8 @@ const enExtras = {
     airtableNoTables: "No tables found in this base.",
     airtableChooseBase: "Choose a base first to see its tables.",
     airtableTablesLoaded: "{count} tables available",
+    airtableAutoSyncNote:
+      "Orders auto-import every 10 minutes — use Sync now any time for an instant import.",
     airtableBase: "Base",
     airtableTable: "Table",
     airtableMapping: "Field mapping",

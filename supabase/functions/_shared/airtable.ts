@@ -36,6 +36,22 @@ export interface AirtableMapping {
 
 export type AirtableDestination = keyof AirtableMapping;
 
+/**
+ * True only for internal scheduled runs: the pg_cron job posts
+ * `{ all: true }` with the service role key as the Bearer token.
+ * Regular merchants always send a user JWT, so they stay single-store.
+ */
+export function isAutosyncRequest(
+  authorizationHeader: string | null,
+  serviceRoleKey: string,
+  body: Record<string, unknown> | null | undefined,
+): boolean {
+  if (!body || body["all"] !== true) return false;
+  if (!serviceRoleKey) return false;
+  const bearer = (authorizationHeader ?? "").replace(/^Bearer\s+/i, "").trim();
+  return bearer.length > 0 && bearer === serviceRoleKey;
+}
+
 function scalarString(value: unknown): string {
   if (value === null || value === undefined) return "";
   if (Array.isArray(value)) {

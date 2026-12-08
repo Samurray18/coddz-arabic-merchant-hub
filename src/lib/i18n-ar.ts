@@ -912,6 +912,8 @@ const arExtras = {
     airtableNoTables: "لم يتم العثور على جداول في هذه القاعدة.",
     airtableChooseBase: "اختر القاعدة أولاً لعرض جداولها.",
     airtableTablesLoaded: "{count} جدول متاح",
+    airtableAutoSyncNote:
+      "تُستورد الطلبات تلقائيًا كل 10 دقائق، ويمكنك استخدام «مزامنة الآن» لاستيراد فوري في أي وقت.",
     airtableBase: "القاعدة",
     airtableTable: "الجدول",
     airtableMapping: "ربط الحقول",

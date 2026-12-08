@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   guessAirtableMapping,
+  isAutosyncRequest,
   mapRecordToOrderBody,
 } from "../../supabase/functions/_shared/airtable";
 
@@ -105,5 +106,36 @@ describe("guessAirtableMapping", () => {
     expect(guessed.commune).toBe("Commune");
     expect(guessed.product).toBe("Produit");
     expect(guessed.amount).toBe("Montant COD");
+  });
+});
+
+describe("isAutosyncRequest", () => {
+  const KEY = "service-role-jwt";
+
+  it("accepts the scheduled bulk run (service role + all: true)", () => {
+    expect(isAutosyncRequest(`Bearer ${KEY}`, KEY, { all: true })).toBe(true);
+  });
+
+  it("rejects a merchant JWT even with all: true", () => {
+    expect(isAutosyncRequest("Bearer user-jwt", KEY, { all: true })).toBe(false);
+  });
+
+  it("rejects the service key without the all flag (single-store path)", () => {
+    expect(isAutosyncRequest(`Bearer ${KEY}`, KEY, { store_id: "x" })).toBe(false);
+    expect(isAutosyncRequest(`Bearer ${KEY}`, KEY, {})).toBe(false);
+  });
+
+  it("rejects a missing or malformed authorization header", () => {
+    expect(isAutosyncRequest(null, KEY, { all: true })).toBe(false);
+    expect(isAutosyncRequest("", KEY, { all: true })).toBe(false);
+    expect(isAutosyncRequest(`Bearer ${KEY}x`, KEY, { all: true })).toBe(false);
+  });
+
+  it("never matches when the service key is not configured", () => {
+    expect(isAutosyncRequest(`Bearer ${KEY}`, "", { all: true })).toBe(false);
+  });
+
+  it("is case-insensitive on the Bearer scheme and trims whitespace", () => {
+    expect(isAutosyncRequest(`bearer  ${KEY}  `, KEY, { all: true })).toBe(true);
   });
 });

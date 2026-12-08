@@ -842,6 +842,9 @@ function AirtableTab({ storeId }: { storeId: string }) {
           </button>
         )}
       </div>
+      <p className="font-body text-body-sm text-on-surface-variant">
+        {t.integrations.airtableAutoSyncNote}
+      </p>
       {syncResult && (
         <p role="status" className="font-body text-body-md text-on-surface">
           {syncResult}

@@ -923,6 +923,8 @@ const frExtras = {
     airtableNoTables: "Aucune table trouvée dans cette base.",
     airtableChooseBase: "Choisissez d'abord une base pour voir ses tables.",
     airtableTablesLoaded: "{count} tables disponibles",
+    airtableAutoSyncNote:
+      "Les commandes sont importées automatiquement toutes les 10 minutes — utilisez Synchroniser maintenant pour un import instantané.",
     airtableBase: "Base",
     airtableTable: "Table",
     airtableMapping: "Correspondance des champs",
