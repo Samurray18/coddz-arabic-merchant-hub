@@ -57,6 +57,19 @@ function copy(text: string, t: T) {
   toast.success(t.integrations.copied);
 }
 
+/** Compact "4 minutes ago" style label for sync-status pills. */
+function relativeWhen(iso: string, lang: string): string {
+  const then = new Date(iso).getTime();
+  if (!Number.isFinite(then)) return "";
+  const mins = Math.round((Date.now() - then) / 60_000);
+  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
+  if (mins < 1) return rtf.format(0, "minute");
+  if (mins < 60) return rtf.format(-mins, "minute");
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return rtf.format(-hours, "hour");
+  return rtf.format(-Math.round(hours / 24), "day");
+}
+
 function IntegrationsPage() {
   const { t } = useLanguage();
   const { storeId, user } = useAuth();
@@ -451,7 +464,7 @@ interface AirtableTableOption {
 }
 
 function AirtableTab({ storeId }: { storeId: string }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const queryClient = useQueryClient();
   const [token, setToken] = useState("");
   const [bases, setBases] = useState<AirtableBaseOption[]>([]);
@@ -480,6 +493,31 @@ function AirtableTab({ storeId }: { storeId: string }) {
   });
   const settings = (connection?.settings ?? {}) as Record<string, any>;
   const isConnected = connection?.status === "active";
+
+  // Latest Airtable sync run (manual or the 10-minute auto-sync); airtable-sync
+  // writes a carrier_logs row for every attempt.
+  const { data: lastSync } = useQuery({
+    queryKey: ["airtable_sync_status", storeId],
+    enabled: !!storeId && isConnected,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("carrier_logs")
+        .select("status, message, created_at")
+        .eq("store_id", storeId!)
+        .eq("carrier", "airtable")
+        .eq("action", "sync")
+        .order("created_at", { ascending: false })
+        .limit(1);
+      if (error) throw error;
+      const rows = data as Array<{
+        status: string;
+        message: string | null;
+        created_at: string;
+      }> | null;
+      return rows?.[0] ?? null;
+    },
+  });
 
   const readFunctionError = async (e: any): Promise<string> => {
     try {
@@ -634,6 +672,7 @@ function AirtableTab({ storeId }: { storeId: string }) {
       setSyncResult(msg);
       toast.success(msg);
       await queryClient.invalidateQueries({ queryKey: ["orders", storeId] });
+      await queryClient.invalidateQueries({ queryKey: ["airtable_sync_status", storeId] });
     } catch (e) {
       void showFunctionError(e);
     } finally {
@@ -674,11 +713,43 @@ function AirtableTab({ storeId }: { storeId: string }) {
         <h2 className="font-headline text-title-lg text-on-surface">
           {t.integrations.appAirtable}
         </h2>
-        {isConnected && (
-          <span className="rounded-full bg-accent-container px-3 py-1 font-headline text-label-sm text-on-accent-container">
-            {t.integrations.airtableConnected}
-          </span>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {isConnected && (
+            <span className="rounded-full bg-accent-container px-3 py-1 font-headline text-label-sm text-on-accent-container">
+              {t.integrations.airtableConnected}
+            </span>
+          )}
+          {isConnected && lastSync && (
+            <span
+              data-testid="airtable-sync-status"
+              role="status"
+              title={
+                lastSync.status === "error" ? (lastSync.message ?? undefined) : undefined
+              }
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-headline text-label-sm ${
+                lastSync.status === "error"
+                  ? "bg-error-container text-on-error-container"
+                  : "bg-success-container text-on-success-container"
+              }`}
+            >
+              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                {lastSync.status === "error" ? "error" : "check_circle"}
+              </span>
+              {(lastSync.status === "error"
+                ? t.integrations.airtableLastSyncError
+                : t.integrations.airtableLastSyncOk
+              ).replace("{when}", relativeWhen(lastSync.created_at, lang))}
+            </span>
+          )}
+          {isConnected && lastSync === null && (
+            <span
+              data-testid="airtable-sync-status"
+              className="rounded-full border border-outline-variant bg-surface-container-low px-3 py-1 font-headline text-label-sm text-on-surface-variant"
+            >
+              {t.integrations.airtableNoSyncRuns}
+            </span>
+          )}
+        </div>
       </div>
       <p className="font-body text-body-md text-on-surface-variant">
         {t.integrations.appAirtableDesc}
@@ -845,6 +916,11 @@ function AirtableTab({ storeId }: { storeId: string }) {
       <p className="font-body text-body-sm text-on-surface-variant">
         {t.integrations.airtableAutoSyncNote}
       </p>
+      {isConnected && lastSync?.status === "error" && lastSync.message && (
+        <p role="alert" className="font-body text-body-sm text-error">
+          {lastSync.message}
+        </p>
+      )}
       {syncResult && (
         <p role="status" className="font-body text-body-md text-on-surface">
           {syncResult}

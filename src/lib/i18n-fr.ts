@@ -925,6 +925,9 @@ const frExtras = {
     airtableTablesLoaded: "{count} tables disponibles",
     airtableAutoSyncNote:
       "Les commandes sont importées automatiquement toutes les 10 minutes — utilisez Synchroniser maintenant pour un import instantané.",
+    airtableLastSyncOk: "Dernière synchro : {when}",
+    airtableLastSyncError: "Échec de la dernière synchro : {when}",
+    airtableNoSyncRuns: "Aucune synchronisation pour le moment",
     airtableBase: "Base",
     airtableTable: "Table",
     airtableMapping: "Correspondance des champs",

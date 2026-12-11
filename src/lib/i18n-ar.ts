@@ -914,6 +914,9 @@ const arExtras = {
     airtableTablesLoaded: "{count} جدول متاح",
     airtableAutoSyncNote:
       "تُستورد الطلبات تلقائيًا كل 10 دقائق، ويمكنك استخدام «مزامنة الآن» لاستيراد فوري في أي وقت.",
+    airtableLastSyncOk: "آخر مزامنة: {when}",
+    airtableLastSyncError: "فشلت آخر مزامنة: {when}",
+    airtableNoSyncRuns: "لا توجد عمليات مزامنة بعد",
     airtableBase: "القاعدة",
     airtableTable: "الجدول",
     airtableMapping: "ربط الحقول",

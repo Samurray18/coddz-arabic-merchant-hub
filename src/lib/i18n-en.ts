@@ -916,6 +916,9 @@ const enExtras = {
     airtableTablesLoaded: "{count} tables available",
     airtableAutoSyncNote:
       "Orders auto-import every 10 minutes — use Sync now any time for an instant import.",
+    airtableLastSyncOk: "Last sync: {when}",
+    airtableLastSyncError: "Last sync failed: {when}",
+    airtableNoSyncRuns: "No sync runs yet",
     airtableBase: "Base",
     airtableTable: "Table",
     airtableMapping: "Field mapping",

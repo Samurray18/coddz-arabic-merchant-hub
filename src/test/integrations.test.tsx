@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthContext } from "@/lib/auth-context";
@@ -43,7 +43,10 @@ vi.mock("@/integrations/supabase/client", () => {
           Promise.resolve({ data: rows.slice(f, t + 1), error: null }),
         limit: (n: number) => Promise.resolve({ data: rows.slice(0, n), error: null }),
         maybeSingle: () =>
-          Promise.resolve({ data: table === "user_roles" ? { role: "owner" } : null, error: null }),
+          Promise.resolve({
+            data: rows[0] ?? (table === "user_roles" ? { role: "owner" } : null),
+            error: null,
+          }),
         single: () => Promise.resolve({ data: null, error: null }),
         insert: () => ({
           select: () => ({ single: () => Promise.resolve({ data: null, error: null }) }),
@@ -56,6 +59,9 @@ vi.mock("@/integrations/supabase/client", () => {
       return chain;
     },
     rpc: () => Promise.resolve({ data: [{ api_key: "ck_test_123" }], error: null }),
+    functions: {
+      invoke: vi.fn().mockResolvedValue({ data: { tables: [] }, error: null }),
+    },
     auth: { getUser: () => Promise.resolve({ data: { user: { id: "u1" } } }) },
   };
   return { supabase };
@@ -164,5 +170,65 @@ describe("Integrations page tabs", () => {
     fireEvent.click(screen.getByRole("button", { name: "إغلاق" }));
 
     await waitFor(() => expect(screen.queryByText("إنشاء مفتاح API")).not.toBeInTheDocument());
+  });
+});
+
+describe("Airtable sync status badge", () => {
+  const activeConnection = {
+    status: "active",
+    settings: { baseId: "app1", tableId: "tbl1", mapping: {} },
+  };
+
+  beforeEach(() => {
+    for (const key of Object.keys(fakeTables)) delete fakeTables[key];
+  });
+
+  async function openAirtableTab() {
+    renderPage();
+    await screen.findByText("لا توجد مفاتيح");
+    fireEvent.click(screen.getByRole("button", { name: "Airtable" }));
+  }
+
+  it("shows when the last sync succeeded", async () => {
+    fakeTables["carrier_connections"] = [activeConnection];
+    fakeTables["carrier_logs"] = [
+      { status: "ok", message: null, created_at: new Date(Date.now() - 4 * 60_000).toISOString() },
+    ];
+
+    await openAirtableTab();
+
+    const badge = await screen.findByTestId("airtable-sync-status");
+    expect(badge).toHaveTextContent("آخر مزامنة");
+    expect(badge).toHaveClass("bg-success-container");
+  });
+
+  it("surfaces a failed sync with its message", async () => {
+    fakeTables["carrier_connections"] = [activeConnection];
+    fakeTables["carrier_logs"] = [
+      { status: "error", message: "airtable auth failed", created_at: new Date().toISOString() },
+    ];
+
+    await openAirtableTab();
+
+    const badge = await screen.findByTestId("airtable-sync-status");
+    expect(badge).toHaveTextContent("فشلت آخر مزامنة");
+    expect(badge).toHaveClass("bg-error-container");
+    expect(await screen.findByRole("alert")).toHaveTextContent("airtable auth failed");
+  });
+
+  it("says so when no sync has ever run", async () => {
+    fakeTables["carrier_connections"] = [activeConnection];
+
+    await openAirtableTab();
+
+    const badge = await screen.findByTestId("airtable-sync-status");
+    expect(badge).toHaveTextContent("لا توجد عمليات مزامنة بعد");
+  });
+
+  it("stays hidden while the connection is not active", async () => {
+    await openAirtableTab();
+
+    await screen.findByRole("heading", { name: "Airtable" });
+    expect(screen.queryByTestId("airtable-sync-status")).not.toBeInTheDocument();
   });
 });
