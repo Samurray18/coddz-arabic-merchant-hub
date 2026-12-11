@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
@@ -138,6 +138,82 @@ function SettingsPage() {
     writeWhatsAppTemplate(storeId, templateKind, templateDraft);
     refreshTemplates();
     toast.success(hasContent ? t.settings.templateSaved : t.settings.templateResetDone);
+  };
+
+  // ---- Automatic daily WhatsApp summary ----
+  const [dailyEnabled, setDailyEnabled] = useState(false);
+  const [dailyTime, setDailyTime] = useState("20:00");
+  const [dailyPhone, setDailyPhone] = useState("");
+  const [dailyTesting, setDailyTesting] = useState(false);
+  const [dailySaving, setDailySaving] = useState(false);
+
+  const { data: dailyStatus, refetch: refetchDailyStatus } = useQuery({
+    queryKey: ["daily_summary_status", storeId],
+    enabled: !!storeId,
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke("daily-summary", {
+        body: { action: "status", store_id: storeId },
+      });
+      if (error) throw error;
+      return data as {
+        configured: boolean;
+        enabled: boolean;
+        settings: {
+          time?: string;
+          phone?: string;
+          lastResult?: { at: string; ok: boolean; message?: string };
+        };
+      };
+    },
+  });
+
+  // Adopt saved values once the status query resolves.
+  useEffect(() => {
+    if (!dailyStatus) return;
+    setDailyEnabled(Boolean(dailyStatus.enabled));
+    if (dailyStatus.settings.time) setDailyTime(dailyStatus.settings.time);
+    if (typeof dailyStatus.settings.phone === "string") setDailyPhone(dailyStatus.settings.phone);
+  }, [dailyStatus]);
+
+  const saveDailySummary = async () => {
+    setDailySaving(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("daily-summary", {
+        body: {
+          action: "save_settings",
+          store_id: storeId,
+          status: dailyEnabled ? "active" : "paused",
+          settings: { time: dailyTime, phone: dailyPhone, lang },
+        },
+      });
+      if (error || data?.error) throw new Error(data?.error ?? error?.message);
+      toast.success(t.settings.dailyAutoSaved);
+      await refetchDailyStatus();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.settings.dailyAutoSaved);
+    } finally {
+      setDailySaving(false);
+    }
+  };
+
+  const sendDailyTest = async () => {
+    setDailyTesting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("daily-summary", {
+        body: {
+          action: "send_test",
+          store_id: storeId,
+          settings: { phone: dailyPhone, lang },
+        },
+      });
+      if (error || data?.error) throw new Error(data?.error ?? error?.message);
+      toast.success(t.settings.dailyAutoTestSent);
+      await refetchDailyStatus();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.settings.dailyAutoTestSent);
+    } finally {
+      setDailyTesting(false);
+    }
   };
 
   const resetTemplate = () => {
@@ -412,6 +488,106 @@ function SettingsPage() {
               <span className="material-symbols-outlined text-[18px]">save</span>
               {t.settings.templateSave}
             </button>
+          </div>
+        </section>
+
+        {dailyStatus && !dailyStatus.configured && (
+          <p role="alert" className="font-body text-body-sm text-error">
+            {t.settings.dailyAutoNotConfigured}
+          </p>
+        )}
+        <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
+          <div className="flex flex-col gap-1">
+            <h3 className="font-headline text-title-lg text-on-surface">
+              {t.settings.dailyAutoTitle}
+            </h3>
+            <p className="font-body text-body-md text-on-surface-variant">
+              {t.settings.dailyAutoHint}
+            </p>
+          </div>
+
+          <div className="mt-4 flex flex-col gap-3">
+            <Toggle
+              checked={dailyEnabled}
+              onChange={setDailyEnabled}
+              label={t.settings.dailyAutoEnable}
+              hint={t.settings.dailyAutoEnableHint}
+            />
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="flex flex-col gap-1">
+                <span className="font-headline text-label-lg text-on-surface">
+                  {t.settings.dailyAutoTime}
+                </span>
+                <input
+                  type="time"
+                  value={dailyTime}
+                  onChange={(event) => setDailyTime(event.target.value)}
+                  className="rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="font-headline text-label-lg text-on-surface">
+                  {t.settings.dailyAutoPhone}
+                </span>
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  dir="ltr"
+                  value={dailyPhone}
+                  placeholder={storePhone ?? ""}
+                  onChange={(event) => setDailyPhone(event.target.value)}
+                  className="rounded-md border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none"
+                />
+                <span className="font-body text-label-sm text-on-surface-variant">
+                  {t.settings.dailyAutoPhoneHint}
+                </span>
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={saveDailySummary}
+                disabled={dailySaving}
+                className="rounded-md bg-primary px-4 py-2 font-headline text-label-md text-on-primary transition-colors duration-state-change hover:bg-primary-hover disabled:opacity-60"
+              >
+                {t.settings.dailyAutoSave}
+              </button>
+              <button
+                type="button"
+                onClick={sendDailyTest}
+                disabled={dailyTesting || !dailyStatus?.configured}
+                className="rounded-md border border-outline-variant bg-surface-container-low px-4 py-2 font-headline text-label-md text-on-surface transition-colors duration-state-change hover:bg-surface-container disabled:opacity-60"
+              >
+                {dailyTesting ? t.settings.dailyAutoTesting : t.settings.dailyAutoTest}
+              </button>
+            </div>
+
+            {dailyStatus?.settings.lastResult && (
+              <p
+                className={`font-body text-body-sm ${
+                  dailyStatus.settings.lastResult.ok ? "text-on-surface-variant" : "text-error"
+                }`}
+              >
+                {(dailyStatus.settings.lastResult.ok
+                  ? t.settings.dailyAutoLastResult
+                  : t.settings.dailyAutoLastFailed
+                ).replace(
+                  "{when}",
+                  new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(
+                    -Math.max(
+                      0,
+                      Math.round(
+                        (Date.now() - new Date(dailyStatus.settings.lastResult.at).getTime()) /
+                          60_000,
+                      ),
+                    ),
+                    "minute",
+                  ),
+                )}
+              </p>
+            )}
           </div>
         </section>
 

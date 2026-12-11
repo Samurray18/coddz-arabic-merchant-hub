@@ -47,6 +47,12 @@ vi.mock("@/integrations/supabase/client", () => {
       return chain;
     },
     rpc: () => Promise.resolve({ data: null, error: null }),
+    functions: {
+      invoke: vi.fn().mockResolvedValue({
+        data: { configured: false, enabled: false, settings: {} },
+        error: null,
+      }),
+    },
     auth: { getUser: () => Promise.resolve({ data: { user: null } }) },
   };
   return { supabase };

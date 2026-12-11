@@ -740,6 +740,21 @@ export interface TranslationBundle {
     templateDefaultHint: string;
     templateStorageHint: string;
     templateSampleProduct: string;
+    dailyAutoTitle: string;
+    dailyAutoHint: string;
+    dailyAutoTime: string;
+    dailyAutoPhone: string;
+    dailyAutoPhoneHint: string;
+    dailyAutoEnable: string;
+    dailyAutoEnableHint: string;
+    dailyAutoTest: string;
+    dailyAutoTesting: string;
+    dailyAutoSave: string;
+    dailyAutoSaved: string;
+    dailyAutoTestSent: string;
+    dailyAutoNotConfigured: string;
+    dailyAutoLastResult: string;
+    dailyAutoLastFailed: string;
   };
   inventory: {
     title: string;
