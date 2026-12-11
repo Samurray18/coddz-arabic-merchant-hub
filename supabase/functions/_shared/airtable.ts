@@ -75,7 +75,7 @@ function scalarString(value: unknown): string {
 
 function scalarNumber(value: unknown): number {
   if (typeof value === "number") return value;
-  const cleaned = scalarString(value).replace(/[^0-9.\-]/g, "");
+  const cleaned = scalarString(value).replace(/[^0-9.-]/g, "");
   const n = Number(cleaned);
   return Number.isFinite(n) ? n : 0;
 }
