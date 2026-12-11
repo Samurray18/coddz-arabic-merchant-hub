@@ -11,6 +11,7 @@ import {
   type Order,
 } from "@/lib/domain";
 import { getStoredT } from "@/lib/i18n";
+import { phoneKey, phoneVariants } from "@/lib/coddz";
 import { algeriaDateISO, algeriaRangeBounds } from "@/lib/utils";
 import { normalizeInviteEmail, type TeamInvite, type TeamInviteRole } from "@/lib/team";
 import { toast } from "sonner";
@@ -466,19 +467,24 @@ export function useDashboardOrders(range: { from: string; to: string } | null) {
   };
 }
 
-export function useCustomerOrders(phone: string | null) {
+export function useCustomerOrders(phone: string | null, name?: string | null) {
   const { storeId } = useAuth();
+  const byPhone = !!phone;
+  const byName = !phone && !!name;
   return useQuery({
-    queryKey: ["customer_orders", storeId, phone],
-    enabled: !!storeId && !!phone,
+    queryKey: ["customer_orders", storeId, phone ?? null, name ?? null],
+    enabled: !!storeId && (byPhone || byName),
     queryFn: async (): Promise<Order[]> => {
-      const { data, error } = await supabase
+      // Match every stored format of the number so `+213…` orders show up for
+      // a customer keyed as `0…`; phoneless customers fall back to name.
+      const base = supabase
         .from("orders")
         .select("*, order_items(name, quantity, price)")
-        .eq("store_id", storeId!)
-        .eq("phone", phone!)
-        .order("created_at", { ascending: false })
-        .limit(100);
+        .eq("store_id", storeId!);
+      const scoped = byPhone
+        ? base.in("phone", phoneVariants(phone))
+        : base.eq("customer_name", String(name ?? ""));
+      const { data, error } = await scoped.order("created_at", { ascending: false }).limit(100);
       if (error) throw error;
       return (data ?? []).map((row) => rowToOrder(row as any));
     },
@@ -702,7 +708,16 @@ export function useRecordConfirmation() {
   });
 }
 
+export interface CustomerBlacklistEntry {
+  id: string;
+  phone: string;
+  reason: string | null;
+  createdAt: string;
+}
+
 export interface CustomerAgg {
+  /** Stable identity: canonical phone, or `name:…` when no phone exists. */
+  key: string;
   name: string;
   phone: string;
   wilaya: string;
@@ -710,8 +725,15 @@ export interface CustomerAgg {
   total: number;
   delivered: number;
   returned: number;
+  confirmed: number;
+  firstDate: string;
   lastDate: string;
   blacklisted: boolean;
+  blacklist: CustomerBlacklistEntry | null;
+}
+
+function isConfirmedStatus(status: unknown): boolean {
+  return status === "confirmed" || status === "shipped" || status === "delivered";
 }
 
 export function useCustomers(options: { enabled?: boolean } = {}) {
@@ -738,38 +760,65 @@ export function useCustomers(options: { enabled?: boolean } = {}) {
         if (rows.length < pageSize) break;
         offset += pageSize;
       }
-      // blacklist
+      // blacklist (kept with id/reason/date so the profile can show and undo it)
       const { data: bl } = await (supabase as any)
         .from("blacklist")
-        .select("phone")
+        .select("id, phone, reason, created_at")
         .eq("store_id", storeId!);
-      const blacklistedSet = new Set((bl ?? []).map((r: any) => String(r.phone)));
+      const blacklistByPhone = new Map<string, CustomerBlacklistEntry>();
+      for (const r of bl ?? []) {
+        const entry: CustomerBlacklistEntry = {
+          id: String(r.id ?? r.phone ?? ""),
+          phone: String(r.phone ?? ""),
+          reason: r.reason ?? null,
+          createdAt: String(r.created_at ?? ""),
+        };
+        const k = phoneKey(entry.phone);
+        if (k && !blacklistByPhone.has(k)) blacklistByPhone.set(k, entry);
+      }
 
       const map = new Map<string, CustomerAgg>();
+      let anon = 0;
       for (const o of all) {
-        const key = o.phone ? String(o.phone) : String(o.id ?? Math.random());
+        const phone = phoneKey(o.phone);
+        const name = String(o.customer_name ?? "").trim();
+        // One identity per phone (any format); phoneless orders group by name
+        // instead of becoming a separate card each.
+        const key = phone || (name ? `name:${name.toLowerCase()}` : `order:${anon++}`);
+        const created = String(o.created_at ?? "");
         const cur = map.get(key);
         if (!cur) {
           map.set(key, {
-            name: o.customer_name ?? "",
-            phone: o.phone ?? "",
+            key,
+            name,
+            phone,
             wilaya: o.wilaya ?? "",
             orders: 1,
             total: Number(o.total ?? 0),
             delivered: o.status === "delivered" ? 1 : 0,
             returned: o.status === "returned" ? 1 : 0,
-            lastDate: o.created_at ?? "",
-            blacklisted: blacklistedSet.has(key),
+            confirmed: isConfirmedStatus(o.status) ? 1 : 0,
+            firstDate: created,
+            lastDate: created,
+            blacklisted: blacklistByPhone.has(key),
+            blacklist: blacklistByPhone.get(key) ?? null,
           });
         } else {
           cur.orders += 1;
           cur.total += Number(o.total ?? 0);
           if (o.status === "delivered") cur.delivered += 1;
           if (o.status === "returned") cur.returned += 1;
-          if (o.created_at && o.created_at > cur.lastDate) cur.lastDate = o.created_at;
-          if (!cur.name && o.customer_name) cur.name = o.customer_name;
+          if (isConfirmedStatus(o.status)) cur.confirmed += 1;
+          if (created) {
+            if (!cur.firstDate || created < cur.firstDate) cur.firstDate = created;
+            if (created > cur.lastDate) cur.lastDate = created;
+          }
+          if (!cur.name && name) cur.name = name;
           if (!cur.wilaya && o.wilaya) cur.wilaya = o.wilaya;
-          if (blacklistedSet.has(key)) cur.blacklisted = true;
+          if (blacklistByPhone.has(key)) {
+            cur.blacklisted = true;
+            cur.blacklist = blacklistByPhone.get(key) ?? null;
+          }
         }
       }
       return [...map.values()].sort((a, b) => b.total - a.total);

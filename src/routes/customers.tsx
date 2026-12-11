@@ -1,19 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
-import { useCustomers, useCustomerOrders } from "@/hooks/use-data";
+import { useCustomers, useCustomerOrders, type CustomerAgg } from "@/hooks/use-data";
 import { RequireAuth } from "@/components/require-auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { EmptyState } from "@/components/empty-state";
 import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { Money } from "@/components/money";
 import { LocalDate } from "@/components/local-date";
-import { wilayaLabel } from "@/lib/coddz";
-import { buildWhatsAppLink } from "@/lib/coddz";
+import { wilayaLabel, buildWhatsAppLink, phoneVariants } from "@/lib/coddz";
 import { initials, customerSegment, segmentToneClass, segmentLabel } from "@/lib/avatar";
 import { downloadCsv } from "@/lib/csv";
 
@@ -27,6 +26,30 @@ export const Route = createFileRoute("/customers")({
 });
 
 type FilterKey = "all" | "repeat" | "new" | "risk" | "blacklisted";
+type SortKey = "total" | "recent" | "orders" | "name";
+
+function sortCustomers(list: CustomerAgg[], sort: SortKey, lang: string): CustomerAgg[] {
+  const out = [...list];
+  switch (sort) {
+    case "recent":
+      return out.sort((a, b) => b.lastDate.localeCompare(a.lastDate));
+    case "orders":
+      return out.sort((a, b) => b.orders - a.orders || b.total - a.total);
+    case "name":
+      return out.sort((a, b) => (a.name || a.phone).localeCompare(b.name || b.phone, lang));
+    default:
+      return out.sort((a, b) => b.total - a.total);
+  }
+}
+
+function ProfileStat({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="rounded-md border border-outline-variant bg-surface-container-low p-2.5">
+      <dt className="font-body text-label-sm text-on-surface-variant">{label}</dt>
+      <dd className="font-headline text-title-md text-on-surface">{children}</dd>
+    </div>
+  );
+}
 
 function CustomersPage() {
   const { t, lang } = useLanguage();
@@ -35,22 +58,28 @@ function CustomersPage() {
   const { data: customers = [], isLoading } = useCustomers();
   const [filter, setFilter] = useState<FilterKey>("all");
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<SortKey>("total");
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [blacklistReason, setBlacklistReason] = useState("");
+  const [showBlacklist, setShowBlacklist] = useState(false);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedPhone(null);
+      if (e.key === "Escape") setSelectedKey(null);
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, []);
-  const [selectedPhone, setSelectedPhone] = useState<string | null>(null);
-  const [blacklistReason, setBlacklistReason] = useState("");
-  const [showBlacklist, setShowBlacklist] = useState(false);
+
+  const selectedCustomer = customers.find((c) => c.key === selectedKey) ?? null;
   const {
     data: customerOrders = [],
     isLoading: ordersLoading,
     isError: ordersError,
-  } = useCustomerOrders(selectedPhone);
+  } = useCustomerOrders(
+    selectedCustomer?.phone || null,
+    selectedCustomer?.phone ? null : selectedCustomer?.name || null,
+  );
 
   const filtered = customers.filter((c) => {
     const seg = customerSegment(c);
@@ -71,9 +100,10 @@ function CustomersPage() {
   const blacklistedCustomers = customers.filter((c) => c.blacklisted).length;
   const newCustomers = customers.filter((c) => customerSegment(c) === "new").length;
 
-  const selectedCustomer = customers.find((c) => c.phone === selectedPhone) ?? null;
+  const visible = sortCustomers(filtered, sort, lang);
+
   const customerDialogRef = useModalA11y<HTMLDivElement>(Boolean(selectedCustomer), () => {
-    setSelectedPhone(null);
+    setSelectedKey(null);
     setShowBlacklist(false);
   });
 
@@ -92,6 +122,23 @@ function CustomersPage() {
       setBlacklistReason("");
     } catch (e: any) {
       toast.error(e?.message ?? t.common.error);
+    }
+  };
+
+  const handleRemoveBlacklist = async () => {
+    if (!selectedCustomer?.blacklisted) return;
+    try {
+      // Delete every stored format of the number so mixed-format rows go too.
+      const { error } = await supabase
+        .from("blacklist")
+        .delete()
+        .eq("store_id", storeId!)
+        .in("phone", phoneVariants(selectedCustomer.phone));
+      if (error) throw error;
+      queryClient.invalidateQueries({ queryKey: ["customers", storeId] });
+      toast.success(t.customers.blacklistRemoved);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t.common.error);
     }
   };
 
@@ -131,38 +178,58 @@ function CustomersPage() {
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              const rows = [
-                [
-                  t.customers.csvName,
-                  t.customers.csvPhone,
-                  t.customers.csvWilaya,
-                  t.customers.csvOrders,
-                  t.customers.csvSales,
-                  t.customers.csvDelivered,
-                  t.customers.csvReturns,
-                  t.customers.csvLastOrder,
-                ],
-                ...customers.map((c) => [
-                  c.name,
-                  c.phone,
-                  c.wilaya,
-                  String(c.orders),
-                  String(c.total),
-                  String(c.delivered),
-                  String(c.returned),
-                  c.lastDate,
-                ]),
-              ];
-              downloadCsv("customers.csv", rows);
-            }}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-headline text-label-md text-on-surface transition-colors hover:bg-surface-container-low"
-          >
-            <span className="material-symbols-outlined text-[18px]">download</span>
-            {t.customers.exportCSV}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1.5 font-body text-label-md text-on-surface-variant">
+              {t.customers.sortLabel}
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+                aria-label={t.customers.sortLabel}
+                className="rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-2 font-headline text-label-md text-on-surface focus:border-primary focus:outline-none"
+              >
+                <option value="total">{t.customers.sortTotal}</option>
+                <option value="recent">{t.customers.sortRecent}</option>
+                <option value="orders">{t.customers.sortOrders}</option>
+                <option value="name">{t.customers.sortName}</option>
+              </select>
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                const rows = [
+                  [
+                    t.customers.csvName,
+                    t.customers.csvPhone,
+                    t.customers.csvWilaya,
+                    t.customers.csvOrders,
+                    t.customers.csvSales,
+                    t.customers.csvDelivered,
+                    t.customers.csvReturns,
+                    t.customers.csvLastOrder,
+                    t.customers.csvSegment,
+                    t.customers.csvBlacklistReason,
+                  ],
+                  ...customers.map((c) => [
+                    c.name,
+                    c.phone,
+                    c.wilaya,
+                    String(c.orders),
+                    String(c.total),
+                    String(c.delivered),
+                    String(c.returned),
+                    c.lastDate,
+                    segmentLabel(customerSegment(c), lang),
+                    c.blacklist?.reason ?? "",
+                  ]),
+                ];
+                downloadCsv("customers.csv", rows);
+              }}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-headline text-label-md text-on-surface transition-colors hover:bg-surface-container-low"
+            >
+              <span className="material-symbols-outlined text-[18px]">download</span>
+              {t.customers.exportCSV}
+            </button>
+          </div>
         </div>
 
         {/* search */}
@@ -200,13 +267,13 @@ function CustomersPage() {
           />
         ) : (
           <div className="grid grid-cols-1 gap-gutter-lg lg:grid-cols-2">
-            {filtered.map((c) => {
+            {visible.map((c) => {
               const seg = customerSegment(c);
               return (
                 <button
-                  key={c.phone}
+                  key={c.key}
                   type="button"
-                  onClick={() => setSelectedPhone(c.phone)}
+                  onClick={() => setSelectedKey(c.key)}
                   className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-4 text-start shadow-sm transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <div className="flex items-center justify-between gap-gutter-md">
@@ -281,7 +348,7 @@ function CustomersPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setSelectedPhone(null);
+                    setSelectedKey(null);
                     setShowBlacklist(false);
                   }}
                   aria-label={t.common.close}
@@ -312,11 +379,67 @@ function CustomersPage() {
                 )}
               </div>
 
+              <dl className="mt-4 grid grid-cols-2 gap-2">
+                <ProfileStat label={t.customers.lifetimeValue}>
+                  <Money value={selectedCustomer.total} />
+                </ProfileStat>
+                <ProfileStat label={t.customers.avgOrder}>
+                  <Money
+                    value={
+                      selectedCustomer.orders
+                        ? Math.round(selectedCustomer.total / selectedCustomer.orders)
+                        : 0
+                    }
+                  />
+                </ProfileStat>
+                <ProfileStat label={t.customers.orders}>
+                  <span className="tabular-nums">{selectedCustomer.orders}</span>
+                </ProfileStat>
+                <ProfileStat label={t.customers.confirmRate}>
+                  <span className="tabular-nums">
+                    {selectedCustomer.orders
+                      ? Math.round((selectedCustomer.confirmed / selectedCustomer.orders) * 100)
+                      : 0}
+                    %
+                  </span>
+                </ProfileStat>
+                <ProfileStat label={t.customers.firstOrder}>
+                  <LocalDate value={selectedCustomer.firstDate} className="text-title-sm" />
+                </ProfileStat>
+                <ProfileStat label={t.customers.lastOrder}>
+                  <LocalDate value={selectedCustomer.lastDate} className="text-title-sm" />
+                </ProfileStat>
+              </dl>
+
+              <p className="mt-2 font-body text-label-sm text-on-surface-variant">
+                {t.customers.deliveryReturns
+                  .replace("{delivered}", String(selectedCustomer.delivered))
+                  .replace("{returned}", String(selectedCustomer.returned))}
+              </p>
+
               {selectedCustomer.blacklisted ? (
-                <p className="mt-3 rounded-md bg-error-container px-3 py-2 font-body text-body-md text-on-error-container">
-                  {t.customers.blacklisted}
-                </p>
-              ) : (
+                <div className="mt-3 flex flex-col gap-1.5 rounded-md bg-error-container p-3 text-on-error-container">
+                  <p className="font-headline text-label-lg">{t.customers.blacklisted}</p>
+                  {selectedCustomer.blacklist?.reason && (
+                    <p className="font-body text-body-md">
+                      {t.customers.blacklistReasonLabel}: {selectedCustomer.blacklist.reason}
+                    </p>
+                  )}
+                  {selectedCustomer.blacklist?.createdAt && (
+                    <p className="font-body text-label-sm">
+                      {t.customers.blacklistSince}:{" "}
+                      <LocalDate value={selectedCustomer.blacklist.createdAt} />
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleRemoveBlacklist}
+                    className="mt-1 self-start rounded-md bg-surface px-3 py-1.5 font-headline text-label-md text-error transition-colors hover:bg-surface-container"
+                  >
+                    {t.customers.removeFromBlacklist}
+                  </button>
+                </div>
+              ) : selectedCustomer.phone ? (
                 <div className="mt-3">
                   {!showBlacklist ? (
                     <button
@@ -353,7 +476,7 @@ function CustomersPage() {
                     </div>
                   )}
                 </div>
-              )}
+              ) : null}
 
               <section className="mt-4">
                 <h3 className="font-headline text-title-md text-on-surface">

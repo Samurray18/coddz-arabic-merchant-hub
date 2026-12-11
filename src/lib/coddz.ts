@@ -201,6 +201,39 @@ export function isValidAlgerianPhone(raw: string): boolean {
   return normalizeAlgerianPhone(raw) !== null;
 }
 
+/**
+ * CRM identity key for a phone: the canonical `0XXXXXXXXX` form when the
+ * number is a valid Algerian one, otherwise the trimmed raw value. Orders,
+ * blacklist rows and customer cards all match through this key, so the same
+ * person written as `0550…`, `+213550…` or `213550…` is one customer.
+ */
+function canonicalAlgerian(value: string): string | null {
+  const normalized = normalizeAlgerianPhone(value);
+  if (normalized) return normalized;
+  // normalizeAlgerianPhone rejects the bare country-code form.
+  if (/^213[567]\d{8}$/.test(value)) return `0${value.slice(3)}`;
+  return null;
+}
+
+export function phoneKey(raw: string | null | undefined): string {
+  const value = String(raw ?? "").trim();
+  if (!value) return "";
+  return canonicalAlgerian(value) ?? value;
+}
+
+/**
+ * Every format an Algerian number may be stored in, for `.in()` lookups
+ * against `orders.phone` / `blacklist.phone` where rows are not normalized.
+ */
+export function phoneVariants(raw: string | null | undefined): string[] {
+  const value = String(raw ?? "").trim();
+  if (!value) return [];
+  const normalized = canonicalAlgerian(value);
+  if (!normalized) return [value];
+  const cc = `213${normalized.slice(1)}`;
+  return [normalized, `+${cc}`, cc, `00${cc}`];
+}
+
 function stripAccentsWilaya(s: string): string {
   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }

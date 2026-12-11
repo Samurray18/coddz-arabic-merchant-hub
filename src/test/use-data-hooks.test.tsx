@@ -330,6 +330,120 @@ describe("useCustomers aggregation", () => {
     expect(result.current.data![0]!.returned).toBe(1);
     expect(result.current.data![0]!.total).toBe(12000);
   });
+
+  it("merges the same customer across every stored phone format", async () => {
+    fakeTables["orders"] = [
+      {
+        id: "o1",
+        phone: "0551234567",
+        customer_name: "أحمد",
+        wilaya: "16 - Alger",
+        total: 5000,
+        status: "delivered",
+        created_at: "2026-01-02T10:00:00Z",
+      },
+      {
+        id: "o2",
+        phone: "+213551234567",
+        customer_name: "",
+        wilaya: "",
+        total: 3000,
+        status: "confirmed",
+        created_at: "2026-01-01T10:00:00Z",
+      },
+      {
+        id: "o3",
+        phone: "213551234567",
+        customer_name: "",
+        wilaya: "",
+        total: 2000,
+        status: "new",
+        created_at: "2026-01-03T10:00:00Z",
+      },
+    ];
+
+    const { result } = renderHook(() => useCustomers(), { wrapper: makeWrapper() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data).toHaveLength(1);
+    const agg = result.current.data![0]!;
+    expect(agg.phone).toBe("0551234567");
+    expect(agg.orders).toBe(3);
+    expect(agg.total).toBe(10000);
+    expect(agg.confirmed).toBe(2); // delivered + confirmed
+    expect(agg.delivered).toBe(1);
+    expect(agg.firstDate).toBe("2026-01-01T10:00:00Z");
+    expect(agg.lastDate).toBe("2026-01-03T10:00:00Z");
+    expect(agg.blacklisted).toBe(false);
+  });
+
+  it("matches a blacklist row stored in another phone format and keeps its reason", async () => {
+    fakeTables["orders"] = [
+      {
+        id: "o1",
+        phone: "0559998888",
+        customer_name: "سارة",
+        wilaya: "31 - Oran",
+        total: 12000,
+        status: "returned",
+        created_at: "2026-02-01T10:00:00Z",
+      },
+    ];
+    fakeTables["blacklist"] = [
+      {
+        id: "b1",
+        phone: "+213559998888",
+        reason: "refused delivery",
+        created_at: "2026-02-02T10:00:00Z",
+      },
+    ];
+
+    const { result } = renderHook(() => useCustomers(), { wrapper: makeWrapper() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data).toHaveLength(1);
+    const agg = result.current.data![0]!;
+    expect(agg.blacklisted).toBe(true);
+    expect(agg.blacklist).toEqual({
+      id: "b1",
+      phone: "+213559998888",
+      reason: "refused delivery",
+      createdAt: "2026-02-02T10:00:00Z",
+    });
+  });
+
+  it("groups phoneless orders by customer name instead of one card each", async () => {
+    fakeTables["orders"] = [
+      {
+        id: "o1",
+        phone: "",
+        customer_name: "أمين",
+        wilaya: "16 - Alger",
+        total: 1000,
+        status: "delivered",
+        created_at: "2026-03-01T10:00:00Z",
+      },
+      {
+        id: "o2",
+        phone: null,
+        customer_name: "أمين",
+        wilaya: "",
+        total: 2000,
+        status: "new",
+        created_at: "2026-03-02T10:00:00Z",
+      },
+    ];
+
+    const { result } = renderHook(() => useCustomers(), { wrapper: makeWrapper() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data).toHaveLength(1);
+    const agg = result.current.data![0]!;
+    expect(agg.key).toBe("name:أمين");
+    expect(agg.phone).toBe("");
+    expect(agg.orders).toBe(2);
+    expect(agg.total).toBe(3000);
+  });
 });
 
 describe("useShipments", () => {

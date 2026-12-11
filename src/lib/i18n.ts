@@ -661,6 +661,22 @@ export interface TranslationBundle {
     csvDelivered: string;
     csvReturns: string;
     csvLastOrder: string;
+    csvSegment: string;
+    csvBlacklistReason: string;
+    sortLabel: string;
+    sortTotal: string;
+    sortRecent: string;
+    sortOrders: string;
+    sortName: string;
+    lifetimeValue: string;
+    avgOrder: string;
+    confirmRate: string;
+    firstOrder: string;
+    lastOrder: string;
+    blacklistReasonLabel: string;
+    blacklistSince: string;
+    removeFromBlacklist: string;
+    blacklistRemoved: string;
   };
   team: {
     title: string;
