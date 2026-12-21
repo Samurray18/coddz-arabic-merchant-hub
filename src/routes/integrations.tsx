@@ -246,8 +246,8 @@ function IntegrationsPage() {
     >
       <div className="flex flex-col gap-gutter-xl">
         {/* Stitch design — App integrations hero */}
-        <section className="rounded-2xl bg-surface-container-lowest border border-outline-variant p-6 shadow-sm grid grid-cols-12 gap-6 items-center">
-          <div className="col-span-7 flex flex-col gap-4 min-w-0">
+        <section className="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 sm:p-6 shadow-sm grid grid-cols-1 gap-6 items-center lg:grid-cols-12">
+          <div className="flex flex-col gap-4 min-w-0 lg:col-span-7">
             <div className="inline-flex items-center gap-2 self-start rounded-full bg-accent-container text-on-accent-container px-3 py-1">
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                 auto_awesome
@@ -262,7 +262,7 @@ function IntegrationsPage() {
                 {t.integrations.designHeroDesc}
               </p>
             </div>
-            <div className="grid grid-cols-3 gap-gutter-md pt-1">
+            <div className="grid grid-cols-1 gap-gutter-md pt-1 sm:grid-cols-3">
               <div className="rounded-xl bg-surface-container-low border border-outline-variant px-3.5 py-2.5 flex flex-col gap-0.5 min-w-0">
                 <span className="font-headline text-title-md text-primary tabular-nums">
                   {t.integrations.designStatApps}
@@ -290,13 +290,13 @@ function IntegrationsPage() {
             </div>
           </div>
 
-          <div className="col-span-5 flex items-center justify-center">
+          <div className="hidden items-center justify-center lg:col-span-5 lg:flex">
             <IntegrationsIllustration />
           </div>
         </section>
 
         {/* Stitch design — 3 step workflow strip */}
-        <section className="grid grid-cols-3 gap-gutter-md items-stretch">
+        <section className="grid grid-cols-1 gap-gutter-md items-stretch md:grid-cols-3">
           <article className="h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-4 flex items-center gap-3.5 min-w-0">
             <svg
               viewBox="0 0 48 48"
@@ -391,11 +391,11 @@ function IntegrationsPage() {
               {t.integrations.designGridCount}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-gutter-md items-stretch">
+          <div className="grid grid-cols-1 gap-gutter-md items-stretch md:grid-cols-2">
             {apps.map((app) => (
               <article
                 key={app.key}
-                className="h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm flex items-center justify-between gap-gutter-md"
+                className="h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-4 sm:p-5 shadow-sm flex flex-col gap-gutter-md sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-center gap-gutter-md min-w-0">
                   <span className="w-11 h-11 rounded-lg overflow-hidden bg-surface-container-lowest border border-outline-variant flex items-center justify-center shrink-0">
@@ -409,7 +409,7 @@ function IntegrationsPage() {
                 <button
                   type="button"
                   onClick={app.onSelect}
-                  className={`rounded-md px-3.5 py-2 font-headline text-label-md shrink-0 transition-colors duration-state-change ${
+                  className={`rounded-md px-3.5 py-2 font-headline text-label-md shrink-0 transition-colors duration-state-change self-start sm:self-auto ${
                     app.connect
                       ? "bg-primary text-on-primary hover:bg-success"
                       : "bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary hover:text-primary"
@@ -992,9 +992,9 @@ function ApiTab({ storeId }: { storeId: string }) {
       {/* endpoint + docs */}
       <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
         <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.endpoint}</h2>
-        <div className="mt-3 flex items-center gap-gutter-sm">
+        <div className="mt-3 flex flex-col gap-gutter-sm sm:flex-row sm:items-center">
           <code
-            className="flex-1 rounded-md bg-surface-container-low px-3 py-2 font-mono text-mono-md text-on-surface"
+            className="min-w-0 flex-1 overflow-x-auto rounded-md bg-surface-container-low px-3 py-2 font-mono text-mono-md text-on-surface"
             dir="ltr"
           >
             {ENDPOINTS.api}
@@ -1002,7 +1002,7 @@ function ApiTab({ storeId }: { storeId: string }) {
           <button
             type="button"
             onClick={() => copy(ENDPOINTS.api, t)}
-            className="rounded-md bg-primary px-3 py-2 font-headline text-label-md text-on-primary"
+            className="shrink-0 rounded-md bg-primary px-3 py-2 font-headline text-label-md text-on-primary"
           >
             {t.integrations.copy}
           </button>
@@ -1011,7 +1011,7 @@ function ApiTab({ storeId }: { storeId: string }) {
 
       {/* keys list */}
       <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-gutter-sm sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.apiKeys}</h2>
           <button
             type="button"
@@ -1020,7 +1020,7 @@ function ApiTab({ storeId }: { storeId: string }) {
               setKeyName("");
               setShowCreate(true);
             }}
-            className="rounded-md bg-primary px-3 py-2 font-headline text-label-md text-on-primary"
+            className="self-start rounded-md bg-primary px-3 py-2 font-headline text-label-md text-on-primary"
           >
             {`+ ${t.integrations.createKey}`}
           </button>
@@ -1340,9 +1340,9 @@ function WebhookTab({ storeId, type }: { storeId: string; type: "shopify" | "woo
     <div className="flex flex-col gap-gutter-xl">
       <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
         <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.webhookUrl}</h2>
-        <div className="mt-3 flex items-center gap-gutter-sm">
+        <div className="mt-3 flex flex-col gap-gutter-sm sm:flex-row sm:items-center">
           <code
-            className="flex-1 rounded-md bg-surface-container-low px-3 py-2 font-mono text-mono-md text-on-surface"
+            className="min-w-0 flex-1 overflow-x-auto rounded-md bg-surface-container-low px-3 py-2 font-mono text-mono-md text-on-surface"
             dir="ltr"
           >
             {webhookUrl}
@@ -1350,7 +1350,7 @@ function WebhookTab({ storeId, type }: { storeId: string; type: "shopify" | "woo
           <button
             type="button"
             onClick={() => copy(webhookUrl, t)}
-            className="rounded-md bg-primary px-3 py-2 font-headline text-label-md text-on-primary"
+            className="shrink-0 rounded-md bg-primary px-3 py-2 font-headline text-label-md text-on-primary"
           >
             {t.integrations.copy}
           </button>
@@ -1358,7 +1358,7 @@ function WebhookTab({ storeId, type }: { storeId: string; type: "shopify" | "woo
       </section>
 
       <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-gutter-sm sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.state}</h2>
           <button
             type="button"
@@ -1405,7 +1405,202 @@ function WebhookTab({ storeId, type }: { storeId: string; type: "shopify" | "woo
           ))}
         </ol>
       </section>
+
+      <MarketplaceImportCard storeId={storeId} source={type} />
     </div>
+  );
+}
+
+function MarketplaceImportCard({ storeId, source }: { storeId: string; source: "shopify" | "woocommerce" }) {
+  const { t, lang } = useLanguage();
+  const qc = useQueryClient();
+  const isShopify = source === "shopify";
+  const [shopDomain, setShopDomain] = useState("");
+  const [accessToken, setAccessToken] = useState("");
+  const [storeUrl, setStoreUrl] = useState("");
+  const [consumerKey, setConsumerKey] = useState("");
+  const [consumerSecret, setConsumerSecret] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [result, setResult] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const { data: recent = [] } = useQuery({
+    queryKey: ["marketplace_syncs", storeId, source],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("carrier_logs")
+        .select("status, message, created_at")
+        .eq("store_id", storeId)
+        .eq("carrier", source)
+        .eq("action", "sync")
+        .order("created_at", { ascending: false })
+        .limit(5);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const credentials = isShopify
+    ? { shop_domain: shopDomain, access_token: accessToken }
+    : { store_url: storeUrl, consumer_key: consumerKey, consumer_secret: consumerSecret };
+
+  const credsComplete = isShopify
+    ? Boolean(shopDomain.trim() && accessToken.trim())
+    : Boolean(storeUrl.trim() && consumerKey.trim() && consumerSecret.trim());
+
+  const readError = async (e: any): Promise<string> => {
+    try {
+      const ctx = e?.context;
+      if (ctx?.clone) {
+        const j = await ctx.clone().json();
+        if (typeof j?.error === "string" && j.error.trim()) return j.error;
+      }
+    } catch {
+      // fall through to the generic message
+    }
+    return t.integrations.importError;
+  };
+
+  const doImport = async () => {
+    if (!credsComplete) return;
+    setImporting(true);
+    setError(null);
+    setResult(null);
+    try {
+      const { data, error: fnError } = await supabase.functions.invoke("marketplace-sync", {
+        body: { source, store_id: storeId, credentials },
+      });
+      if (fnError) throw fnError;
+      const r = data as any;
+      setResult(r);
+      const msg = t.integrations.importDone
+        .replace("{created}", String(r?.created ?? 0))
+        .replace("{duplicates}", String(r?.duplicates ?? 0))
+        .replace("{failed}", String(r?.failed ?? 0))
+        .replace("{skipped}", String(r?.skipped ?? 0));
+      toast.success(msg);
+      await qc.invalidateQueries({ queryKey: ["orders", storeId] });
+      await qc.invalidateQueries({ queryKey: ["marketplace_syncs", storeId, source] });
+    } catch (e: any) {
+      const message = await readError(e);
+      setError(message);
+      toast.error(message);
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const inputClass =
+    "w-full rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-mono text-mono-md text-on-surface focus:border-primary focus:outline-none";
+
+  return (
+    <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+      <h2 className="font-headline text-title-lg text-on-surface">{t.integrations.importApiTitle}</h2>
+      <p className="mt-1 font-body text-body-md text-on-surface-variant">{t.integrations.importApiDesc}</p>
+
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {isShopify ? (
+          <>
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-on-surface-variant">{t.integrations.importShopDomain}</span>
+              <input
+                className={inputClass}
+                dir="ltr"
+                placeholder="your-store.myshopify.com"
+                value={shopDomain}
+                onChange={(e) => setShopDomain(e.target.value)}
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-on-surface-variant">{t.integrations.importAccessToken}</span>
+              <input
+                className={inputClass}
+                type="password"
+                dir="ltr"
+                placeholder="shpat_..."
+                value={accessToken}
+                onChange={(e) => setAccessToken(e.target.value)}
+              />
+            </label>
+          </>
+        ) : (
+          <>
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-on-surface-variant">{t.integrations.importStoreUrl}</span>
+              <input
+                className={inputClass}
+                dir="ltr"
+                placeholder="https://your-store.com"
+                value={storeUrl}
+                onChange={(e) => setStoreUrl(e.target.value)}
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-on-surface-variant">{t.integrations.importConsumerKey}</span>
+              <input className={inputClass} dir="ltr" value={consumerKey} onChange={(e) => setConsumerKey(e.target.value)} />
+            </label>
+            <label className="flex flex-col gap-1 sm:col-span-2">
+              <span className="font-body text-label-md text-on-surface-variant">{t.integrations.importConsumerSecret}</span>
+              <input
+                className={inputClass}
+                type="password"
+                dir="ltr"
+                value={consumerSecret}
+                onChange={(e) => setConsumerSecret(e.target.value)}
+              />
+            </label>
+          </>
+        )}
+      </div>
+
+      <p className="mt-2 font-body text-label-sm text-on-surface-variant">{t.integrations.importCredsHint}</p>
+
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={doImport}
+          disabled={importing || !credsComplete}
+          className="rounded-md bg-primary px-4 py-2 font-headline text-label-md text-on-primary disabled:opacity-60"
+        >
+          {importing ? t.integrations.importing : t.integrations.importButton}
+        </button>
+        {result && (
+          <span className="rounded-full bg-accent-container px-3 py-1 font-headline text-label-sm text-on-accent-container">
+            {t.integrations.importDone
+              .replace("{created}", String(result.created ?? 0))
+              .replace("{duplicates}", String(result.duplicates ?? 0))
+              .replace("{failed}", String(result.failed ?? 0))
+              .replace("{skipped}", String(result.skipped ?? 0))}
+          </span>
+        )}
+      </div>
+      {error && <p className="mt-2 font-body text-body-md text-error">{error}</p>}
+
+      <div className="mt-5 border-t border-outline-variant pt-4">
+        <h3 className="font-headline text-title-md text-on-surface">{t.integrations.importRecent}</h3>
+        {recent.length === 0 ? (
+          <p className="mt-2 font-body text-body-md text-on-surface-variant">{t.integrations.importNone}</p>
+        ) : (
+          <ul className="mt-2 flex flex-col gap-1">
+            {recent.map((row: any, i: number) => (
+              <li
+                key={`${row.created_at}-${i}`}
+                className="flex items-center justify-between gap-3 font-body text-label-sm text-on-surface-variant"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    className={`h-2 w-2 rounded-full ${row.status === "ok" ? "bg-success" : "bg-error"}`}
+                    aria-hidden="true"
+                  />
+                  {relativeWhen(row.created_at, lang)}
+                </span>
+                <span className="truncate font-mono text-mono-md">{row.message ?? ""}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
   );
 }
 

@@ -90,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     return {
       meta: [
         { charSet: "utf-8" },
-        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
         { title: t.landing.metaTitle },
         { name: "description", content: t.landing.metaDescription },
         { property: "og:title", content: t.landing.metaTitle },
@@ -108,7 +108,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
         {
           rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=Cairo:wght@400;600;700;800&family=Noto+Sans+Arabic:wght@400;500;700&family=Red+Hat+Mono:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap",
+          href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&display=swap",
         },
         {
           rel: "stylesheet",
@@ -136,7 +136,7 @@ function RootShell({ children }: { children: ReactNode }) {
               "(function(){try{var l=localStorage.getItem('coddz_lang');if(l==='fr'||l==='en'){document.documentElement.lang=l;document.documentElement.dir='ltr';}else if(l==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}})();",
           }}
         />
-        <style>{`html{background-color:#ffffff;scrollbar-gutter:stable}body{margin:0;font-family:Tajawal,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}`}</style>
+        <style>{`html{background-color:#ffffff;scrollbar-gutter:stable}body{margin:0;font-family:Inter,'Noto Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}`}</style>
         <HeadContent />
       </head>
       <body>
@@ -156,14 +156,13 @@ function RootShell({ children }: { children: ReactNode }) {
 function RouteTransition() {
   const location = useLocation();
   const reduceMotion = useReducedMotion();
-  // Enter-only opacity fade: no exit wait (blank gap) and no vertical movement,
-  // both of which read as a jump when moving between dashboard pages.
+  // Soft enter transition without dropping to transparent (avoids white flash between pages).
   return (
     <motion.div
       key={location.pathname}
-      initial={reduceMotion ? false : { opacity: 0 }}
+      initial={reduceMotion ? false : { opacity: 0.96 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.12, ease: "easeOut" }}
+      transition={{ duration: 0.14, ease: "easeOut" }}
     >
       <Outlet />
     </motion.div>

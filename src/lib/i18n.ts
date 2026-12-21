@@ -43,6 +43,10 @@ export interface TranslationBundle {
     pageLoadErrorDesc: string;
     notFoundTitle: string;
     notFoundDesc: string;
+    language: string;
+    languageArabic: string;
+    languageFrench: string;
+    languageEnglish: string;
   };
   search: {
     placeholder: string;
@@ -84,6 +88,8 @@ export interface TranslationBundle {
     analytics: string;
     carriers: string;
     expenses: string;
+    profitCalculator: string;
+    wilayaHeatmap: string;
     team: string;
     integrations: string;
     settings: string;
@@ -371,6 +377,7 @@ export interface TranslationBundle {
       chartDays: string;
       returnedShipments: string;
       markAllRead: string;
+      openNotificationCenter: string;
     };
     dailySummary: {
       button: string;
@@ -477,6 +484,18 @@ export interface TranslationBundle {
     wilayaUpdated: string;
     restockNote: string;
     noRestockNote: string;
+    statusStepReceived: string;
+    statusStepConfirm: string;
+    statusStepShip: string;
+    statusStepDeliver: string;
+    previousReturns: string;
+    noPreviousReturns: string;
+    sendTo: string;
+    deliveryAddress: string;
+    commune: string;
+    address: string;
+    statusLabel: string;
+    deliveryFee: string;
     sendToCarrier: string;
     sendTitle: string;
     sendHint: string;
@@ -499,6 +518,7 @@ export interface TranslationBundle {
     sendUnauthorized: string;
     sendNetwork: string;
     sendRetry: string;
+    openBordereau: string;
   };
   products: {
     title: string;
@@ -856,6 +876,7 @@ export interface TranslationBundle {
     blacklistSince: string;
     removeFromBlacklist: string;
     blacklistRemoved: string;
+    viewOrders: string;
   };
   team: {
     title: string;
@@ -1120,6 +1141,20 @@ export interface TranslationBundle {
     airtableConnected: string;
     airtableSyncDone: string;
     airtableDisconnect: string;
+    importApiTitle: string;
+    importApiDesc: string;
+    importShopDomain: string;
+    importAccessToken: string;
+    importStoreUrl: string;
+    importConsumerKey: string;
+    importConsumerSecret: string;
+    importCredsHint: string;
+    importButton: string;
+    importing: string;
+    importDone: string;
+    importError: string;
+    importRecent: string;
+    importNone: string;
     appShopify: string;
     appShopifyDesc: string;
     appTiktok: string;
@@ -1150,6 +1185,59 @@ export interface TranslationBundle {
     designCtaWooCommerce: string;
     designCtaZapier: string;
     designCtaChargily: string;
+    illustrationAriaLabel: string;
+  };
+  wilayaHeatmap: {
+    title: string;
+    subtitle: string;
+    metric: string;
+    orders: string;
+    revenue: string;
+    deliveryRate: string;
+    returnRate: string;
+    all: string;
+    noData: string;
+    top: string;
+    risk: string;
+    delivered: string;
+    returned: string;
+    mapLabels: {
+      ariaLabel: string;
+      algiers: string;
+      oran: string;
+      constantine: string;
+      bechar: string;
+      ouargla: string;
+      tindouf: string;
+      tamanrasset: string;
+    };
+  };
+  profitCalculator: {
+    title: string;
+    subtitle: string;
+    inputs: string;
+    breakdown: string;
+    sellingPrice: string;
+    productCost: string;
+    deliveryCost: string;
+    returnCost: string;
+    adCost: string;
+    ordersCount: string;
+    confirmationRate: string;
+    deliveryRate: string;
+    netProfit: string;
+    perDelivered: string;
+    perOrder: string;
+    margin: string;
+    confirmedOrders: string;
+    deliveredOrders: string;
+    returnedOrders: string;
+    breakEvenDelivery: string;
+    revenue: string;
+    productCosts: string;
+    deliveryCosts: string;
+    returnCosts: string;
+    adCosts: string;
   };
   onboarding: {
     title: string;
@@ -1260,6 +1348,32 @@ export interface TranslationBundle {
     trustWilayas: string;
     trustCarriers: string;
     copyright: string;
+    signInHeading: string;
+    signInSubtitle: string;
+    slide1Badge: string;
+    slide1Title: string;
+    slide1Desc: string;
+    slide2Badge: string;
+    slide2Title: string;
+    slide2Desc: string;
+    slide3Badge: string;
+    slide3Title: string;
+    slide3Desc: string;
+    slide4Badge: string;
+    slide4Title: string;
+    slide4Desc: string;
+    slidesAriaLabel: string;
+    slideDotAriaLabel: string;
+    autoplayPaused: string;
+    orderStatusAriaLabel: string;
+    statusNewOrder: string;
+    statusConfirmed: string;
+    statusReadyToShip: string;
+    statActiveStore: string;
+    loginHero1Alt: string;
+    loginHero2Alt: string;
+    loginHero3Alt: string;
+    loginHero4Alt: string;
     asideBadge: string;
     asideTitle: string;
     asideSubtitle: string;

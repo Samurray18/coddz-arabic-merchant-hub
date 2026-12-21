@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
+import { useNotifications } from "@/hooks/use-notifications";
 import { useAuth } from "@/lib/auth-context";
 import { useDashboardOrders, useProducts } from "@/hooks/use-data";
 import { useWhatsAppTemplates } from "@/hooks/use-whatsapp-templates";
@@ -365,14 +366,6 @@ export function WelcomeChecklist({
     }
   });
 
-  useEffect(() => {
-    try {
-      setDismissed(localStorage.getItem(dismissKey) === "1");
-    } catch {
-      setDismissed(false);
-    }
-  }, [dismissKey]);
-
   const tasks = [
     {
       key: "profile",
@@ -698,20 +691,22 @@ export function PendingOrderCard({
             {t.orders.call}
           </span>
         )}
-        <a
-          href={phone ? buildWhatsAppLink(phone, message) : "#"}
-          target="_blank"
-          rel="noreferrer"
-          aria-disabled={!phone}
-          className={`inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 font-headline text-label-md transition-colors duration-state-change ${
-            phone
-              ? "bg-accent-container text-on-accent-container hover:bg-primary-container"
-              : "bg-surface-container-low text-on-surface-variant opacity-60"
-          }`}
-        >
-          <span className="material-symbols-outlined text-[16px]">chat</span>
-          {t.orders.whatsapp}
-        </a>
+        {phone ? (
+          <a
+            href={buildWhatsAppLink(phone, message)}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 font-headline text-label-md text-on-accent-container bg-accent-container transition-colors duration-state-change hover:bg-primary-container"
+          >
+            <span className="material-symbols-outlined text-[16px]">chat</span>
+            {t.orders.whatsapp}
+          </a>
+        ) : (
+          <span className="inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 font-headline text-label-md text-on-surface-variant bg-surface-container-low opacity-60">
+            <span className="material-symbols-outlined text-[16px]">chat</span>
+            {t.orders.whatsapp}
+          </span>
+        )}
       </footer>
     </article>
   );
@@ -915,20 +910,12 @@ function DashboardPage() {
     const id = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(id);
   }, []);
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem("dashboard_notifications_read");
-      if (raw) setReadNotifications(new Set(JSON.parse(raw)));
-    } catch {
-      // Ignore storage errors (private mode / quota / unavailable).
-    }
-  }, []);
+
   const attentionRef = useRef<HTMLElement>(null);
   const [period, setPeriod] = useState<DashboardPeriod>("today");
+  const notifications = useNotifications();
   const [sendOrder, setSendOrder] = useState<Order | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [readNotifications, setReadNotifications] = useState<Set<string>>(() => new Set());
   const { templates: whatsappTemplates } = useWhatsAppTemplates(storeId);
 
   const { data: productsData, isLoading: productsLoading, isError: productsError } = useProducts();
@@ -1047,35 +1034,40 @@ function DashboardPage() {
   const { data: shipments = [], isError: shipmentsError } = useQuery({
     queryKey: ["dashboard_shipments", storeId],
     enabled: !!storeId,
-    refetchInterval: STATS_REFETCH_MS,
+    staleTime: 30_000,
     queryFn: async () => {
       const all: any[] = [];
       let offset = 0;
       const pageSize = 500;
+      const maxRows = 200;
+      const since = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();
       for (;;) {
         const { data, error } = await (supabase as any)
           .from("shipments")
           .select("carrier, cod_amount, collected, created_at, status")
           .eq("store_id", storeId!)
+          .gte("created_at", since)
           .order("created_at", { ascending: false })
           .range(offset, offset + pageSize - 1);
         if (error) throw error;
         const rows = data ?? [];
         all.push(...rows);
-        if (rows.length < pageSize) break;
+        if (rows.length < pageSize || all.length >= maxRows) break;
         offset += rows.length;
       }
-      return all;
+      return all.slice(0, maxRows);
     },
   });
 
   const { data: profiles = [], isError: profilesError } = useQuery({
     queryKey: ["dashboard_profiles", storeId],
     enabled: !!storeId,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("profiles")
         .select("id, display_name")
+        .eq("store_id", storeId!)
         .limit(50);
       if (error) throw error;
       return data ?? [];
@@ -1085,6 +1077,7 @@ function DashboardPage() {
   const { data: merchantProfile, isError: merchantProfileError } = useQuery({
     queryKey: ["dashboard_merchant_profile", storeId, user?.id],
     enabled: !!storeId && !!user?.id,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("profiles")
@@ -1161,42 +1154,6 @@ function DashboardPage() {
     (product) => Number(product.stock ?? 0) <= Number(product.lowStockThreshold ?? 5),
   ).length;
   const flowCounts = getStatusCounts(flowStats);
-  const notificationItems = [
-    {
-      id: "pending-confirmation",
-      label: copy.pendingConfirmation,
-      count: flowCounts.new,
-      to: "/confirmation",
-      tone: "warning",
-    },
-    {
-      id: "returned-shipments",
-      label: copy.returnedShipments,
-      count: returnedShipmentsCount,
-      to: "/shipments",
-      tone: "error",
-    },
-    {
-      id: "low-stock",
-      label: copy.lowStock,
-      count: lowStockCount,
-      to: "/inventory",
-      tone: "error",
-    },
-  ].filter((item) => item.count > 0);
-  const unreadNotificationCount = notificationItems.filter(
-    (item) => !readNotifications.has(item.id),
-  ).length;
-  const markNotificationsRead = () => {
-    const next = new Set(readNotifications);
-    notificationItems.forEach((item) => next.add(item.id));
-    setReadNotifications(next);
-    try {
-      localStorage.setItem("dashboard_notifications_read", JSON.stringify([...next]));
-    } catch {
-      // Ignore storage errors (private mode / quota / unavailable).
-    }
-  };
   const currentKpis = computeDashboardKpis(currentStats);
   const previousKpis = computeDashboardKpis(previousStats);
   const summaryStats = period === "today" ? currentStats : todayStats;
@@ -1412,8 +1369,6 @@ function DashboardPage() {
   return (
     <DashboardShell
       storeLabel={headerStoreLabel}
-      notificationCount={unreadNotificationCount}
-      onNotificationsOpen={() => setNotificationsOpen(true)}
     >
       <div className="flex flex-wrap items-center justify-between gap-gutter-md">
         <div className="min-w-0">
@@ -1436,87 +1391,6 @@ function DashboardPage() {
             <span className="hidden sm:inline">{t.dashboard.dailySummary.button}</span>
           </button>
           <PeriodSelector value={period} onChange={setPeriod} />
-          <div className="relative">
-            <button
-              type="button"
-              aria-label={copy.notifications}
-              onClick={() => setNotificationsOpen((open) => !open)}
-              className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface transition-colors duration-state-change hover:bg-surface-container-low"
-            >
-              <span className="material-symbols-outlined text-[20px]">notifications</span>
-              {unreadNotificationCount > 0 && (
-                <span
-                  dir="ltr"
-                  className="absolute -start-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums"
-                >
-                  {unreadNotificationCount}
-                </span>
-              )}
-            </button>
-            {notificationsOpen && (
-              <button
-                type="button"
-                aria-label={t.common.close}
-                onClick={() => setNotificationsOpen(false)}
-                className="fixed inset-0 z-30 cursor-default bg-transparent"
-              />
-            )}
-            {notificationsOpen && (
-              <div className="fixed end-4 top-16 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-outline-variant bg-surface-container-lowest p-3 shadow-xl lg:absolute lg:end-0 lg:top-12">
-                <div className="mb-2 flex items-center justify-between">
-                  <h3 className="font-headline text-title-md text-on-surface">
-                    {copy.notifications}
-                  </h3>
-                  <button
-                    type="button"
-                    aria-label={t.common.close}
-                    onClick={() => setNotificationsOpen(false)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container-low"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">close</span>
-                  </button>
-                </div>
-                {notificationItems.length ? (
-                  <>
-                    <ul className="flex flex-col gap-gutter-xs">
-                      {notificationItems.map((item) => (
-                        <li key={item.id}>
-                          <Link
-                            to={item.to}
-                            onClick={() => {
-                              setNotificationsOpen(false);
-                              markNotificationsRead();
-                            }}
-                            className="flex items-center justify-between rounded-md px-3 py-2 hover:bg-surface-container-low"
-                          >
-                            <span className="font-body text-body-md text-on-surface">
-                              {item.label}
-                            </span>
-                            <span
-                              className={`font-headline text-label-md tabular-nums ${
-                                item.tone === "warning" ? "text-warning" : "text-error"
-                              }`}
-                            >
-                              {item.count}
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    <button
-                      type="button"
-                      onClick={markNotificationsRead}
-                      className="mt-2 w-full rounded-md border border-outline-variant px-3 py-2 font-headline text-label-md text-primary transition-colors hover:bg-surface-container-low"
-                    >
-                      {copy.markAllRead}
-                    </button>
-                  </>
-                ) : (
-                  <p className="font-body text-body-md text-on-surface-variant">{copy.allClear}</p>
-                )}
-              </div>
-            )}
-          </div>
           <Link
             to="/orders"
             hash="new-order"
@@ -1570,12 +1444,34 @@ function DashboardPage() {
         />
 
         <section ref={attentionRef} className="flex flex-col gap-gutter-md">
-          <h2 className="font-headline text-title-lg text-on-surface">{copy.attentionTitle}</h2>
-          <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
-            {attentionItems.map((item) => (
-              <AttentionCard key={item.key} item={item} />
-            ))}
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-headline text-title-lg text-on-surface">{copy.attentionTitle}</h2>
+            <Link to="/notifications" className="font-headline text-label-md text-primary hover:underline">
+              {t.dashboard.morning.openNotificationCenter}
+            </Link>
           </div>
+          {notifications.alerts.length === 0 ? (
+            <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 font-body text-body-md text-on-surface-variant">
+              {t.dashboard.morning.allClear}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
+              {notifications.alerts.slice(0, 4).map((item) => (
+                <Link key={item.id} to={item.to} className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm transition-colors hover:bg-surface-container-low">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-headline text-headline-md text-on-surface tabular-nums">{item.count}</p>
+                      <p className="mt-0.5 truncate font-body text-label-md text-on-surface-variant">{item.title}</p>
+                      <p className="mt-1 line-clamp-2 font-body text-label-sm text-on-surface-variant">{item.description}</p>
+                    </div>
+                    <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${item.severity === "error" ? "bg-error-container text-error" : item.severity === "warning" ? "bg-warning-container text-warning" : "bg-primary-container text-primary"}`}>
+                      <span className="material-symbols-outlined text-[18px]">arrow_outward</span>
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="grid grid-cols-2 gap-gutter-md md:grid-cols-3 xl:grid-cols-5">

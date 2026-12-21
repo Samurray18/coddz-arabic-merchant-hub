@@ -7,6 +7,7 @@ import { useRealtime } from "@/components/realtime-provider";
 import { BRAND_NAME, BRAND_NAME_AR } from "@/lib/coddz";
 import { GlobalSearch } from "@/components/global-search";
 import { BrandMark } from "@/components/brand-logo";
+import { useNotifications } from "@/hooks/use-notifications";
 
 type NavLabelKey =
   | "home"
@@ -22,6 +23,8 @@ type NavLabelKey =
   | "analytics"
   | "carriers"
   | "expenses"
+  | "profitCalculator"
+  | "wilayaHeatmap"
   | "team"
   | "integrations"
   | "settings";
@@ -93,6 +96,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         mobile: true,
       },
       { to: "/carriers", icon: "leaderboard", labelKey: "carriers" },
+      { to: "/profit-calculator", icon: "calculate", labelKey: "profitCalculator" },
+      { to: "/wilaya-heatmap", icon: "map", labelKey: "wilayaHeatmap" },
       { to: "/expenses", icon: "receipt", labelKey: "expenses" },
     ],
   },
@@ -129,7 +134,7 @@ export function DashboardShell({
   children,
   storeLabel,
   renderDesktopHeader,
-  notificationCount = 0,
+  notificationCount,
   onNotificationsOpen,
 }: DashboardShellProps) {
   const { t, lang, setLang } = useLanguage();
@@ -138,6 +143,9 @@ export function DashboardShell({
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const notifications = useNotifications();
+  const resolvedNotificationCount = notificationCount ?? notifications.unreadCount;
+  const handleNotificationsOpen = onNotificationsOpen ?? (() => navigate({ to: "/notifications" }));
   const [moreOpen, setMoreOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const drawerRef = useModalA11y<HTMLDivElement>(menuOpen, () => setMenuOpen(false));
@@ -283,9 +291,9 @@ export function DashboardShell({
       aria-label="Language"
       className="rounded-md border border-outline-variant bg-surface-container-lowest px-2 py-1.5 font-body text-label-md text-on-surface focus:border-primary focus:outline-none"
     >
-      <option value="ar">العربية</option>
-      <option value="fr">Français</option>
-      <option value="en">English</option>
+      <option value="ar">{t.common.languageArabic}</option>
+      <option value="fr">{t.common.languageFrench}</option>
+      <option value="en">{t.common.languageEnglish}</option>
     </select>
   );
 
@@ -395,21 +403,19 @@ export function DashboardShell({
                 </div>
               </div>
               <div className="flex items-center gap-gutter-sm">
-                {onNotificationsOpen && (
-                  <button
-                    type="button"
-                    onClick={onNotificationsOpen}
-                    aria-label={t.dashboard.morning.notifications}
-                    className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
-                  >
-                    <span className="material-symbols-outlined text-[20px]">notifications</span>
-                    {notificationCount > 0 && (
-                      <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums">
-                        {notificationCount}
-                      </span>
-                    )}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={handleNotificationsOpen}
+                  aria-label={t.dashboard.morning.notifications}
+                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface"
+                >
+                  <span className="material-symbols-outlined text-[20px]">notifications</span>
+                  {resolvedNotificationCount > 0 && (
+                    <span className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 font-body text-label-sm text-on-error tabular-nums">
+                      {resolvedNotificationCount}
+                    </span>
+                  )}
+                </button>
                 <LiveBadge compact />
                 <button
                   type="button"
@@ -449,6 +455,19 @@ export function DashboardShell({
                 <GlobalSearch />
               </div>
               <div className="flex items-center gap-gutter-md">
+                <button
+                  type="button"
+                  onClick={handleNotificationsOpen}
+                  aria-label={t.dashboard.morning.notifications}
+                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low shrink-0"
+                >
+                  <span className="material-symbols-outlined text-[20px]">notifications</span>
+                  {resolvedNotificationCount > 0 && (
+                    <span className="absolute -top-1 -end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-error px-1 font-body text-[10px] text-on-error tabular-nums">
+                      {resolvedNotificationCount}
+                    </span>
+                  )}
+                </button>
                 <LiveBadge />
                 <LanguageSelect />
                 <button
@@ -510,7 +529,7 @@ export function DashboardShell({
       <nav
         data-mobile-bottom-nav
         aria-label={t.nav.bottomNav}
-        className="fixed bottom-0 inset-x-0 z-30 mx-auto grid max-w-md grid-cols-4 gap-1 border-t border-outline-variant bg-surface-container-lowest px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden"
+        className="fixed bottom-0 inset-x-0 z-30 grid w-full grid-cols-5 gap-1 border-t border-outline-variant bg-surface-container-lowest px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden"
       >
         {NAV.filter((item) => item.mobile).map((item) => {
           const active = pathname === item.to;
@@ -541,6 +560,19 @@ export function DashboardShell({
             </Link>
           );
         })}
+        <button
+          type="button"
+          data-mobile-tab="more"
+          onClick={() => setMoreOpen(true)}
+          className="relative flex flex-col items-center justify-center gap-1 rounded-md py-1.5 text-on-surface-variant transition-colors duration-state-change hover:bg-surface-container-low"
+          aria-label={t.nav.more}
+          aria-expanded={moreOpen}
+        >
+          <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+            menu
+          </span>
+          <span className="font-headline text-label-sm">{t.nav.more}</span>
+        </button>
       </nav>
 
       {/* Mobile navigation drawer */}

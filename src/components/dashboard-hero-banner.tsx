@@ -225,9 +225,9 @@ export function DashboardHeroBanner({
           data-hero-copy
           className="flex min-w-0 flex-col items-start gap-1.5 lg:col-span-5 lg:h-full lg:gap-2"
         >
-          <div className="inline-flex h-6 shrink-0 items-center gap-2 rounded-full border border-emerald-900/10 bg-white/80 px-3 py-1 shadow-sm">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
-            <span data-hero-promo-badge className="font-body text-label-sm text-[#1E5640]">
+          <div className="inline-flex h-7 max-w-full shrink-0 items-center gap-2 overflow-hidden rounded-full border border-emerald-900/10 bg-white/80 px-3 py-1 shadow-sm">
+            <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
+            <span data-hero-promo-badge className="truncate font-body text-label-sm leading-snug text-[#1E5640]">
               {slide.badge}
             </span>
           </div>
@@ -235,17 +235,17 @@ export function DashboardHeroBanner({
           <h2
             data-hero-promo-title
             data-hero-title-slot
-            className="flex h-14 shrink-0 items-center overflow-hidden font-headline text-headline-lg-mobile leading-snug text-[#0B3B2B] lg:h-[68px] lg:text-headline-lg"
+            className="flex h-[72px] shrink-0 items-center overflow-hidden font-headline text-headline-lg-mobile leading-snug text-[#0B3B2B] lg:h-[76px] lg:text-headline-lg"
           >
-            {slide.title}
+            <span className="line-clamp-2">{slide.title}</span>
           </h2>
 
           <p
             data-hero-promo-desc
             data-hero-desc-slot
-            className="h-10 shrink-0 overflow-hidden font-body text-body-md leading-relaxed text-[#356250] lg:h-[44px]"
+            className="h-[52px] shrink-0 overflow-hidden font-body text-body-md leading-relaxed text-[#356250] lg:h-[48px]"
           >
-            {slide.desc}
+            <span className="line-clamp-2">{slide.desc}</span>
           </p>
 
           <div
@@ -300,7 +300,7 @@ export function DashboardHeroBanner({
                       ? "translate-x-0 scale-100 opacity-100"
                       : "pointer-events-none -translate-x-4 scale-95 opacity-0"
                   }`}
-                />
+                 decoding="async" loading="lazy"/>
               );
             })}
           </div>
@@ -330,11 +330,11 @@ export function DashboardHeroBanner({
         {/* Left: frosted live stat card */}
         <div
           data-hero-stat
-          className="flex h-[92px] flex-col items-stretch gap-2 lg:col-span-2 lg:h-full lg:items-end"
+          className="flex min-h-[92px] flex-col items-stretch gap-2 lg:col-span-2 lg:h-full lg:items-end"
         >
           <div
             data-hero-stat-card
-            className="flex h-[92px] w-full flex-col gap-1 overflow-hidden rounded-xl border border-emerald-900/10 bg-white/80 p-2.5 shadow-sm backdrop-blur-sm lg:h-[104px] lg:p-3"
+            className="flex min-h-[92px] w-full flex-col gap-1 rounded-xl border border-emerald-900/10 bg-white/80 p-2.5 shadow-sm backdrop-blur-sm lg:min-h-[104px] lg:p-3"
           >
             <div className="flex items-center justify-between gap-1">
               <span
